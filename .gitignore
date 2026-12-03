@@ -1,0 +1,17 @@
+﻿# secrets
+.env
+*.env
+!.env.example
+*.key
+*.pem
+
+# data die niet in de repo hoort
+**/data/
+**/media/
+**/world/
+*.mp4
+*.mkv
+
+# OS/editor
+.DS_Store
+.vscode/
