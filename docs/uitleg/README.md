@@ -1,0 +1,19 @@
+# Uitleg: hoe en waarom
+
+Deze map legt per stap uit **wat** we gedaan hebben, **hoe** (de commando's) en **waarom** (de reden of de eis uit de opdracht).
+Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM's en als voorbereiding op de verdediging.
+
+| Nr  | Onderwerp                                                     | Status |
+| --- | ------------------------------------------------------------- | ------ |
+| 01  | [Git-repository](01-repo.md)                                  | klaar  |
+| 02  | [IP-plan](02-ip-plan.md)                                      | klaar  |
+| 03  | [edge01: VM en Debian-installatie](03-edge01-vm-en-debian.md) | klaar  |
+| 04  | [edge01: netwerk, DNS en tijd](04-edge01-netwerk-dns-tijd.md) | klaar  |
+
+Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
+
+Regels voor deze map:
+
+- nooit wachtwoorden, sleutels, tokens of uitnodigingslinks;
+- commando's mogen, maar geen uitvoer met gevoelige gegevens;
+- bij elke nieuwe stap een nieuw genummerd bestand en een regel in de tabel hierboven.
