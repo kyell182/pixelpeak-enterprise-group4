@@ -15,3 +15,6 @@
 # OS/editor
 .DS_Store
 .vscode/
+
+# lokale, private bestanden (bv. inloggegevens voor de docent) - nooit in Git
+private/

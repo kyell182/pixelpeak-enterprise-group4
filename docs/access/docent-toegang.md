@@ -1,0 +1,58 @@
+# Toegang voor de docent
+
+Dit document beschrijft **waar** de docent kan inloggen, **met welk account** en **hoe** hij de inloggegevens krijgt.
+
+> Er staan bewust **geen wachtwoorden, sleutels, tokens of uitnodigingslinks** in dit bestand. Volgens sectie 10 van de opdracht horen die niet in Git of in het dossier. Inloggegevens worden apart en eenmalig bezorgd (zie onderaan).
+
+Laatst bijgewerkt: 2026-12-04
+
+## Overzicht
+
+| Onderdeel | Adres | Account voor docent | Gegevens via | Status |
+|---|---|---|---|---|
+| GitHub-repo | https://github.com/kyell182/pixelpeak-enterprise-group4 | eigen GitHub-account docent (collaborator, leesrechten) | uitnodiging via GitHub | nog te doen |
+| Proxmox | https://10.20.27.5:8006 | bestaand docentaccount | - | door docent beheerd |
+| edge01 (SSH) | `ssh <gebruiker>@10.20.27.131` | `docent` (sudo) | publieke sleutel van docent, of tijdelijk wachtwoord | nog te doen |
+| media01 (SSH) | `ssh <gebruiker>@10.20.27.132` | `docent` (sudo) | idem | VM nog te maken |
+| game01 (SSH) | `ssh <gebruiker>@10.20.27.133` | `docent` (sudo) | idem | VM nog te maken |
+| Authentik (beheer) | http://auth.pixelpeak.test | `docent`, lid van `pp-it-admins`, met TOTP | tijdelijk wachtwoord, eigen TOTP bij eerste login | nog te doen |
+| Jellyfin (break-glass) | http://jellyfin.pixelpeak.test | lokaal noodaccount | alleen op vraag | nog te doen |
+| Traefik-dashboard | (beveiligd, zie `docs/access/reverse-proxy.md`) | via Authentik, `pp-it-admins` | - | nog te doen |
+| Tailscale (tailnet) | https://login.tailscale.com | uitnodiging voor eigen Tailscale-account | uitnodiging via Tailscale | nog te doen |
+
+## Testidentiteiten in Authentik
+
+Voor de demonstratie en de acceptatietests (sectie 6.6):
+
+| Gebruiker | Groep(en) | Doel |
+|---|---|---|
+| `test-pending` | `pp-pending-players` | pending zonder rechten (IAM-05) |
+| `test-playtester` | `pp-playtesters` | Minecraft, geen Jellyfin/kaart (JEL-02, MAP-02) |
+| `test-media` | `pp-media-users` | Jellyfin (JEL-01) |
+| `test-map` | `pp-map-viewers` | wereldkaart (MAP-01) |
+| `test-admin` | `pp-it-admins` | adminapp met TOTP (IAM-01) |
+
+Wachtwoorden van testaccounts: op vraag, op dezelfde manier als hieronder.
+
+## Hoe de docent de inloggegevens krijgt
+
+De concrete inloggegevens worden **apart ingediend via Toledo**, in een afzonderlijk bestand dat niet in deze repo staat (lokaal in de genegeerde map `private/`).
+
+1. **SSH:** bij voorkeur stuurt de docent zijn **publieke** SSH-sleutel (`.pub`). Dan is er geen wachtwoord nodig. Anders: een tijdelijk wachtwoord dat bij de eerste login meteen verloopt (`chage -d 0`).
+2. **Wachtwoorden** (Authentik, testaccounts, break-glass): via een **Bitwarden Send** met vervaldatum en maximaal één keer bekijken. Nooit via gewone mail, chat of in dit bestand.
+3. **TOTP:** de docent stelt zijn eigen TOTP in bij de eerste login. Er worden geen QR-codes of seeds gedeeld.
+
+## Intrekken na de beoordeling
+
+| Onderdeel | Actie |
+|---|---|
+| SSH | `sudo deluser --remove-home docent` op elke VM |
+| Authentik | account deactiveren, sessies beëindigen |
+| Tailscale | toestel en gebruiker uit het tailnet verwijderen |
+| GitHub | collaborator verwijderen (of repo archiveren) |
+
+## Open vragen aan de docent
+
+- Heeft u toegang nodig tot de VM's en Authentik, of volstaan de repo en de live demo?
+- Op welk GitHub-account mogen we u toevoegen?
+- Wilt u een publieke SSH-sleutel bezorgen?
