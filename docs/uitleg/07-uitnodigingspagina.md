@@ -76,6 +76,17 @@ curl -I http://10.20.27.132:8081/
 | WEB-01 | `http://join.pixelpeak.test` werkt zonder login, lokaal en via Tailscale |
 | WEB-02 | container draait op media01; `curl http://10.20.27.132:8081` lukt alleen vanaf edge01 |
 
+### Resultaat eerste start (2026-12-04)
+
+| Controle | Resultaat |
+|---|---|
+| `docker compose ps` | `join-page` Up, healthcheck actief |
+| `curl -I http://10.20.27.132:8081/` op media01 | `HTTP/1.1 200 OK` |
+| `curl -s http://10.20.27.132:8081/` vanaf edge01 | HTML van de pagina |
+| `ss -tlnp \| grep 8081` op media01 | luistert alleen op `10.20.27.132:8081` |
+
+Nog niet klaar voor WEB-02: zonder firewall kan voorlopig elk toestel in het labnetwerk poort 8081 bereiken, niet alleen edge01.
+
 ## Valkuilen
 
 - Docker omzeilt de host-firewall voor gepubliceerde poorten; de afscherming moet in de `DOCKER-USER`-keten of op het juiste IP gebeuren.
