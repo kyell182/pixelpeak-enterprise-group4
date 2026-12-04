@@ -66,12 +66,68 @@ ssh kyell@10.20.27.131
 
 Er wordt geen VM-wachtwoord meer gevraagd (hoogstens de wachtwoordzin van de sleutel).
 
+### 5. Account voor een teamlid aanmaken (tijdelijk wachtwoord)
+
+Zo kan een teamlid zelf zijn sleutel toevoegen, zonder dat iemand anders zijn publieke sleutel moet doorgeven. Uitvoeren op elke VM (edge01, media01, game01) door iemand die al beheerder is.
+
+```bash
+sudo adduser collega
+```
+
+| Onderdeel | Betekenis                                                     |
+| --------- | ------------------------------------------------------------- |
+| `adduser` | maakt een nieuwe gebruiker aan, met thuismap en wachtwoord    |
+| `collega` | gebruikersnaam van het teamlid (kleine letters, geen spaties) |
+
+Kies een **tijdelijk** wachtwoord. Naam, telefoon enzovoort mogen leeg blijven (Enter).
+
+```bash
+sudo usermod -aG sudo collega
+```
+
+| Onderdeel | Betekenis                                                        |
+| --------- | ---------------------------------------------------------------- |
+| `usermod` | wijzigt een bestaande gebruiker                                  |
+| `-a`      | append: toevoegen, zonder de andere groepen te verwijderen       |
+| `-G sudo` | aan de groep `sudo`, zodat de gebruiker beheerderstaken mag doen |
+
+```bash
+sudo chage -d 0 collega
+```
+
+| Onderdeel | Betekenis                                                                |
+| --------- | ------------------------------------------------------------------------ |
+| `chage`   | beheert wanneer een wachtwoord verloopt                                  |
+| `-d 0`    | zet "laatst gewijzigd" op dag 0, zodat het wachtwoord meteen verlopen is |
+
+Gevolg: bij de eerste login **moet** het teamlid een eigen nieuw wachtwoord kiezen. De beheerder die het account maakte, kent het definitieve wachtwoord dus niet.
+
+```bash
+id collega
+sudo chage -l collega
+```
+
+| Onderdeel    | Betekenis                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `id collega` | toont de groepen van de gebruiker; `sudo` moet erbij staan                                   |
+| `chage -l`   | toont de wachtwoordinstellingen; "Last password change" moet "password must be changed" zijn |
+
+**Daarna doet het teamlid zelf:**
+
+1. `ssh collega@<IP van de VM>` met het tijdelijke wachtwoord;
+2. een eigen nieuw wachtwoord kiezen (wordt automatisch gevraagd);
+3. de eigen publieke sleutel toevoegen met stap 3 hierboven (met de eigen gebruikersnaam);
+4. testen dat inloggen zonder wachtwoord werkt.
+
+**Het tijdelijke wachtwoord veilig bezorgen:** niet via gewone chat of mail, maar bv. met een Bitwarden Send met vervaldatum en maximaal één keer bekijken.
+
 ## Waarom
 
 - **De opdracht vraagt SSH-sleutels voor beheer** (sectie 6.1).
 - **Veiliger dan wachtwoorden**: een sleutel kan niet geraden of gebruteforced worden, en de privésleutel verlaat de eigen pc nooit. De server krijgt alleen het publieke deel.
 - **Eigen sleutel per persoon**: zo is zichtbaar wie inlogde, en kan één persoon toegang verliezen zonder dat de anderen iets moeten aanpassen.
 - **Strikte rechten (700/600)**: SSH weigert een sleutel als anderen het bestand kunnen lezen of wijzigen.
+- **Tijdelijk wachtwoord dat meteen verloopt**: zo kan het teamlid zelfstandig verder, en blijft zijn definitieve wachtwoord van hem alleen. Er wordt nooit een account gedeeld.
 - **SSH valt niet onder Authentik**: Authentik beveiligt de webdiensten; SSH blijft beveiligd met Linux-accounts en sleutels (sectie 6.4).
 
 ## Controle
@@ -84,4 +140,5 @@ Er wordt geen VM-wachtwoord meer gevraagd (hoogstens de wachtwoordzin van de sle
 ## Valkuilen
 
 - Nooit het bestand **zonder** `.pub` doorsturen, in Git zetten of in een screenshot tonen.
+- Het tijdelijke wachtwoord nooit in Git, de docs of een screenshot.
 - Inloggen met wachtwoord pas uitzetten als **elk** teamlid met een sleutel binnen kan, anders sluit je iemand buiten. Houd een Proxmox-console open als reserve.

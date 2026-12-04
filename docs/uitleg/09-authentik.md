@@ -1,0 +1,129 @@
+# 09 - Authentik opzetten
+
+## Wat
+
+Authentik (identity provider) op **media01**: een server, een worker en een PostgreSQL-database, elk in een eigen container. Bereikbaar als `auth.pixelpeak.test` via Traefik.
+
+## Hoe
+
+### 1. De containers in `media01/compose.yml`
+
+| Dienst             | Taak                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| `postgresql`       | database: gebruikers, groepen, flows, events                         |
+| `authentik-server` | webinterface, API, login, en de ingebouwde outpost voor forward auth |
+| `authentik-worker` | achtergrondtaken: e-mails, opschonen, blueprints, certificaten       |
+
+**De database**
+
+| Regel                                   | Betekenis                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `image: postgres:17-alpine`             | PostgreSQL versie 17, vaste hoofdversie, kleine Alpine-basis                        |
+| `POSTGRES_PASSWORD: ${PG_PASS:?...}`    | wachtwoord uit `.env`; `:?` = stop met een foutmelding als het ontbreekt            |
+| `${PG_DB:-authentik}`                   | waarde uit `.env`, of `authentik` als ze er niet in staat (`:-` = standaardwaarde)  |
+| `authentik-db:/var/lib/postgresql/data` | benoemd volume, zodat de data bewaard blijft                                        |
+| geen `ports:`                           | de database is **nergens** van buitenaf bereikbaar, ook niet vanaf de VM zelf       |
+| `pg_isready`                            | ingebouwde test van PostgreSQL: is de database klaar om verbindingen te aanvaarden? |
+| `$${POSTGRES_DB}`                       | `$$` = een echte `$` in de container; Compose vult hem dus niet zelf in             |
+| `networks: db`                          | alleen in het databasenetwerk                                                       |
+
+**Server en worker**
+
+| Regel                                                    | Betekenis                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `image: ghcr.io/goauthentik/server:2026.8.3`             | officieel image, vaste versie; server en worker **moeten** dezelfde versie hebben     |
+| `command: server` / `command: worker`                    | hetzelfde image, maar in een andere rol                                               |
+| `environment: &authentik-env`                            | YAML-anker: geef dit blok een naam                                                    |
+| `environment: *authentik-env`                            | YAML-verwijzing: gebruik hetzelfde blok opnieuw (bij de worker)                       |
+| `AUTHENTIK_SECRET_KEY`                                   | geheime sleutel om sessies en tokens te ondertekenen                                  |
+| `AUTHENTIK_POSTGRESQL__HOST: postgresql`                 | de database heet `postgresql`; Docker zet die naam om naar het juiste container-IP    |
+| `AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: 10.20.27.131/32` | alleen edge01 mag `X-Forwarded-For`-headers meesturen; `/32` = precies één adres      |
+| `AUTHENTIK_ERROR_REPORTING__ENABLED: "false"`            | geen foutrapporten naar buiten sturen                                                 |
+| `ports: "10.20.27.132:9000:9000"`                        | alleen de HTTP-poort, alleen op het labadres                                          |
+| `authentik-data:/data`                                   | bestanden die Authentik bewaart (uploads, certificaten)                               |
+| `./authentik/custom-templates:/templates`                | map voor eigen aanpassingen aan de loginpagina                                        |
+| `depends_on ... service_healthy`                         | start pas als de database `healthy` is                                                |
+| `networks: authentik, db`                                | server en worker praten met elkaar en met de database                                 |
+| geen Docker-socket bij de worker                         | de worker hoeft geen containers te beheren; een socket geeft root-toegang tot de host |
+
+**De netwerken**
+
+| Netwerk                 | Wie                        | Waarom                                                                       |
+| ----------------------- | -------------------------- | ---------------------------------------------------------------------------- |
+| `apps`                  | join-page, jellyfin        | applicaties                                                                  |
+| `authentik`             | server, worker             | Authentik-componenten onder elkaar                                           |
+| `db` (`internal: true`) | postgresql, server, worker | alleen wie de database nodig heeft; `internal` = geen verbinding naar buiten |
+
+### 2. Secrets aanmaken (op media01)
+
+```bash
+cd ~/pixelpeak-enterprise-group4/media01
+cp ../.env.example .env
+chmod 600 .env
+```
+
+| Onderdeel                 | Betekenis                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| `cp ../.env.example .env` | kopieer het voorbeeld naar een echte `.env` naast `compose.yml` (`..` = map hoger) |
+| `chmod 600 .env`          | alleen de eigenaar mag het bestand lezen en schrijven                              |
+
+```bash
+openssl rand -base64 36 | tr -d '\n'
+openssl rand -base64 60 | tr -d '\n'
+```
+
+| Onderdeel       | Betekenis                                                                |
+| --------------- | ------------------------------------------------------------------------ |
+| `openssl rand`  | maak willekeurige bytes                                                  |
+| `-base64`       | toon ze als leesbare tekst (letters, cijfers, `+`, `/`)                  |
+| `36` / `60`     | aantal bytes: 36 voor het databasewachtwoord, 60 voor de geheime sleutel |
+| `\| tr -d '\n'` | verwijder de regeleinde(s), zodat het één lange regel is                 |
+
+Plak de eerste waarde achter `PG_PASS=` en de tweede achter `AUTHENTIK_SECRET_KEY=` (met `nano .env`). Bewaar ze ook in de wachtwoordmanager.
+
+### 3. Starten
+
+```bash
+sudo docker compose config --quiet
+sudo docker compose up -d postgresql authentik-server authentik-worker
+sudo docker compose ps
+sudo docker compose logs -f authentik-server
+```
+
+| Onderdeel          | Betekenis                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `config --quiet`   | controleer of `compose.yml` en `.env` geldig zijn, zonder iets te tonen; geen uitvoer = OK |
+| `up -d <diensten>` | start alleen deze drie diensten op de achtergrond                                          |
+| `ps`               | status: database `healthy`, server en worker `running`/`healthy`                           |
+| `logs -f`          | volg de logs; eerste start duurt even (database-migraties)                                 |
+
+### 4. Eerste beheerder
+
+Surf naar `http://auth.pixelpeak.test/if/flow/initial-setup/` (via Traefik), of tijdelijk naar `http://10.20.27.132:9000/if/flow/initial-setup/`.
+
+- Stel het wachtwoord van `akadmin` in (wachtwoordmanager).
+- Maak daarna voor elk teamlid een **eigen** beheeraccount in de groep `pp-it-admins`, en gebruik `akadmin` alleen nog als noodaccount.
+
+## Waarom
+
+- **Drie containers**: zo is Authentik opgebouwd. Sinds versie 2025.10 is Redis niet meer nodig; caching, de ingebouwde outpost en WebSockets lopen via PostgreSQL.
+- **Database in een eigen, intern netwerk zonder poort**: de opdracht eist dat alleen Authentik PostgreSQL bereikt en dat er geen databasepoort op de host staat (sectie 5.3).
+- **Secrets in `.env`, niet in `compose.yml`**: `compose.yml` staat in Git, `.env` niet (sectie 10).
+- **Vaste versie**: geen `latest`. Authentik moet versie per versie geüpgraded worden, dus een onverwachte sprong is gevaarlijk.
+- **Trusted proxy = alleen edge01**: anders kan iedereen een valse `X-Forwarded-For` meesturen en zich voordoen als een ander IP. Dit hoort bij de bescherming tegen header-spoofing (IAM-02, MAP-03).
+- **Geen Docker-socket**: least privilege; wie de socket heeft, is in feite root op de VM.
+- **Limieten**: media01 heeft 5,5 GB RAM voor Jellyfin én Authentik samen.
+
+## Controle
+
+| Test                                | Verwacht                                 |
+| ----------------------------------- | ---------------------------------------- |
+| `docker compose ps`                 | drie containers gezond                   |
+| `ss -tulpn \| grep 5432` op media01 | **niets**: geen databasepoort op de host |
+| `http://auth.pixelpeak.test`        | loginpagina van Authentik                |
+
+## Valkuilen
+
+- `.env` nooit committen; `git status` mag het bestand niet tonen.
+- Upgraden: altijd server **en** worker tegelijk, en versie per versie.
+- Kijk voor de start na of er een nieuwere 2026-versie is, en lees de release notes.

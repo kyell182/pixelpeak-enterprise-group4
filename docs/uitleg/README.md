@@ -13,6 +13,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 06  | [Docker en Compose](06-docker.md)                            | edge01 klaar |
 | 07  | [Uitnodigingspagina](07-uitnodigingspagina.md)               | pagina klaar, deploy wacht op media01 |
 | 08  | [Jellyfin (zonder login)](08-jellyfin.md)                    | klaar in repo, deploy wacht op media01 |
+| 09  | [Authentik opzetten](09-authentik.md)                        | klaar in repo, deploy wacht op media01 |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 
