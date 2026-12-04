@@ -10,6 +10,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 03  | [edge01: VM en Debian-installatie](03-edge01-vm-en-debian.md) | klaar  |
 | 04  | [edge01: netwerk, DNS en tijd](04-edge01-netwerk-dns-tijd.md) | klaar  |
 | 05  | [SSH met sleutels](05-ssh-sleutels.md)                       | klaar voor kyell, collega volgt |
+| 06  | [Docker en Compose](06-docker.md)                            | edge01 klaar |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 

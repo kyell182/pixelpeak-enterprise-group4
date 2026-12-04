@@ -30,3 +30,9 @@ Datum: 2026-12-03 - uitgevoerd door: Kyell
 
 - `ip -br a`: ens18 10.20.27.131/16
 - SSH vanaf beheer-pc naar 10.20.27.131: werkt (2026-12-03)
+
+### Docker (2026-12-04)
+
+- Installatie via officiële Docker-repo, zie `docs/uitleg/06-docker.md`.
+- Docker Engine 29.10.1, Compose v5.8.1.
+- Test: `docker run --rm hello-world` OK.
