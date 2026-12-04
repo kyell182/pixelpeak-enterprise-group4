@@ -1,0 +1,30 @@
+# Compose-bestand voor media01
+# Diensten worden hier stap voor stap toegevoegd.
+
+services:
+  join-page:
+    image: nginx:1.28-alpine
+    container_name: join-page
+    restart: unless-stopped
+    ports:
+      # Alleen op het labadres van media01; de firewall laat alleen edge01 toe.
+      - "10.20.27.132:8081:80"
+    volumes:
+      - ./join-page/site:/usr/share/nginx/html:ro
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    mem_limit: 64m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - apps
+
+networks:
+  apps:
+    name: apps
