@@ -25,6 +25,34 @@ services:
     networks:
       - apps
 
+  jellyfin:
+    image: jellyfin/jellyfin:10.11.11
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      # Alleen op het labadres van media01; de firewall laat alleen edge01 toe.
+      - "10.20.27.132:8096:8096"
+    environment:
+      - JELLYFIN_PublishedServerUrl=http://jellyfin.pixelpeak.test
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      - /srv/media:/media:ro
+    mem_limit: 1536m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8096/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - apps
+
 networks:
   apps:
     name: apps
+
+volumes:
+  jellyfin-config:
+  jellyfin-cache:

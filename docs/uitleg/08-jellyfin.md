@@ -1,0 +1,110 @@
+# 08 - Jellyfin (zonder login)
+
+## Wat
+
+De mediaserver Jellyfin in een container op **media01**, met één legaal testfilmpje. In deze stap nog **zonder** Authentik: eerst moet Jellyfin werken via Traefik. De koppeling met Authentik (OIDC) volgt later.
+
+## Hoe
+
+### 1. Mediamap maken en testfilmpje downloaden (op media01)
+
+```bash
+sudo mkdir -p /srv/media/films
+```
+
+| Onderdeel          | Betekenis                                                      |
+| ------------------ | -------------------------------------------------------------- |
+| `mkdir`            | maak een map                                                   |
+| `-p`               | maak ook de tussenliggende mappen; geen fout als ze al bestaan |
+| `/srv/media/films` | `/srv` is in Linux bedoeld voor data die een server aanbiedt   |
+
+```bash
+sudo wget -O /srv/media/films/Brementown-Musicians.mp4 "https://archive.org/download/pdcartooncollection/Brementown%20Musicians%20UB%20Iwerks%20ComiColor.mp4"
+```
+
+| Onderdeel                   | Betekenis                                                                |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `wget`                      | download een bestand                                                     |
+| `-O <pad>`                  | bewaar onder deze naam (zonder spaties, makkelijker)                     |
+| `"https://archive.org/..."` | de publieke testvideo uit de opdracht (Internet Archive, publiek domein) |
+| `%20`                       | zo staat een spatie in een URL                                           |
+
+```bash
+du -sh /srv/media
+```
+
+| Onderdeel | Betekenis                                    |
+| --------- | -------------------------------------------- |
+| `du`      | disk usage: hoeveel ruimte bestanden innemen |
+| `-s`      | alleen het totaal                            |
+| `-h`      | leesbaar (MB/GB); moet onder 1 GB blijven    |
+
+### 2. De container in `media01/compose.yml`
+
+| Regel                               | Betekenis                                                                                     |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `image: jellyfin/jellyfin:10.11.11` | officieel image, **vaste versie** (moet passen bij de door de docent goedgekeurde SSO-plugin) |
+| `restart: unless-stopped`           | automatisch herstarten, tenzij wij hem stopten                                                |
+| `ports: "10.20.27.132:8096:8096"`   | poort 8096 alleen op het labadres van media01, niet op alle interfaces                        |
+| `JELLYFIN_PublishedServerUrl=...`   | het adres waarmee Jellyfin zichzelf aankondigt: de naam via Traefik, niet het IP              |
+| `jellyfin-config:/config`           | benoemd volume voor instellingen en database (blijft bestaan na herstart)                     |
+| `jellyfin-cache:/cache`             | benoemd volume voor tijdelijke bestanden                                                      |
+| `/srv/media:/media:ro`              | de mediamap van de VM in de container, `:ro` = read-only                                      |
+| `mem_limit: 1536m`                  | maximaal 1,5 GB geheugen                                                                      |
+| `cpus: 1.0`                         | maximaal één processorkern                                                                    |
+| `healthcheck: curl -fs .../health`  | Docker vraagt regelmatig de `/health`-pagina van Jellyfin op                                  |
+| `start_period: 60s`                 | geef Jellyfin 60 s om op te starten voor mislukte checks tellen                               |
+| `networks: apps`                    | in het applicatienetwerk, niet bij Authentik of de database                                   |
+| `volumes:` (onderaan)               | hier worden de benoemde volumes aangemaakt                                                    |
+
+### 3. Starten
+
+```bash
+cd ~/pixelpeak-enterprise-group4/media01
+sudo docker compose up -d jellyfin
+sudo docker compose ps
+sudo docker compose logs -f jellyfin
+```
+
+| Onderdeel        | Betekenis                                              |
+| ---------------- | ------------------------------------------------------ |
+| `up -d jellyfin` | maak en start alleen Jellyfin, op de achtergrond       |
+| `ps`             | status; na een minuut moet `healthy` staan             |
+| `logs`           | toon de logboeken van de container                     |
+| `-f`             | follow: blijf nieuwe regels tonen (stoppen met Ctrl+C) |
+
+### 4. Eerste configuratie (via de browser, tijdelijk rechtstreeks)
+
+1. Surf naar `http://10.20.27.132:8096` (vanaf een toestel dat media01 mag bereiken).
+2. Maak het **break-glass-beheeraccount** aan: een lokaal account voor als Authentik uitvalt. Wachtwoord alleen in de wachtwoordmanager, nooit in Git of de docs.
+3. Voeg een library toe: type **Films**, map `/media/films`.
+4. Zet onder **Dashboard -> Afspelen -> Transcoding** hardware-acceleratie op **Geen**.
+
+Later, als Traefik werkt:
+
+- **Dashboard -> Netwerk -> Known proxies**: `10.20.27.131` (edge01);
+- poort 8096 met de firewall afschermen zodat alleen edge01 erbij kan.
+
+## Waarom
+
+- **Eerst zonder Authentik**: werkt Jellyfin via Traefik, en faalt het later met login, dan weet je dat de fout bij OIDC/Authentik zit en niet bij de proxy. Eén laag tegelijk.
+- **Vaste versie**: geen `latest` (sectie 6.2). De SSO-plugin werkt alleen met bepaalde Jellyfin-versies.
+- **Media read-only**: de container kan de bestanden niet wijzigen of verwijderen (sectie 6.8).
+- **Benoemde volumes**: instellingen blijven bewaard als de container opnieuw wordt aangemaakt.
+- **Limieten**: verplicht voor Jellyfin; de hele Proxmox-machine heeft maar 15 GB RAM.
+- **Geen transcoding of hardware-acceleratie**: niet vereist en kost veel CPU; we testen direct play.
+- **Break-glassaccount**: als Authentik uitvalt, moet een beheerder er nog in kunnen (sectie 6.8).
+- **Known proxy**: Jellyfin moet weten dat verzoeken van edge01 via een proxy komen, anders ziet het alle gebruikers als edge01 en werken forwarded headers niet.
+
+## Controle
+
+| Test                | Verwacht                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `docker compose ps` | jellyfin `healthy`                                                                 |
+| browser via Traefik | filmpje speelt af (direct play)                                                    |
+| PRX-02              | `http://10.20.27.132:8096` werkt **niet** vanaf een gewone client (na de firewall) |
+
+## Valkuilen
+
+- Het mediabestand hoort **niet** in Git (`.gitignore` sluit `*.mp4` uit).
+- De rechtstreekse toegang op poort 8096 is alleen tijdelijk voor de eerste configuratie.
