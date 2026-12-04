@@ -121,6 +121,41 @@ sudo chage -l collega
 
 **Het tijdelijke wachtwoord veilig bezorgen:** niet via gewone chat of mail, maar bv. met een Bitwarden Send met vervaldatum en maximaal één keer bekijken.
 
+### 6. Accounts en beheerders controleren
+
+Handig om na te kijken wie toegang heeft, bv. na het aanmaken of verwijderen van een account. Uitvoeren op elke VM.
+
+**Alle gewone gebruikers:**
+
+```bash
+awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd
+```
+
+| Onderdeel                  | Betekenis                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `/etc/passwd`              | bestand met alle accounts op het systeem, één per regel                                                                  |
+| `awk`                      | programma om tekst per regel en per kolom te verwerken                                                                   |
+| `-F:`                      | de kolommen worden gescheiden door `:`                                                                                   |
+| `$3 >= 1000 && $3 < 65534` | kolom 3 is het gebruikers-ID (UID); gewone gebruikers krijgen een UID vanaf 1000, 65534 is het speciale account `nobody` |
+| `{print $1}`               | toon kolom 1: de gebruikersnaam                                                                                          |
+
+Verwacht: alleen de accounts van teamleden (en eventueel `docent`), geen gedeelde accounts.
+
+**Wie beheerder mag zijn (sudo):**
+
+```bash
+getent group sudo
+```
+
+| Onderdeel      | Betekenis                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `getent group` | toon de gegevens van een groep                                                                      |
+| `sudo`         | de groep waarvan de leden `sudo` mogen gebruiken; de leden staan achteraan, gescheiden door komma's |
+
+Voorbeelduitvoer: `sudo:x:27:kyell,collega` (27 is het groeps-ID).
+
+Verwacht: alleen IT-beheerders. Gewone media-users en playtesters hebben geen account op de VM's (sectie 6.1).
+
 ## Waarom
 
 - **De opdracht vraagt SSH-sleutels voor beheer** (sectie 6.1).

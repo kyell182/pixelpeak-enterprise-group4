@@ -49,10 +49,88 @@ services:
     networks:
       - apps
 
+  # ---------- Authentik ----------
+  postgresql:
+    image: postgres:17-alpine
+    container_name: authentik-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PG_DB:-authentik}
+      POSTGRES_USER: ${PG_USER:-authentik}
+      POSTGRES_PASSWORD: ${PG_PASS:?PG_PASS ontbreekt in .env}
+    volumes:
+      - authentik-db:/var/lib/postgresql/data
+    # Geen ports: de database is nooit vanaf de VM of het netwerk bereikbaar.
+    mem_limit: 512m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - db
+
+  authentik-server:
+    image: ghcr.io/goauthentik/server:2026.8.3
+    container_name: authentik-server
+    command: server
+    restart: unless-stopped
+    environment: &authentik-env
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?AUTHENTIK_SECRET_KEY ontbreekt in .env}
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS}
+      # Alleen edge01 (Traefik) mag X-Forwarded-headers meesturen.
+      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: 10.20.27.131/32
+      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+    ports:
+      # Alleen HTTP-poort, alleen op het labadres; de firewall laat alleen edge01 toe.
+      - "10.20.27.132:9000:9000"
+    volumes:
+      - authentik-data:/data
+      - ./authentik/custom-templates:/templates
+    mem_limit: 1g
+    cpus: 1.0
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks:
+      - authentik
+      - db
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:2026.8.3
+    container_name: authentik-worker
+    command: worker
+    restart: unless-stopped
+    environment: *authentik-env
+    volumes:
+      - authentik-data:/data
+      - ./authentik/custom-templates:/templates
+    # Geen Docker-socket: de worker hoeft geen containers te beheren.
+    mem_limit: 768m
+    cpus: 0.5
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks:
+      - authentik
+      - db
+
 networks:
   apps:
     name: apps
+  authentik:
+    name: authentik
+  db:
+    name: db
+    internal: true   # geen verbinding naar buiten, alleen tussen de containers
 
 volumes:
   jellyfin-config:
   jellyfin-cache:
+  authentik-db:
+  authentik-data:

@@ -12,7 +12,7 @@ Laatst bijgewerkt: 2026-12-04
 |---|---|---|---|---|
 | GitHub-repo | https://github.com/kyell182/pixelpeak-enterprise-group4 | eigen GitHub-account docent (collaborator, leesrechten) | uitnodiging via GitHub | nog te doen |
 | Proxmox | https://10.20.27.5:8006 | bestaand docentaccount | - | door docent beheerd |
-| edge01 (SSH) | `ssh <gebruiker>@10.20.27.131` | `docent` (sudo) | publieke sleutel van docent, of tijdelijk wachtwoord | nog te doen |
+| edge01 (SSH) | `ssh <gebruiker>@10.20.27.131` | `docent` (sudo) | wachtwoord apart via Toledo | aangemaakt (2026-12-04) |
 | media01 (SSH) | `ssh <gebruiker>@10.20.27.132` | `docent` (sudo) | idem | VM nog te maken |
 | game01 (SSH) | `ssh <gebruiker>@10.20.27.133` | `docent` (sudo) | idem | VM nog te maken |
 | Authentik (beheer) | http://auth.pixelpeak.test | `docent`, lid van `pp-it-admins`, met TOTP | tijdelijk wachtwoord, eigen TOTP bij eerste login | nog te doen |
@@ -41,6 +41,13 @@ De concrete inloggegevens worden **apart ingediend via Toledo**, in een afzonder
 1. **SSH:** bij voorkeur stuurt de docent zijn **publieke** SSH-sleutel (`.pub`). Dan is er geen wachtwoord nodig. Anders: een tijdelijk wachtwoord dat bij de eerste login meteen verloopt (`chage -d 0`).
 2. **Wachtwoorden** (Authentik, testaccounts, break-glass): via een **Bitwarden Send** met vervaldatum en maximaal één keer bekijken. Nooit via gewone mail, chat of in dit bestand.
 3. **TOTP:** de docent stelt zijn eigen TOTP in bij de eerste login. Er worden geen QR-codes of seeds gedeeld.
+
+## Afspraak met de docent (2026-12-04)
+
+- De docent krijgt een account `docent` (met sudo) op de VM's.
+- Op vraag van de docent: een **eenvoudig wachtwoord**, zonder verplichte wijziging bij de eerste login (geen `chage -d 0`).
+- Het wachtwoord staat niet in deze repo; het wordt apart bezorgd bij de indiening via Toledo.
+- Bewust aanvaard risico: zwakker wachtwoord op een beheeraccount. Beperkt doordat SSH-login met wachtwoord wordt uitgeschakeld zodra alle teamleden met een sleutel werken; dan heeft de docent een SSH-sleutel nodig of logt hij in via de Proxmox-console.
 
 ## Intrekken na de beoordeling
 

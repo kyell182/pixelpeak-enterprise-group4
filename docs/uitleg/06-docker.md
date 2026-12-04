@@ -4,11 +4,11 @@
 
 Docker Engine en Docker Compose v2 geïnstalleerd op edge01 via de officiële Docker-repository. Dezelfde stappen volgen later op media01 en game01.
 
-| VM | Docker Engine | Compose | Datum |
-|---|---|---|---|
-| edge01 | 29.10.1 | v5.8.1 | 2026-12-04 |
-| media01 | | | |
-| game01 | | | |
+| VM      | Docker Engine | Compose | Datum      |
+| ------- | ------------- | ------- | ---------- |
+| edge01  | 29.10.1       | v5.8.1  | 2026-12-04 |
+| media01 |               |         |            |
+| game01  |               |         |            |
 
 ## Hoe
 
@@ -18,12 +18,12 @@ Docker Engine en Docker Compose v2 geïnstalleerd op edge01 via de officiële Do
 sudo apt install -y ca-certificates curl
 ```
 
-| Onderdeel | Betekenis |
-|---|---|
-| `sudo` | als beheerder uitvoeren |
-| `apt install -y` | pakketten installeren, automatisch "ja" antwoorden |
-| `ca-certificates` | certificaten om HTTPS-sites te kunnen vertrouwen |
-| `curl` | programma om bestanden te downloaden via de terminal |
+| Onderdeel         | Betekenis                                            |
+| ----------------- | ---------------------------------------------------- |
+| `sudo`            | als beheerder uitvoeren                              |
+| `apt install -y`  | pakketten installeren, automatisch "ja" antwoorden   |
+| `ca-certificates` | certificaten om HTTPS-sites te kunnen vertrouwen     |
+| `curl`            | programma om bestanden te downloaden via de terminal |
 
 ### 2. Handtekeningsleutel van Docker
 
@@ -32,16 +32,16 @@ sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
 ```
 
-| Onderdeel | Betekenis |
-|---|---|
-| `install -d` | maak een map aan (`-d` = directory) |
-| `-m 0755` | rechten: iedereen mag lezen, alleen root mag schrijven |
-| `/etc/apt/keyrings` | map waar apt de sleutels van externe repo's bewaart |
-| `curl` | download |
-| `-f` | stop met een fout als de server een fout geeft |
-| `-s` / `-S` | stil, maar toon wel foutmeldingen |
-| `-L` | volg doorverwijzingen |
-| `-o ...docker.asc` | bewaar de download in dit bestand |
+| Onderdeel           | Betekenis                                              |
+| ------------------- | ------------------------------------------------------ |
+| `install -d`        | maak een map aan (`-d` = directory)                    |
+| `-m 0755`           | rechten: iedereen mag lezen, alleen root mag schrijven |
+| `/etc/apt/keyrings` | map waar apt de sleutels van externe repo's bewaart    |
+| `curl`              | download                                               |
+| `-f`                | stop met een fout als de server een fout geeft         |
+| `-s` / `-S`         | stil, maar toon wel foutmeldingen                      |
+| `-L`                | volg doorverwijzingen                                  |
+| `-o ...docker.asc`  | bewaar de download in dit bestand                      |
 
 ### 3. Docker-repository toevoegen
 
@@ -49,15 +49,15 @@ sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyring
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list
 ```
 
-| Onderdeel | Betekenis |
-|---|---|
-| `deb <url> <versie> stable` | regel die apt vertelt waar het Docker-pakketten vindt |
-| `$( ... )` | voer het commando binnen de haakjes uit en zet het resultaat op die plaats |
-| `dpkg --print-architecture` | geeft de processorarchitectuur (`amd64`) |
-| `signed-by=...` | alleen pakketten aanvaarden die met de Docker-sleutel ondertekend zijn |
-| `. /etc/os-release` | lees de systeeminfo in |
-| `echo "$VERSION_CODENAME"` | geeft de Debian-versienaam (`trixie`) |
-| `\| sudo tee <bestand>` | schrijf de regel als beheerder naar een apart repo-bestand |
+| Onderdeel                   | Betekenis                                                                  |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `deb <url> <versie> stable` | regel die apt vertelt waar het Docker-pakketten vindt                      |
+| `$( ... )`                  | voer het commando binnen de haakjes uit en zet het resultaat op die plaats |
+| `dpkg --print-architecture` | geeft de processorarchitectuur (`amd64`)                                   |
+| `signed-by=...`             | alleen pakketten aanvaarden die met de Docker-sleutel ondertekend zijn     |
+| `. /etc/os-release`         | lees de systeeminfo in                                                     |
+| `echo "$VERSION_CODENAME"`  | geeft de Debian-versienaam (`trixie`)                                      |
+| `\| sudo tee <bestand>`     | schrijf de regel als beheerder naar een apart repo-bestand                 |
 
 ### 4. Installeren
 
@@ -66,14 +66,14 @@ sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-| Pakket | Wat |
-|---|---|
-| `apt update` | lijst met pakketten opnieuw ophalen, nu ook die van Docker |
-| `docker-ce` | de Docker Engine (achtergronddienst) |
-| `docker-ce-cli` | het `docker`-commando |
-| `containerd.io` | de runtime die de containers echt draait |
-| `docker-buildx-plugin` | om images te bouwen |
-| `docker-compose-plugin` | Compose v2 (`docker compose`) |
+| Pakket                  | Wat                                                        |
+| ----------------------- | ---------------------------------------------------------- |
+| `apt update`            | lijst met pakketten opnieuw ophalen, nu ook die van Docker |
+| `docker-ce`             | de Docker Engine (achtergronddienst)                       |
+| `docker-ce-cli`         | het `docker`-commando                                      |
+| `containerd.io`         | de runtime die de containers echt draait                   |
+| `docker-buildx-plugin`  | om images te bouwen                                        |
+| `docker-compose-plugin` | Compose v2 (`docker compose`)                              |
 
 ### 5. Controleren
 
@@ -83,13 +83,13 @@ sudo docker compose version
 sudo docker run --rm hello-world
 ```
 
-| Onderdeel | Betekenis |
-|---|---|
-| `docker version` | versie van client én engine; als de engine ontbreekt, draait de dienst niet |
-| `docker compose version` | versie van Compose v2 |
-| `docker run` | download een image (indien nodig) en start er een container van |
-| `--rm` | verwijder de container meteen nadat hij stopt |
-| `hello-world` | officieel mini-testimage dat een bericht toont en stopt |
+| Onderdeel                | Betekenis                                                                   |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `docker version`         | versie van client én engine; als de engine ontbreekt, draait de dienst niet |
+| `docker compose version` | versie van Compose v2                                                       |
+| `docker run`             | download een image (indien nodig) en start er een container van             |
+| `--rm`                   | verwijder de container meteen nadat hij stopt                               |
+| `hello-world`            | officieel mini-testimage dat een bericht toont en stopt                     |
 
 ### 6. Testimage opruimen
 
@@ -97,8 +97,8 @@ sudo docker run --rm hello-world
 sudo docker image rm hello-world
 ```
 
-| Onderdeel | Betekenis |
-|---|---|
+| Onderdeel         | Betekenis                         |
+| ----------------- | --------------------------------- |
 | `docker image rm` | verwijder een image van de schijf |
 
 ## Waarom

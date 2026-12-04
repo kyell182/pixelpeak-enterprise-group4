@@ -14,7 +14,8 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 07  | [Uitnodigingspagina](07-uitnodigingspagina.md)               | pagina klaar, deploy wacht op media01 |
 | 08  | [Jellyfin (zonder login)](08-jellyfin.md)                    | klaar in repo, deploy wacht op media01 |
 | 09  | [Authentik opzetten](09-authentik.md)                        | klaar in repo, deploy wacht op media01 |
-| 10  | [De repo op de VM's (deploy keys)](10-repo-op-vm.md)        | uitgeschreven |
+| 10  | [De repo op de VM's (deploy keys)](10-repo-op-vm.md)        | edge01 klaar |
+| 11  | [media01: VM, Debian en baseline](11-media01-vm.md)          | in uitvoering |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 
