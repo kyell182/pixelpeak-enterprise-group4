@@ -18,3 +18,27 @@
   - Oplossing: `nameserver 10.20.0.1` rechtstreeks in /etc/resolv.conf gezet.
   - Postcheck: ping debian.org OK, apt update OK, tijd gesynchroniseerd, blijft na reboot.
   - Les voor media01/game01: na het vaste IP meteen /etc/resolv.conf controleren.
+
+## 2026-12-04
+
+- edge01: Docker Engine 29.10.1 + Compose v5.8.1 geinstalleerd via officiele Docker-repo (uitleg 06).
+- Uitnodigingspagina (HTML/CSS + gedragsregels) en compose-dienst `join-page` gemaakt (uitleg 07).
+- Compose-diensten voorbereid voor Jellyfin 10.11.11 (uitleg 08) en Authentik 2026.8.3 + PostgreSQL 17 (uitleg 09).
+  - Beslissing: geen Redis (niet meer nodig sinds Authentik 2025.10), geen Docker-socket bij de worker, database in intern netwerk zonder poort.
+- Repo op de VM's met een read-only deploy key per VM (uitleg 10).
+  - Probleem: `Permission denied (publickey)` op edge01. Oorzaak: `~/.ssh/config` ontbrak. Opgelost en als valkuil gedocumenteerd.
+- Fout: `docker compose up` van media01 per ongeluk op edge01 gestart.
+  - Resultaat: "cannot assign requested address" voor 10.20.27.132, er startte niets.
+  - Opgeruimd met `docker compose down -v` en `docker image prune -a`.
+  - Les: compose alleen starten in de map met de naam van de VM (prompt nakijken).
+- Accounts voor collega en docent aangemaakt; afspraak met docent over zijn account vastgelegd (docs/access/docent-toegang.md).
+- media01 aangemaakt (VM 101, 10.20.27.132/16), baseline zoals edge01 (uitleg 11), repo gecloned, `.env` aangemaakt (niet in Git).
+- `join-page` draait op media01: 200 OK op media01 en vanaf edge01, poort alleen op het labadres.
+  - Nog open: Traefik-route en firewall (WEB-01, WEB-02).
+
+## Nog te doen
+
+- Jellyfin starten op media01 (testmedia, eerste configuratie, break-glassaccount).
+- Collega: inloggen, eigen wachtwoord, SSH-sleutel; daarna SSH-login met wachtwoord uitschakelen.
+- Docent: vragen of hij een SSH-sleutel bezorgt of de Proxmox-console gebruikt.
+- game01 (collega), Traefik en firewall op edge01.
