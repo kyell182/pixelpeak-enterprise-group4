@@ -75,6 +75,16 @@ curl -s -H "X-authentik-username: akadmin" http://10.20.27.132:8082/
 
 Rechtstreeks toont whoami die valse header gewoon. Dat is precies waarom de backend **nooit rechtstreeks bereikbaar** mag zijn: alleen via Traefik, dat zelf meegestuurde `X-authentik-*`-headers vervangt door de echte van Authentik. Na forward auth en firewall wordt dit IAM-02.
 
+### Wat de uitvoer van whoami betekent
+
+| Regel | Betekenis |
+|---|---|
+| `Name` | de naam uit `--name` |
+| `Hostname` | ID van de container |
+| `IP: 172.18.0.4` | IP van de container in het Docker-netwerk `apps` |
+| `RemoteAddr: 10.20.27.132:...` | **van waar het verzoek komt**. Vanaf media01 zelf is dat 10.20.27.132; via Traefik moet hier 10.20.27.131 (edge01) staan. Zo kan je straks aantonen dat alleen edge01 de app bereikt. |
+| `GET / HTTP/1.1` + headers | het ontvangen verzoek, met alle headers |
+
 ## Waarom
 
 - **Geen eigen login in de app**: de opdracht wil tonen hoe een eenvoudige app zonder OIDC toch met Authentik beschermd wordt (forward auth).
@@ -85,8 +95,9 @@ Rechtstreeks toont whoami die valse header gewoon. Dat is precies waarom de back
 
 | Test | Verwacht | Resultaat |
 |---|---|---|
-| `docker compose ps adminapp` | Up | ... |
-| `curl http://10.20.27.132:8082/` | antwoord met `Name: pixelpeak-adminapp` | ... |
+| `docker compose ps adminapp` | Up | OK, 2026-12-05 (tag `v1.11` bestaat) |
+| `curl http://10.20.27.132:8082/` | antwoord met `Name: pixelpeak-adminapp` | OK, 2026-12-05 |
+| `curl -H "X-authentik-username: akadmin" ...` rechtstreeks | valse header wordt getoond (nog geen bescherming) | bevestigd 2026-12-05: `X-Authentik-Username: akadmin` zichtbaar -> reden waarom de backend alleen via Traefik bereikbaar mag zijn |
 | IAM-01 | alleen `pp-it-admins` met TOTP | na forward auth |
 | IAM-02 | valse header omzeilt niets | na forward auth + firewall |
 
