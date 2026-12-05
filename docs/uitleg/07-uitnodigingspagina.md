@@ -100,3 +100,33 @@ Nog niet klaar voor WEB-02: zonder firewall kan voorlopig elk toestel in het lab
 
 - Docker omzeilt de host-firewall voor gepubliceerde poorten; de afscherming moet in de `DOCKER-USER`-keten of op het juiste IP gebeuren.
 - Bestanden in `site/` wijzigen? Geen herstart nodig, nginx toont meteen de nieuwe versie.
+
+## Aanvulling: contactsectie
+
+**Wat:** onderaan `index.html` staat een sectie `Contact` (anker `#contact`) met het adres `it@pixelpeak.test`. Stap 1 van "Hoe krijg je toegang?" linkt ernaar.
+
+**Waarom:**
+- Een kandidaat-speler moet weten **bij wie** hij een uitnodiging vraagt; zonder contact loopt de flow vast bij stap 1.
+- `.test` is een gereserveerd domein (RFC 2606): het kan nooit naar een echte, vreemde mailbox gaan. In het labo is er geen mailserver, dus het adres is een voorbeeld van hoe het in productie zou werken.
+- De zin "het IT-team vraagt nooit naar je wachtwoord of authenticator-code" is een kleine maatregel tegen phishing.
+
+```mermaid
+flowchart LR
+    K([Kandidaat]) -- "mail naar it@pixelpeak.test" --> IT[IT-team]
+    IT -- "maakt uitnodiging in Authentik" --> K
+    K -- "registreert via persoonlijke link" --> A[Authentik: pp-pending-players]
+```
+
+**Uitrollen op media01:**
+
+```bash
+cd ~/pixelpeak-enterprise-group4 && git pull
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `cd ~/pixelpeak-enterprise-group4` | ga naar de repo op de VM |
+| `&&` | voer het volgende commando alleen uit als het vorige gelukt is |
+| `git pull` | haal de nieuwste versie van GitHub op |
+
+Een herstart van de container is niet nodig: de map `site/` is als volume gekoppeld, dus nginx toont de nieuwe pagina meteen. Herlaad in de browser met `Ctrl+F5` om de cache te omzeilen.

@@ -90,4 +90,3 @@ flowchart LR
 - **Geen secrets in Git**: geen wachtwoorden, tokens, sleutels, uitnodigingslinks, TOTP-codes of QR-codes. `.env` staat in `.gitignore`; `.env.example` toont alleen de variabelen.
 - De map `private/` wordt door Git genegeerd (lokale, vertrouwelijke bestanden).
 - Screenshots zonder tokens of persoonlijke gegevens; elk bewijs krijgt context in [`docs/testing/bewijs/README.md`](docs/testing/bewijs/README.md).
-- Elke wijziging wordt door het andere teamlid nagekeken.

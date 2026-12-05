@@ -71,3 +71,10 @@
   - Bevinding: prompt `pp-enrollment-field-email` had veldnaam `Email` (hoofdletter) -> e-mailadres niet opgeslagen. Aangepast naar `email`; bevestigd met `kandidaat2` (e-mail correct opgeslagen).
   - Nog te doen: Tailscale-groep + whitelist (blok 1), bestaande Jellyfin-sessie na deactivatie (na OIDC).
 - IAM-04 verlopen uitnodiging PASS: geopend na vervaltijd -> geweigerd. IAM-04 nu volledig (geen, ongeldig, hergebruikt, verlopen, ingelogd).
+
+### 2026-12-05 - Contactsectie op de uitnodigingspagina
+
+- De uitnodigingspagina zei "vraag een uitnodiging aan bij je contactpersoon", maar gaf geen manier om dat te doen.
+- Toegevoegd: sectie `#contact` met het fictieve adres `it@pixelpeak.test` (het domein `.test` is gereserveerd en bestaat niet echt; de labo-omgeving heeft geen mailserver).
+- De pagina vraagt om naam en gewenste toegang, en waarschuwt dat het IT-team nooit om een wachtwoord of TOTP-code vraagt (tegen phishing).
+- Hoofd-README herschreven als startpagina van de repo.
