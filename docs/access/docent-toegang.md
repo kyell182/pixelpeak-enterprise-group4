@@ -51,6 +51,8 @@ De concrete inloggegevens worden **apart ingediend via Toledo**, in een afzonder
 
 ## Intrekken na de beoordeling
 
+Volledig overzicht: [`opruimplan.md`](opruimplan.md).
+
 | Onderdeel | Actie                                            |
 | --------- | ------------------------------------------------ |
 | SSH       | `sudo deluser --remove-home docent` op elke VM   |
