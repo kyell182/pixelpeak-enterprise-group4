@@ -1,0 +1,72 @@
+# 12 - Authentik: groepen en accounts
+
+## Wat
+
+De vijf groepen uit de opdracht (sectie 6.6) en persoonlijke beheeraccounts in Authentik. Alle stappen in de **Beheerdersinterface** (Admin interface).
+
+## Hoe
+
+### 1. Groepen aanmaken
+
+**Directory -> Groups -> New Groep**, telkens zonder parent:
+
+| Groep | Superuser | Doel |
+|---|---|---|
+| `pp-pending-players` | nee | nieuw ingeschreven kandidaten, **zonder** servicerechten |
+| `pp-playtesters` | nee | goedgekeurde Minecraft-playtesters |
+| `pp-map-viewers` | nee | mogen de wereldkaart bekijken |
+| `pp-media-users` | nee | mogen Jellyfin gebruiken |
+| `pp-it-admins` | **ja** | beheerders, mogen Authentik beheren |
+
+De groepen `authentik Admins`, `authentik Agent-Users` en `authentik Read-only` maakt Authentik zelf aan. `akadmin` zit in `authentik Admins`.
+
+### 2. Persoonlijk beheeraccount
+
+**Directory -> Users -> Create**
+
+| Veld | Waarde |
+|---|---|
+| Username | eigen naam (bv. `kyell`) |
+| Name | volledige naam |
+| Type | Internal |
+
+Daarna in de gebruiker:
+
+- **Set password**: sterk wachtwoord (wachtwoordmanager);
+- tabblad **Groups -> Add to existing group**: `pp-it-admins`.
+
+Uitloggen, inloggen met het eigen account en controleren dat de Beheerdersinterface bereikbaar is. Zelfde werkwijze voor elk teamlid.
+
+### 3. Testidentiteiten
+
+Volgt in een volgende stap: `test-pending`, `test-playtester`, `test-media`, `test-map`, `test-admin`, elk in één groep (zie [`docs/access/docent-toegang.md`](../access/docent-toegang.md)).
+
+### Gebruikerslijst na deze stap
+
+| Gebruiker | Type | Wat |
+|---|---|---|
+| `kyell` | Intern | persoonlijk beheeraccount, lid van `pp-it-admins` |
+| `akadmin` | Intern | break-glassaccount, lid van `authentik Admins`; niet verwijderen of deactiveren |
+| `ak-outpost-...` | Service account (internal) | technisch account van de ingebouwde outpost (forward auth); door Authentik zelf aangemaakt, **niet aanpassen of verwijderen** |
+
+De knop **Imiteren** (impersonate) laat een beheerder tijdelijk als een andere gebruiker werken. Handig om rechten te testen, maar elke imitatie komt in de audit-events. Niet gebruiken als vervanging voor echte testaccounts in de acceptatietests.
+
+## Waarom
+
+- **Groepen per rol**: Authentik beslist over toegang tot Jellyfin, de kaart en de adminapp op basis van groepslidmaatschap. Eén groep per rol maakt het verschil tussen authenticatie (wie ben je) en autorisatie (wat mag je) zichtbaar.
+- **Alleen `pp-it-admins` is superuser**: de opdracht zegt "beheer alleen voor IT". De andere groepen krijgen geen beheerrechten; hun toegang wordt per applicatie geregeld (least privilege).
+- **`pp-pending-players` zonder rechten**: een nieuwe registratie geeft nog geen toegang; pas na goedkeuring door IT komt een gebruiker in een andere groep (IAM-05).
+- **`pp-playtesters` geeft geen Jellyfin of kaart**: de tests moeten aantonen dat deze groep op zich niets anders opent (JEL-02, MAP-02).
+- **Persoonlijk beheeraccount i.p.v. `akadmin`**: in de audit-events zie je zo wie welke wijziging deed. `akadmin` blijft het break-glassaccount.
+
+## Controle
+
+| Test | Verwacht | Resultaat |
+|---|---|---|
+| Groepenlijst | 5 `pp-`groepen; alleen `pp-it-admins` superuser | OK, 2026-12-05 ([bewijs](../testing/bewijs/2026-12-05-authentik-groepen.png)) |
+| Eigen account in `pp-it-admins` | Beheerdersinterface bereikbaar | OK voor `kyell`, 2026-12-05 |
+
+## Valkuilen
+
+- Groepsnamen exact zoals in de opdracht schrijven; ze worden later in policies en bindings gebruikt.
+- Een gebruiker nooit in `authentik Admins` zetten als dat niet nodig is; voor ons volstaat `pp-it-admins`.
