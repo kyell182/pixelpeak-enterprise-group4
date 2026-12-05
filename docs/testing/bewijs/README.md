@@ -1,0 +1,8 @@
+# Bewijsmateriaal
+
+Screenshots en uitvoer bij de acceptatietests. Elk bestand heeft hier een regel met context; een screenshot zonder context is geen bewijs.
+Nooit wachtwoorden, tokens, cookies, QR-codes of uitnodigingslinks zichtbaar.
+
+| Bestand | Datum | Test | Uitvoerder | Context | Resultaat |
+|---|---|---|---|---|---|
+| `2026-12-05-jellyfin-direct-play.png` | 2026-12-05 | (voorbereiding JEL-01) | Kyell | Jellyfin 10.11.11 op media01, rechtstreeks via `10.20.27.132:8096` (nog zonder Traefik/Authentik), account `breakglass-admin`, browser (HTML Video Player), bestand Brementown Musicians (mp4, H264/AAC, 66,3 MiB) | Afspeelmethode: **Direct afspelen**, 0 verloren frames |

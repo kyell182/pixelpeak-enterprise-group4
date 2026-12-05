@@ -42,3 +42,10 @@
 - Collega: inloggen, eigen wachtwoord, SSH-sleutel; daarna SSH-login met wachtwoord uitschakelen.
 - Docent: vragen of hij een SSH-sleutel bezorgt of de Proxmox-console gebruikt.
 - game01 (collega), Traefik en firewall op edge01.
+
+## 2026-12-05
+
+- Jellyfin 10.11.11 gestart op media01; testmedia (66,3 MiB) in `/srv/media/films`.
+  - Eerste opstart duurde ~1 minuut ("Server is loading"); geen fout, database werd aangemaakt.
+- Wizard: break-glassaccount `breakglass-admin` (wachtwoord in wachtwoordmanager), library Films, externe verbindingen toegestaan (nodig omdat Traefik op edge01 een ander toestel is).
+- Afspelen in de browser: **direct play**, geen transcoding. Bewijs in `docs/testing/bewijs/`.

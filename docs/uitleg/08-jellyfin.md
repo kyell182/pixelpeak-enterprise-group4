@@ -85,6 +85,20 @@ Later, als Traefik werkt:
 - **Dashboard -> Netwerk -> Known proxies**: `10.20.27.131` (edge01);
 - poort 8096 met de firewall afschermen zodat alleen edge01 erbij kan.
 
+### Resultaat eerste start (2026-12-05)
+
+| Controle | Resultaat |
+|---|---|
+| Testmedia | `/srv/media/films/Brementown-Musicians.mp4`, 66,3 MiB (ruim onder 1 GB) |
+| `docker compose up -d jellyfin` | image 10.11.11 gedownload, container gestart |
+| Eerste opstart | ~1 minuut "Jellyfin Server is loading" (database aanmaken), CPU ~100% binnen limiet, 208 MB RAM |
+| Poort | luistert alleen op `10.20.27.132:8096` |
+| Wizard | servernaam ingesteld, account `breakglass-admin`, library Films op `/media/films`, externe verbindingen toegestaan |
+| Library | filmpje herkend met poster en jaar (1935) |
+| Afspelen in browser | **Direct afspelen**, H264/AAC in mp4, 0 verloren frames ([bewijs](../testing/bewijs/2026-12-05-jellyfin-direct-play.png)) |
+
+Nog te doen: hardware-acceleratie op "Geen" controleren, known proxy (edge01) instellen, Traefik-route, firewall, OIDC.
+
 ## Waarom
 
 - **Eerst zonder Authentik**: werkt Jellyfin via Traefik, en faalt het later met login, dan weet je dat de fout bij OIDC/Authentik zit en niet bij de proxy. Eén laag tegelijk.
