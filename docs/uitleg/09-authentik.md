@@ -4,6 +4,28 @@
 
 Authentik (identity provider) op **media01**: een server, een worker en een PostgreSQL-database, elk in een eigen container. Bereikbaar als `auth.pixelpeak.test` via Traefik.
 
+### Schema: containers en Docker-netwerken op media01
+
+```mermaid
+flowchart LR
+    T["Traefik<br/>edge01"] -- "10.20.27.132:9000" --> S
+    subgraph authentik["netwerk: authentik"]
+        S["authentik-server"]
+        W["authentik-worker"]
+    end
+    subgraph db["netwerk: db (internal)"]
+        P[("PostgreSQL<br/>geen poort op host")]
+    end
+    S --> P
+    W --> P
+    subgraph apps["netwerk: apps"]
+        J["jellyfin"]
+        N["join-page"]
+    end
+```
+
+Alleen server en worker kunnen bij de database. Jellyfin en join-page zitten in een ander netwerk en zien de database niet.
+
 ## Hoe
 
 ### 1. De containers in `media01/compose.yml`

@@ -4,6 +4,21 @@
 
 Inloggen op edge01 met een SSH-sleutel in plaats van een wachtwoord. Elk teamlid heeft een eigen sleutel en een eigen account.
 
+### Schema
+
+```mermaid
+flowchart LR
+    subgraph PC["Beheer-pc (blijft hier)"]
+        PRIV["id_ed25519<br/>privésleutel"]
+        PUB["id_ed25519.pub<br/>publieke sleutel"]
+    end
+    subgraph VM["VM (edge01, media01, ...)"]
+        AK["~/.ssh/authorized_keys"]
+    end
+    PUB -- "één keer kopiëren" --> AK
+    PRIV -. "bewijst bij elke login<br/>dat jij de eigenaar bent" .-> AK
+```
+
 ## Hoe
 
 Alles hieronder gebeurt in PowerShell op de **eigen pc**, niet op de VM.

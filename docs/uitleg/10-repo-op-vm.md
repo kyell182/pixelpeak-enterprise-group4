@@ -12,6 +12,16 @@ beheer-pc  --git push-->  GitHub  --git pull-->  media01 (gebruikt media01/)
 
 Bestanden worden alleen op de beheer-pc bewerkt. Op de VM wordt niets gewijzigd behalve `.env`.
 
+### Schema
+
+```mermaid
+flowchart LR
+    PC["Beheer-pc<br/>(bewerken)"] -- "git push" --> GH[("GitHub<br/>private repo")]
+    GH -- "git pull<br/>deploy key edge01 (read-only)" --> E["edge01<br/>gebruikt edge01/"]
+    GH -- "git pull<br/>deploy key media01 (read-only)" --> M["media01<br/>gebruikt media01/"]
+    GH -- "git pull<br/>deploy key game01 (read-only)" --> G["game01<br/>gebruikt game01/"]
+```
+
 ## Hoe
 
 Eenmalig per VM. Voorbeeld voor media01; voor andere VM's de naam aanpassen.

@@ -4,6 +4,19 @@
 
 edge01 krijgt het vaste adres `10.20.27.131/16`, kan namen opzoeken en heeft de juiste tijd.
 
+### Schema: troubleshooting van het DNS-incident
+
+```mermaid
+flowchart TD
+    S(["apt update faalt:<br/>Temporary failure resolving"]) --> H1{"ping 10.20.0.1<br/>en 1.1.1.1 OK?"}
+    H1 -- nee --> N["Netwerkprobleem:<br/>IP, gateway, kabel"]
+    H1 -- ja --> H2{"Staat er een nameserver<br/>in /etc/resolv.conf?"}
+    H2 -- nee --> O["Oorzaak: dns-nameservers werkt niet<br/>zonder resolvconf"]
+    O --> F["Oplossing: nameserver 10.20.0.1<br/>in /etc/resolv.conf"]
+    F --> P(["Postcheck: ping debian.org,<br/>apt update, tijdsync, reboot"])
+    H2 -- ja --> X["DNS-server zelf nakijken"]
+```
+
 ## Hoe
 
 ### 1. Huidige netwerkkaart en IP bekijken

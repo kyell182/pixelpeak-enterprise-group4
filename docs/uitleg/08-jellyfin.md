@@ -4,6 +4,18 @@
 
 De mediaserver Jellyfin in een container op **media01**, met één legaal testfilmpje. In deze stap nog **zonder** Authentik: eerst moet Jellyfin werken via Traefik. De koppeling met Authentik (OIDC) volgt later.
 
+### Schema: de eindsituatie
+
+```mermaid
+flowchart LR
+    U([Medewerker]) -- "Tailscale of lokaal" --> T["Traefik<br/>edge01"]
+    T -- "10.20.27.132:8096" --> J["Jellyfin<br/>media01"]
+    J -- "OIDC: wie ben je?" --> A["Authentik<br/>media01"]
+    U -. "rechtstreeks :8096<br/>geblokkeerd" .-x J
+```
+
+In deze stap werkt Jellyfin nog zonder Traefik en zonder Authentik; die lagen komen er later bij.
+
 ## Hoe
 
 ### 1. Mediamap maken en testfilmpje downloaden (op media01)

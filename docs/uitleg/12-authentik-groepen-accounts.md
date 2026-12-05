@@ -4,6 +4,19 @@
 
 De vijf groepen uit de opdracht (sectie 6.6) en persoonlijke beheeraccounts in Authentik. Alle stappen in de **Beheerdersinterface** (Admin interface).
 
+### Schema: welke groep geeft toegang tot wat (doel)
+
+```mermaid
+flowchart LR
+    PEN["pp-pending-players"] --> NIETS["geen toegang"]
+    PT["pp-playtesters"] --> MC["Minecraft<br/>(+ Tailscale-groep + whitelist, apart)"]
+    MV["pp-map-viewers"] --> MAP["Wereldkaart"]
+    MU["pp-media-users"] --> JF["Jellyfin"]
+    IT["pp-it-admins"] --> ADM["Adminpagina (TOTP)<br/>Authentik-beheer"]
+```
+
+Elke groep opent maar één ding. Een Authentik-groep geeft **geen** netwerktoegang tot Minecraft: daarvoor zijn de Tailscale-groep en de whitelist apart nodig.
+
 ## Hoe
 
 ### 1. Groepen aanmaken

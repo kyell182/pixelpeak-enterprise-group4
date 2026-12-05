@@ -11,6 +11,15 @@ Een statische pagina (HTML + CSS) die uitlegt hoe een kandidaat-playtester toega
 | `media01/join-page/site/style.css` | opmaak |
 | `media01/compose.yml` | de container `join-page` |
 
+### Schema
+
+```mermaid
+flowchart LR
+    K([Kandidaat]) -- "http://join.pixelpeak.test<br/>(geen login)" --> T["Traefik<br/>edge01"]
+    T -- "10.20.27.132:8081" --> J["join-page (nginx)<br/>media01"]
+    K -. "rechtstreeks 10.20.27.132:8081<br/>geblokkeerd door firewall" .-x J
+```
+
 ## Hoe
 
 ### De container in `media01/compose.yml`
