@@ -101,7 +101,7 @@ sudo docker compose logs -f authentik-server
 
 Surf naar `http://auth.pixelpeak.test/if/flow/initial-setup/` (via Traefik), of tijdelijk naar `http://10.20.27.132:9000/if/flow/initial-setup/`.
 
-- Stel het wachtwoord van `akadmin` in (wachtwoordmanager).
+- Stel het wachtwoord van `akadmin` in (wachtwoordmanager). `akadmin` is het **break-glassaccount van Authentik**: alleen gebruiken als je eigen beheeraccount niet werkt (bv. MFA-toestel kwijt). Zelfde regels als bij Jellyfin (zie [08](08-jellyfin.md#het-break-glassaccount)).
 - Maak daarna voor elk teamlid een **eigen** beheeraccount in de groep `pp-it-admins`, en gebruik `akadmin` alleen nog als noodaccount.
 
 ## Waarom

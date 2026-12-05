@@ -87,17 +87,46 @@ Later, als Traefik werkt:
 
 ### Resultaat eerste start (2026-12-05)
 
-| Controle | Resultaat |
-|---|---|
-| Testmedia | `/srv/media/films/Brementown-Musicians.mp4`, 66,3 MiB (ruim onder 1 GB) |
-| `docker compose up -d jellyfin` | image 10.11.11 gedownload, container gestart |
-| Eerste opstart | ~1 minuut "Jellyfin Server is loading" (database aanmaken), CPU ~100% binnen limiet, 208 MB RAM |
-| Poort | luistert alleen op `10.20.27.132:8096` |
-| Wizard | servernaam ingesteld, account `breakglass-admin`, library Films op `/media/films`, externe verbindingen toegestaan |
-| Library | filmpje herkend met poster en jaar (1935) |
-| Afspelen in browser | **Direct afspelen**, H264/AAC in mp4, 0 verloren frames ([bewijs](../testing/bewijs/2026-12-05-jellyfin-direct-play.png)) |
+| Controle                        | Resultaat                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Testmedia                       | `/srv/media/films/Brementown-Musicians.mp4`, 66,3 MiB (ruim onder 1 GB)                                                   |
+| `docker compose up -d jellyfin` | image 10.11.11 gedownload, container gestart                                                                              |
+| Eerste opstart                  | ~1 minuut "Jellyfin Server is loading" (database aanmaken), CPU ~100% binnen limiet, 208 MB RAM                           |
+| Poort                           | luistert alleen op `10.20.27.132:8096`                                                                                    |
+| Wizard                          | servernaam ingesteld, account `breakglass-admin`, library Films op `/media/films`, externe verbindingen toegestaan        |
+| Library                         | filmpje herkend met poster en jaar (1935)                                                                                 |
+| Afspelen in browser             | **Direct afspelen**, H264/AAC in mp4, 0 verloren frames ([bewijs](../testing/bewijs/2026-12-05-jellyfin-direct-play.png)) |
 
-Nog te doen: hardware-acceleratie op "Geen" controleren, known proxy (edge01) instellen, Traefik-route, firewall, OIDC.
+Hardware-acceleratie: staat op "Geen" (gecontroleerd 2026-12-05).
+
+Nog te doen: known proxy (edge01) instellen, Traefik-route, firewall, OIDC.
+
+### Het break-glassaccount
+
+**Wat:** een lokaal beheeraccount in Jellyfin zelf (`breakglass-admin`), los van Authentik. Aangemaakt als eerste beheerder in de setup-wizard.
+
+**Waarom:** straks loggen gebruikers in via Authentik (OIDC). Valt Authentik uit (crash, kapotte database, foute update), dan kan niemand nog inloggen, ook de beheerder niet. Met het break-glassaccount kan een beheerder er toch in om het probleem op te lossen. De naam komt van "in geval van nood, glas breken".
+
+```
+Normaal:     gebruiker ---> Authentik ---> Jellyfin
+Authentik X: gebruiker ---> Authentik X     (niemand raakt binnen)
+Nood:        beheerder ---> lokaal account breakglass-admin ---> Jellyfin
+```
+
+**Regels:**
+
+| Regel | Waarom |
+|---|---|
+| Sterk, uniek wachtwoord, alleen in de wachtwoordmanager | het account omzeilt Authentik en dus ook MFA |
+| Wachtwoord nooit in Git, docs, chat of screenshots | sectie 10 van de opdracht |
+| Herkenbare naam `breakglass-admin` | in de logs zie je meteen dat het noodaccount gebruikt werd |
+| Alleen gebruiken als Authentik niet werkt | normaal beheer gebeurt met een persoonlijk account via Authentik |
+| Elk gebruik noteren in het proceslog (wie, wanneer, waarom) | controleerbaar en verdedigbaar |
+| Wie mag het gebruiken: alleen leden van `pp-it-admins` (teamleden) | least privilege |
+
+**Wat we documenteren:** dat het account bestaat, hoe het heet, wie het mag gebruiken en waar het wachtwoord bewaard wordt (wachtwoordmanager). **Niet** het wachtwoord zelf.
+
+**Gebruikt bij test:** FAIL-01 (Authentik uitgevallen: nieuwe OIDC-login faalt veilig, beheerder kan nog binnen via break-glass).
 
 ## Waarom
 
@@ -107,7 +136,7 @@ Nog te doen: hardware-acceleratie op "Geen" controleren, known proxy (edge01) in
 - **Benoemde volumes**: instellingen blijven bewaard als de container opnieuw wordt aangemaakt.
 - **Limieten**: verplicht voor Jellyfin; de hele Proxmox-machine heeft maar 15 GB RAM.
 - **Geen transcoding of hardware-acceleratie**: niet vereist en kost veel CPU; we testen direct play.
-- **Break-glassaccount**: als Authentik uitvalt, moet een beheerder er nog in kunnen (sectie 6.8).
+- **Break-glassaccount**: als Authentik uitvalt, moet een beheerder er nog in kunnen (sectie 6.8); zie hierboven.
 - **Known proxy**: Jellyfin moet weten dat verzoeken van edge01 via een proxy komen, anders ziet het alle gebruikers als edge01 en werken forwarded headers niet.
 
 ## Controle
