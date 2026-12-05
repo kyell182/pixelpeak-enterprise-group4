@@ -54,3 +54,5 @@
   - `akadmin` ingesteld (fictief e-mailadres, sterk wachtwoord in wachtwoordmanager) als break-glassaccount van Authentik.
   - Beslissing: Base URL voorlopig `http://10.20.27.132:9000`, omdat `auth.pixelpeak.test` pas werkt met Traefik + DNS.
   - To-do: Base URL naar `http://auth.pixelpeak.test` zodra Traefik werkt, voor OIDC.
+- Authentik: 5 `pp-`groepen (alleen `pp-it-admins` superuser), beheeraccounts `kyell` (met TOTP), `ewoud` en `docent` in `pp-it-admins`, en 5 testgebruikers (elk in één groep).
+  - Geen herstellinks mogelijk: geen recovery flow (vraagt e-mail). Daarom tijdelijk wachtwoord + zelf wijzigen.

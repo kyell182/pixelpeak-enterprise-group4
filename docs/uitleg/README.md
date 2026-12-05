@@ -16,7 +16,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 09  | [Authentik opzetten](09-authentik.md)                        | draait op media01 (2026-12-05); configuratie volgt |
 | 10  | [De repo op de VM's (deploy keys)](10-repo-op-vm.md)        | edge01 klaar |
 | 11  | [media01: VM, Debian en baseline](11-media01-vm.md)          | in uitvoering |
-| 12  | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md) | groepen + beheeraccount kyell klaar (2026-12-05) |
+| 12  | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md) | groepen, beheeraccounts en testgebruikers klaar (2026-12-05) |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 

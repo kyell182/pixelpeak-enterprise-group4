@@ -52,13 +52,25 @@ Uitloggen, inloggen met het eigen account en controleren dat de Beheerdersinterf
 
 | Account | Groep | Aangemaakt | Eigen wachtwoord gezet | Eigen TOTP |
 |---|---|---|---|---|
-| `kyell` | `pp-it-admins` | 2026-12-05 | ja | ... |
+| `kyell` | `pp-it-admins` | 2026-12-05 | ja | ja (2026-12-05) |
 | `ewoud` | `pp-it-admins` | 2026-12-05 | ... | ... |
-| `docent` | volgens afspraak | ... | n.v.t. (eenvoudig wachtwoord op vraag docent) | ... |
+| `docent` | `pp-it-admins` | 2026-12-05 | n.v.t. (eenvoudig wachtwoord op vraag docent) | stelt docent zelf in |
 
 ### 3. Testidentiteiten
 
-Volgt in een volgende stap: `test-pending`, `test-playtester`, `test-media`, `test-map`, `test-admin`, elk in één groep (zie [`docs/access/docent-toegang.md`](../access/docent-toegang.md)).
+Per rol één testgebruiker, type **Intern**, elk in **precies één** groep. E-mail leeg of fictief (`<naam>@pixelpeak.test`), nooit een echt adres. Eenvoudige testwachtwoorden, wel bewaard in de wachtwoordmanager.
+
+| Username | Groep | Gebruikt in tests |
+|---|---|---|
+| `test-pending` | `pp-pending-players` | IAM-05 (pending zonder rechten) |
+| `test-playtester` | `pp-playtesters` | JEL-02, MAP-02, VPN-04 (geweigerd voor Jellyfin/kaart) |
+| `test-media` | `pp-media-users` | JEL-01, VPN-01 (Jellyfin toegestaan) |
+| `test-map` | `pp-map-viewers` | MAP-01 (kaart toegestaan) |
+| `test-admin` | `pp-it-admins` | IAM-01, IAM-02 (adminpagina met TOTP) |
+
+**Waarom precies één groep:** zo bewijst elke test één ding. Zat `test-playtester` ook in `pp-media-users`, dan kon je niet aantonen dat `pp-playtesters` op zich geen Jellyfin-toegang geeft (sectie 6.6).
+
+Aangemaakt op 2026-12-05 ([bewijs](../testing/bewijs/2026-12-05-authentik-gebruikers.png)). Controle van het lidmaatschap: **Directory -> Groups**, kolom **Leden** (elke `pp-`groep minstens 1 testgebruiker).
 
 ### Gebruikerslijst na deze stap
 
@@ -83,6 +95,8 @@ De knop **Imiteren** (impersonate) laat een beheerder tijdelijk als een andere g
 | Test | Verwacht | Resultaat |
 |---|---|---|
 | Groepenlijst | 5 `pp-`groepen; alleen `pp-it-admins` superuser | OK, 2026-12-05 ([bewijs](../testing/bewijs/2026-12-05-authentik-groepen.png)) |
+| Testgebruikers | 5 testgebruikers, elk in één groep | aangemaakt 2026-12-05 ([bewijs](../testing/bewijs/2026-12-05-authentik-gebruikers.png)) |
+| Groepslidmaatschap | `pp-it-admins` 4 leden, andere `pp-`groepen elk 1 | OK, 2026-12-05 ([bewijs](../testing/bewijs/2026-12-05-authentik-groepen-leden.png)) |
 | Eigen account in `pp-it-admins` | Beheerdersinterface bereikbaar | OK voor `kyell`, 2026-12-05 |
 
 ## Valkuilen
