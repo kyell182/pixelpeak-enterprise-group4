@@ -73,6 +73,60 @@ sudo docker compose logs -f jellyfin
 | `logs`           | toon de logboeken van de container                     |
 | `-f`             | follow: blijf nieuwe regels tonen (stoppen met Ctrl+C) |
 
+### 3b. Controleren na het starten
+
+```bash
+curl -s http://10.20.27.132:8096/health; echo
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `curl` | vraag een webpagina op via de terminal |
+| `-s` | silent: geen voortgangsbalk tonen |
+| `http://10.20.27.132:8096/health` | de gezondheidspagina van Jellyfin |
+| `; echo` | voer daarna `echo` uit: zet een nieuwe regel, zodat de prompt niet achter het antwoord plakt |
+
+Verwacht: `Healthy`. Bij de eerste start eerst een tijdje `Jellyfin Server is loading`: dan is Jellyfin zijn database nog aan het aanmaken.
+
+```bash
+sudo ss -tlnp | grep 8096
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `ss` | toont netwerkverbindingen en luisterende poorten |
+| `-t` | alleen TCP |
+| `-l` | alleen poorten die luisteren (listening) |
+| `-n` | toon getallen (IP en poort) in plaats van namen |
+| `-p` | toon welk programma luistert (vandaar `sudo`) |
+| `\| grep 8096` | alleen de regel met poort 8096 |
+
+Verwacht: `10.20.27.132:8096`, **niet** `0.0.0.0:8096` (dat zou betekenen: op alle interfaces). Het programma is `docker-proxy`: Docker stuurt het verkeer door naar de container.
+
+```bash
+sudo docker stats --no-stream jellyfin
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker stats` | toont live CPU-, geheugen-, netwerk- en schijfgebruik per container |
+| `--no-stream` | één keer tonen en stoppen, in plaats van live te blijven verversen |
+| `jellyfin` | alleen deze container |
+
+Kolommen: `CPU %` (100% = één volledige kern), `MEM USAGE / LIMIT` (gebruik en de limiet van 1,5 GiB uit `compose.yml`).
+
+```bash
+ls -lh /srv/media/films
+du -sh /srv/media
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `ls` | toon de inhoud van een map |
+| `-l` | lange weergave: rechten, eigenaar, grootte, datum |
+| `-h` | grootte leesbaar (K, M, G) |
+| `du -sh` | totale grootte van de map, leesbaar; moet onder 1 GB blijven |
+
 ### 4. Eerste configuratie (via de browser, tijdelijk rechtstreeks)
 
 1. Surf naar `http://10.20.27.132:8096` (vanaf een toestel dat media01 mag bereiken).

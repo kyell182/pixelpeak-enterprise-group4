@@ -49,3 +49,8 @@
   - Eerste opstart duurde ~1 minuut ("Server is loading"); geen fout, database werd aangemaakt.
 - Wizard: break-glassaccount `breakglass-admin` (wachtwoord in wachtwoordmanager), library Films, externe verbindingen toegestaan (nodig omdat Traefik op edge01 een ander toestel is).
 - Afspelen in de browser: **direct play**, geen transcoding. Bewijs in `docs/testing/bewijs/`.
+- Authentik 2026.8.3 gestart (server, worker, PostgreSQL 17): alle drie healthy, database niet gepubliceerd (geen 5432 op de host).
+- Initial setup: rechtstreeks `/if/flow/initial-setup/` gaf "Aanvraag is geweigerd"; via het hoofdadres `http://10.20.27.132:9000/` lukte het wel.
+  - `akadmin` ingesteld (fictief e-mailadres, sterk wachtwoord in wachtwoordmanager) als break-glassaccount van Authentik.
+  - Beslissing: Base URL voorlopig `http://10.20.27.132:9000`, omdat `auth.pixelpeak.test` pas werkt met Traefik + DNS.
+  - To-do: Base URL naar `http://auth.pixelpeak.test` zodra Traefik werkt, voor OIDC.
