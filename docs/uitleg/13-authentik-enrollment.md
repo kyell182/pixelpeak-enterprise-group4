@@ -112,9 +112,29 @@ Valkuil bij de promptfase: de knop **»** zet **alle** velden naar rechts. Gebru
 
 De uitnodiging staat eerst: de kandidaat ziet het formulier pas na een geldige uitnodiging. ([bewijs](../testing/bewijs/2026-12-05-authentik-enrollment-flow.png))
 
-### 5. Uitnodiging maken en testen
+### 5. Uitnodiging maken
 
-Volgt: zie de tests IAM-03 en IAM-04 hieronder.
+**Map -> Uitnodigingen -> New Invitation**
+
+| Veld | Waarde | Waarom |
+|---|---|---|
+| Invitation Name | bv. `test-kandidaat-1` (alleen kleine letters, cijfers, `-`) | herkenbaar in de lijst |
+| Vervalt | kort, bv. 1 uur later | tijdsgebonden (sectie 6.6) |
+| Flow | `pp-enrollment` | de uitnodiging werkt alleen voor deze flow |
+| Eenmalig gebruik | **aan** | na één registratie wordt de uitnodiging verwijderd |
+| Custom attributes | `{}` | niet nodig |
+
+De link staat in de uitnodigingslijst (regel openklappen). Vorm: `.../if/flow/pp-enrollment/?itoken=<token>`.
+
+| Onderdeel van de link | Betekenis |
+|---|---|
+| `/if/flow/pp-enrollment/` | de registratieflow (slug) |
+| `?itoken=` | parameter waarin de uitnodigingsfase het token zoekt |
+| `<token>` | uniek ID van de uitnodiging: **geheim**, nooit in Git, docs of screenshots |
+
+Testen in een **privévenster**, zodat je niet al ingelogd bent als beheerder (de flow vereist "geen authenticatie").
+
+Valkuil: de vervaldatum staat in lokale tijd. Een uitnodiging met een tijdstip dat al voorbij is, wordt meteen geweigerd met "Ongeldige uitnodiging/uitnodiging niet gevonden".
 
 ## Waarom
 
@@ -127,7 +147,7 @@ Volgt: zie de tests IAM-03 en IAM-04 hieronder.
 | Test | Verwacht | Resultaat |
 |---|---|---|
 | Fasebindingen | 4 fases in volgorde 10-40 | OK, 2026-12-05 |
-| IAM-03 | geldige uitnodiging -> account in `pp-pending-players` | ... |
+| IAM-03 | geldige uitnodiging -> account in `pp-pending-players` | **PASS**, 2026-12-05: `kandidaat1` geregistreerd, in `pp-pending-players`, ingelogd om 22:07 ([bewijs](../testing/bewijs/2026-12-05-IAM-03-pending-groep.png)); uitnodiging na gebruik verdwenen ([bewijs](../testing/bewijs/2026-12-05-IAM-03-uitnodiging-verbruikt.png)) |
 | IAM-04 | geen / ongeldige / verlopen / hergebruikte uitnodiging -> geweigerd | ... |
 | IAM-05 | pending account heeft geen toegang tot Jellyfin, kaart, beheer | ... |
 

@@ -56,3 +56,7 @@
   - To-do: Base URL naar `http://auth.pixelpeak.test` zodra Traefik werkt, voor OIDC.
 - Authentik: 5 `pp-`groepen (alleen `pp-it-admins` superuser), beheeraccounts `kyell` (met TOTP), `ewoud` en `docent` in `pp-it-admins`, en 5 testgebruikers (elk in één groep).
   - Geen herstellinks mogelijk: geen recovery flow (vraagt e-mail). Daarom tijdelijk wachtwoord + zelf wijzigen.
+- Enrollment flow `pp-enrollment` gebouwd: pp-invitations (10), pp-enrollment-prompt (20), pp-enrollment-write met groep pp-pending-players (30), pp-enrollment-login (40).
+  - Geen "Example"-blueprints in deze versie; flow zelf opgebouwd. Eigen prompts voor username/name/email (de default-user-settings-prompts vullen zich met de ingelogde gebruiker).
+  - Valkuil: bij de promptfase eerst alle 15 velden geselecteerd met », gecorrigeerd naar 5.
+- IAM-03 PASS: `kandidaat1` via eenmalige uitnodiging geregistreerd, komt in `pp-pending-players`; uitnodiging daarna verdwenen.
