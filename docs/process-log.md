@@ -66,3 +66,7 @@
   - Open punt: ingelogde gebruiker krijgt de uitnodigingsweigering i.p.v. "flow niet van toepassing"; geen account aangemaakt, verder te onderzoeken.
 - Open punt opgelost: oorzaak = authenticatievereiste niet bewaard ("Geen vereiste"). Na correct bewaren: ingelogde gebruiker krijgt "Flow is niet van toepassing op de huidige gebruiker". Les: wijzigingen controleren en negatieve tests herhalen.
   - Postcheck: niet-ingelogd zonder token en met ongeldig token nog steeds geweigerd (ongeldige uitnodiging).
+- IAM-06 (Authentik-deel) PASS: goedkeuren (pending -> playtesters) en offboarden (groepen weg + deactiveren) met audit-events; deactiveren beëindigt de bestaande Authentik-sessie automatisch, nieuwe login geweigerd.
+  - Beheerder-e-mail in Authentik veranderd naar fictief `kyell@pixelpeak.test` (privacy in audit-screenshots).
+  - Bevinding: prompt `pp-enrollment-field-email` had veldnaam `Email` (hoofdletter) -> e-mailadres niet opgeslagen. Aangepast naar `email`; bevestigen bij volgende registratie.
+  - Nog te doen: Tailscale-groep + whitelist (blok 1), bestaande Jellyfin-sessie na deactivatie (na OIDC).

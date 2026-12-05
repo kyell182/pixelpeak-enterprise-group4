@@ -64,7 +64,7 @@ Menunamen (Nederlandse interface): **Procedures en Fases -> Flows / Fasen / Prom
 |---|---|---|---|---|---|
 | `pp-enrollment-field-username` | `username` | Username | Gebruikersnaam | ja | 100 |
 | `pp-enrollment-field-name` | `name` | Text | Volledige naam | ja | 101 |
-| `pp-enrollment-field-email` | `email` | Email | E-mailadres | ja | 102 |
+| `pp-enrollment-field-email` | `email` (kleine letters!) | Email | E-mailadres | ja | 102 |
 
 Initial value leeg, "Interpret initial value as expression" uit.
 
@@ -175,6 +175,8 @@ Valkuil: de vervaldatum staat in lokale tijd. Een uitnodiging met een tijdstip d
 **Les:** na een wijziging in de beheerinterface altijd controleren of ze bewaard is, en een negatieve test opnieuw uitvoeren.
 
 ## Valkuilen
+
+- **Veldnaam met hoofdletter**: de prompt `pp-enrollment-field-email` had als veld `Email` i.p.v. `email`. Gevolg: het e-mailadres van `kandidaat1` werd niet opgeslagen (leeg in de audit-log). Ontdekt bij IAM-06; veld aangepast naar `email` (2026-12-05, gecontroleerd in de promptlijst). Nog te bevestigen met een nieuwe registratie.
 
 - Nooit een uitnodigingslink of token in Git, docs, screenshots of op de publieke pagina (sectie 6.6 en 10).
 - Groepsnaam in de user write-fase exact `pp-pending-players`.
