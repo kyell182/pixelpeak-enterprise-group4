@@ -37,6 +37,25 @@ Daarna in de gebruiker:
 
 Uitloggen, inloggen met het eigen account en controleren dat de Beheerdersinterface bereikbaar is. Zelfde werkwijze voor elk teamlid.
 
+### 2b. Account voor een teamlid of de docent
+
+1. **Directory -> Users -> New User**: username (bv. `ewoud`, `docent`), naam, type **Intern**.
+2. Tabblad **Groepen**: toevoegen aan de juiste groep (`pp-it-admins` voor teamleden).
+3. **Wachtwoord instellen**: tijdelijk wachtwoord.
+4. Het tijdelijke wachtwoord veilig bezorgen (Bitwarden Send met vervaldatum, max. 1 keer bekijken).
+5. De gebruiker wijzigt bij de eerste login zelf het wachtwoord (tandwiel -> **Wachtwoord wijzigen**) en stelt eigen TOTP in (**MFA-apparaten -> Enroll -> TOTP**).
+6. Controle: bij de gebruiker moet **Last password change** later zijn dan het moment van aanmaken.
+
+**Waarom geen herstellink?** Authentik kan een eenmalige herstellink maken waarmee de gebruiker zelf een wachtwoord kiest. Dat vraagt een *recovery flow* in de brand-instellingen; die werkt normaal met e-mailverificatie. We hebben geen mailserver (e-mail is buiten scope, sectie 14), dus melding: *"This brand does not have a recovery flow, so recovery links cannot be created."* Daarom: tijdelijk wachtwoord + zelf wijzigen.
+
+**Let op:** Authentik dwingt het wijzigen bij de eerste login niet automatisch af (anders dan `chage -d 0` op Linux). Dat is een bewust aanvaard risico; we controleren het achteraf via "Last password change".
+
+| Account | Groep | Aangemaakt | Eigen wachtwoord gezet | Eigen TOTP |
+|---|---|---|---|---|
+| `kyell` | `pp-it-admins` | 2026-12-05 | ja | ... |
+| `ewoud` | `pp-it-admins` | 2026-12-05 | ... | ... |
+| `docent` | volgens afspraak | ... | n.v.t. (eenvoudig wachtwoord op vraag docent) | ... |
+
 ### 3. Testidentiteiten
 
 Volgt in een volgende stap: `test-pending`, `test-playtester`, `test-media`, `test-map`, `test-admin`, elk in één groep (zie [`docs/access/docent-toegang.md`](../access/docent-toegang.md)).
