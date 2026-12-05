@@ -120,6 +120,22 @@ services:
       - authentik
       - db
 
+  # ---------- Adminapp ----------
+  adminapp:
+    image: traefik/whoami:v1.11
+    container_name: adminapp
+    restart: unless-stopped
+    command: ["--name", "pixelpeak-adminapp"]
+    ports:
+      # Alleen op het labadres; later alleen bereikbaar vanaf edge01 (forward auth in Traefik).
+      - "10.20.27.132:8082:80"
+    read_only: true
+    mem_limit: 32m
+    cpus: 0.1
+    # Geen healthcheck: het image bevat geen shell, curl of wget (scratch-image).
+    networks:
+      - apps
+
 networks:
   apps:
     name: apps
