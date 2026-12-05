@@ -68,5 +68,6 @@
   - Postcheck: niet-ingelogd zonder token en met ongeldig token nog steeds geweigerd (ongeldige uitnodiging).
 - IAM-06 (Authentik-deel) PASS: goedkeuren (pending -> playtesters) en offboarden (groepen weg + deactiveren) met audit-events; deactiveren beëindigt de bestaande Authentik-sessie automatisch, nieuwe login geweigerd.
   - Beheerder-e-mail in Authentik veranderd naar fictief `kyell@pixelpeak.test` (privacy in audit-screenshots).
-  - Bevinding: prompt `pp-enrollment-field-email` had veldnaam `Email` (hoofdletter) -> e-mailadres niet opgeslagen. Aangepast naar `email`; bevestigen bij volgende registratie.
+  - Bevinding: prompt `pp-enrollment-field-email` had veldnaam `Email` (hoofdletter) -> e-mailadres niet opgeslagen. Aangepast naar `email`; bevestigd met `kandidaat2` (e-mail correct opgeslagen).
   - Nog te doen: Tailscale-groep + whitelist (blok 1), bestaande Jellyfin-sessie na deactivatie (na OIDC).
+- IAM-04 verlopen uitnodiging PASS: geopend na vervaltijd -> geweigerd. IAM-04 nu volledig (geen, ongeldig, hergebruikt, verlopen, ingelogd).

@@ -159,7 +159,7 @@ Valkuil: de vervaldatum staat in lokale tijd. Een uitnodiging met een tijdstip d
 |---|---|---|
 | Fasebindingen | 4 fases in volgorde 10-40 | OK, 2026-12-05 |
 | IAM-03 | geldige uitnodiging -> account in `pp-pending-players` | **PASS**, 2026-12-05: `kandidaat1` geregistreerd, in `pp-pending-players`, ingelogd om 22:07 ([bewijs](../testing/bewijs/2026-12-05-IAM-03-pending-groep.png)); uitnodiging na gebruik verdwenen ([bewijs](../testing/bewijs/2026-12-05-IAM-03-uitnodiging-verbruikt.png)) |
-| IAM-04 | geen / ongeldige / verlopen / hergebruikte uitnodiging -> geweigerd | **PASS** (2026-12-05, schone privésessie): geen uitnodiging -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-geen-uitnodiging.png)); ongeldig token `12345` -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ongeldig-token.png)); hergebruik -> geweigerd, uitnodiging na eerste gebruik verwijderd. Verlopen uitnodiging: nog bewust te testen. Ingelogde gebruiker -> "Flow is niet van toepassing" ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ingelogd-geweigerd.png)). |
+| IAM-04 | geen / ongeldige / verlopen / hergebruikte uitnodiging -> geweigerd | **PASS** (2026-12-05, schone privésessie): geen uitnodiging -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-geen-uitnodiging.png)); ongeldig token `12345` -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ongeldig-token.png)); hergebruik -> geweigerd, uitnodiging na eerste gebruik verwijderd. Verlopen uitnodiging `test-verlopen` (vervaltijd 2 minuten, geopend na het vervaltijdstip, nieuw privévenster) -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-verlopen.png)). Ingelogde gebruiker -> "Flow is niet van toepassing" ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ingelogd-geweigerd.png)). |
 | IAM-05 | pending account heeft geen toegang tot Jellyfin, kaart, beheer | **PASS (deel 1)**, 2026-12-05: `kandidaat1` ziet "Geen beschikbare toepassingen" en geen Beheerdersinterface ([bewijs](../testing/bewijs/2026-12-05-IAM-05-pending-geen-toegang.png)). Jellyfin en kaart worden opnieuw getest zodra die via Authentik beschermd zijn. |
 
 ### Opgelost punt: ingelogde gebruiker
@@ -176,7 +176,7 @@ Valkuil: de vervaldatum staat in lokale tijd. Een uitnodiging met een tijdstip d
 
 ## Valkuilen
 
-- **Veldnaam met hoofdletter**: de prompt `pp-enrollment-field-email` had als veld `Email` i.p.v. `email`. Gevolg: het e-mailadres van `kandidaat1` werd niet opgeslagen (leeg in de audit-log). Ontdekt bij IAM-06; veld aangepast naar `email` (2026-12-05, gecontroleerd in de promptlijst). Nog te bevestigen met een nieuwe registratie.
+- **Veldnaam met hoofdletter**: de prompt `pp-enrollment-field-email` had als veld `Email` i.p.v. `email`. Gevolg: het e-mailadres van `kandidaat1` werd niet opgeslagen (leeg in de audit-log). Ontdekt bij IAM-06; veld aangepast naar `email` (2026-12-05, gecontroleerd in de promptlijst). Bevestigd: `kandidaat2` geregistreerd op 2026-12-05 22:58, e-mailadres `kandidaat2@pixelpeak.test` correct opgeslagen ([bewijs](../testing/bewijs/2026-12-05-IAM-03-kandidaat2-email.png)).
 
 - Nooit een uitnodigingslink of token in Git, docs, screenshots of op de publieke pagina (sectie 6.6 en 10).
 - Groepsnaam in de user write-fase exact `pp-pending-players`.
