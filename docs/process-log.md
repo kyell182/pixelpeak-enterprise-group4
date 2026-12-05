@@ -60,3 +60,9 @@
   - Geen "Example"-blueprints in deze versie; flow zelf opgebouwd. Eigen prompts voor username/name/email (de default-user-settings-prompts vullen zich met de ingelogde gebruiker).
   - Valkuil: bij de promptfase eerst alle 15 velden geselecteerd met », gecorrigeerd naar 5.
 - IAM-03 PASS: `kandidaat1` via eenmalige uitnodiging geregistreerd, komt in `pp-pending-players`; uitnodiging daarna verdwenen.
+- IAM-05 (deel 1) PASS: `kandidaat1` (pending) ziet geen toepassingen en geen beheer.
+- Bevinding bij IAM-04: flow `pp-enrollment` stond op Authenticatie "Geen vereiste" i.p.v. "Require no authentication"; een ingelogde gebruiker kon de flow nog starten. Aangepast; IAM-04 opnieuw te testen in een schone sessie.
+- IAM-04 PASS in schone sessie: geen uitnodiging, ongeldig token en hergebruik worden geweigerd. Verlopen-test volgt later bewust.
+  - Open punt: ingelogde gebruiker krijgt de uitnodigingsweigering i.p.v. "flow niet van toepassing"; geen account aangemaakt, verder te onderzoeken.
+- Open punt opgelost: oorzaak = authenticatievereiste niet bewaard ("Geen vereiste"). Na correct bewaren: ingelogde gebruiker krijgt "Flow is niet van toepassing op de huidige gebruiker". Les: wijzigingen controleren en negatieve tests herhalen.
+  - Postcheck: niet-ingelogd zonder token en met ongeldig token nog steeds geweigerd (ongeldige uitnodiging).

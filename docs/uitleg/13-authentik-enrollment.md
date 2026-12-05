@@ -99,7 +99,18 @@ Valkuil bij de promptfase: de knop **»** zet **alle** velden naar rechts. Gebru
 | Titel | `Registreren bij PixelPeak` | zichtbaar voor de kandidaat |
 | Slug | `pp-enrollment` | URL: `/if/flow/pp-enrollment/` |
 | Aanduiding | Inschrijving (Enrollment) | registratieflow |
-| Authenticatie | Vereist geen authenticatie | alleen niet-ingelogde bezoekers; een ingelogde gebruiker kan geen extra accounts maken |
+| Authenticatie | **Require no authentication** (niet de standaard "Geen vereiste") | alleen niet-ingelogde bezoekers; een ingelogde gebruiker kan geen extra accounts maken |
+
+**Opties voor Authenticatie:**
+
+| Optie | Betekenis |
+|---|---|
+| Geen vereiste | iedereen mag de flow starten, ook wie al ingelogd is (standaard) |
+| Vereis authenticatie | alleen ingelogde gebruikers |
+| Require no authentication | alleen wie **niet** ingelogd is |
+| Require superuser | alleen beheerders |
+
+Valkuil: bij het aanmaken bleef dit eerst op "Geen vereiste" staan, en ook de eerste wijziging werd niet bewaard. Dat werd zichtbaar bij IAM-04: de flow werd nog uitgevoerd terwijl `kandidaat1` ingelogd was. Daarna correct bewaard; controle via het tabblad **Flow-overzicht -> Diagram**, waar `require_unauthenticated` bovenaan staat ([bewijs](../testing/bewijs/2026-12-05-authentik-enrollment-diagram.png)).
 
 ### 4. Fasebindingen (flow `pp-enrollment` -> Fasebindingen)
 
@@ -148,8 +159,20 @@ Valkuil: de vervaldatum staat in lokale tijd. Een uitnodiging met een tijdstip d
 |---|---|---|
 | Fasebindingen | 4 fases in volgorde 10-40 | OK, 2026-12-05 |
 | IAM-03 | geldige uitnodiging -> account in `pp-pending-players` | **PASS**, 2026-12-05: `kandidaat1` geregistreerd, in `pp-pending-players`, ingelogd om 22:07 ([bewijs](../testing/bewijs/2026-12-05-IAM-03-pending-groep.png)); uitnodiging na gebruik verdwenen ([bewijs](../testing/bewijs/2026-12-05-IAM-03-uitnodiging-verbruikt.png)) |
-| IAM-04 | geen / ongeldige / verlopen / hergebruikte uitnodiging -> geweigerd | ... |
-| IAM-05 | pending account heeft geen toegang tot Jellyfin, kaart, beheer | ... |
+| IAM-04 | geen / ongeldige / verlopen / hergebruikte uitnodiging -> geweigerd | **PASS** (2026-12-05, schone privésessie): geen uitnodiging -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-geen-uitnodiging.png)); ongeldig token `12345` -> geweigerd ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ongeldig-token.png)); hergebruik -> geweigerd, uitnodiging na eerste gebruik verwijderd. Verlopen uitnodiging: nog bewust te testen. Ingelogde gebruiker -> "Flow is niet van toepassing" ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ingelogd-geweigerd.png)). |
+| IAM-05 | pending account heeft geen toegang tot Jellyfin, kaart, beheer | **PASS (deel 1)**, 2026-12-05: `kandidaat1` ziet "Geen beschikbare toepassingen" en geen Beheerdersinterface ([bewijs](../testing/bewijs/2026-12-05-IAM-05-pending-geen-toegang.png)). Jellyfin en kaart worden opnieuw getest zodra die via Authentik beschermd zijn. |
+
+### Opgelost punt: ingelogde gebruiker
+
+**Symptoom:** een ingelogde gebruiker (`kandidaat1`) die de flow opende, kreeg "Ongeldige uitnodiging" in plaats van een weigering omdat hij al ingelogd was.
+
+**Oorzaak:** de authenticatievereiste van de flow stond nog op "Geen vereiste"; de eerste wijziging naar "Require no authentication" was niet bewaard.
+
+**Oplossing:** opnieuw ingesteld en bewaard; gecontroleerd in **Flow-overzicht -> Diagram** (`require_unauthenticated`).
+
+**Postcheck (2026-12-05):** ingelogd als `kandidaat1` -> "Aanvraag is geweigerd - Flow is niet van toepassing op de huidige gebruiker" ([bewijs](../testing/bewijs/2026-12-05-IAM-04-ingelogd-geweigerd.png)). Een gebruiker met een account kan dus geen tweede account registreren. Controle dat de gewone werking niet veranderde: in een nieuw privévenster (niet ingelogd) geven de URL zonder token en met `?itoken=12345` nog altijd "Ongeldige uitnodiging/uitnodiging niet gevonden".
+
+**Les:** na een wijziging in de beheerinterface altijd controleren of ze bewaard is, en een negatieve test opnieuw uitvoeren.
 
 ## Valkuilen
 

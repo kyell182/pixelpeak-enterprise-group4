@@ -17,7 +17,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 10  | [De repo op de VM's (deploy keys)](10-repo-op-vm.md)        | edge01 klaar |
 | 11  | [media01: VM, Debian en baseline](11-media01-vm.md)          | in uitvoering |
 | 12  | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md) | groepen, beheeraccounts en testgebruikers klaar (2026-12-05) |
-| 13  | [Authentik: registratie met uitnodiging](13-authentik-enrollment.md) | flow gebouwd, IAM-03 PASS (2026-12-05); IAM-04/05 volgen |
+| 13  | [Authentik: registratie met uitnodiging](13-authentik-enrollment.md) | IAM-03, IAM-04, IAM-05 (deel 1) PASS (2026-12-05) |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 
