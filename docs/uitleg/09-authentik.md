@@ -4,6 +4,28 @@
 
 Authentik (identity provider) op **media01**: een server, een worker en een PostgreSQL-database, elk in een eigen container. Bereikbaar als `auth.pixelpeak.test` via Traefik.
 
+### Schema: containers en Docker-netwerken op media01
+
+```mermaid
+flowchart LR
+    T["Traefik<br/>edge01"] -- "10.20.27.132:9000" --> S
+    subgraph authentik["netwerk: authentik"]
+        S["authentik-server"]
+        W["authentik-worker"]
+    end
+    subgraph db["netwerk: db (internal)"]
+        P[("PostgreSQL<br/>geen poort op host")]
+    end
+    S --> P
+    W --> P
+    subgraph apps["netwerk: apps"]
+        J["jellyfin"]
+        N["join-page"]
+    end
+```
+
+Alleen server en worker kunnen bij de database. Jellyfin en join-page zitten in een ander netwerk en zien de database niet.
+
 ## Hoe
 
 ### 1. De containers in `media01/compose.yml`
@@ -97,12 +119,87 @@ sudo docker compose logs -f authentik-server
 | `ps`               | status: database `healthy`, server en worker `running`/`healthy`                           |
 | `logs -f`          | volg de logs; eerste start duurt even (database-migraties)                                 |
 
-### 4. Eerste beheerder
+### 3b. Controleren na het starten
 
-Surf naar `http://auth.pixelpeak.test/if/flow/initial-setup/` (via Traefik), of tijdelijk naar `http://10.20.27.132:9000/if/flow/initial-setup/`.
+```bash
+sudo docker compose ps
+```
 
-- Stel het wachtwoord van `akadmin` in (wachtwoordmanager).
-- Maak daarna voor elk teamlid een **eigen** beheeraccount in de groep `pp-it-admins`, en gebruik `akadmin` alleen nog als noodaccount.
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose ps` | alle containers uit `compose.yml` met hun status en poorten |
+| `(healthy)` | de healthcheck van de container slaagt |
+| `10.20.27.132:9000->9000/tcp` | poort 9000 van de VM (alleen op het labadres) wordt doorgestuurd naar poort 9000 in de container |
+| `5432/tcp` **zonder** IP en `->` | de container gebruikt poort 5432 intern, maar die is **niet** gepubliceerd op de VM; alleen containers in het `db`-netwerk kunnen erbij |
+
+```bash
+sudo ss -tlnp | grep -E '5432|9000'
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `ss -tlnp` | luisterende TCP-poorten (`-t` TCP, `-l` luisterend, `-n` getallen, `-p` programma) |
+| `grep -E` | zoek met een uitgebreide reguliere expressie (`-E`), zodat `\|` "of" betekent |
+| `'5432\|9000'` | toon regels met 5432 **of** 9000 |
+
+Verwacht: alleen `10.20.27.132:9000`, niets met 5432. Dat bewijst dat de database niet vanaf de VM of het netwerk bereikbaar is (PRX-03).
+
+```bash
+sudo docker compose logs -f authentik-server
+```
+
+| In de logs | Betekenis |
+|---|---|
+| `/health/live/` met `status: 200` | de ingebouwde healthcheck slaagt |
+| `received update trigger, refreshing outpost` | de ingebouwde outpost (voor forward auth) is gestart |
+| `/api/v3/outposts/...` met `status: 200` | de outpost praat met de server |
+| `"level": "error"` | foutmelding: nakijken |
+
+### Resultaat eerste start (2026-12-05)
+
+| Controle | Resultaat |
+|---|---|
+| `authentik-db` | Up, healthy, `5432/tcp` niet gepubliceerd |
+| `authentik-server` | Up, healthy, `10.20.27.132:9000` |
+| `authentik-worker` | Up, healthy, geen poort |
+| `ss -tlnp` | alleen `10.20.27.132:9000`, geen 5432 |
+| Logs | healthcheck 200, outpost gestart, geen errors |
+
+### 4. Eerste beheerder (initial setup)
+
+1. Surf naar het **hoofdadres**: `http://10.20.27.132:9000/` (tijdelijk rechtstreeks, later `http://auth.pixelpeak.test/`).
+   - Rechtstreeks `/if/flow/initial-setup/` openen gaf bij ons eerst **"Aanvraag is geweigerd"** met de melding om via het hoofdadres te gaan. Via het hoofdadres opende de setup wel.
+2. Vul het setup-formulier in:
+
+| Veld | Ingevuld | Waarom |
+|---|---|---|
+| Email | `akadmin@pixelpeak.test` | fictief adres; er wordt geen e-mail verstuurd |
+| Password | sterk wachtwoord, alleen in de wachtwoordmanager | `akadmin` is het **break-glassaccount van Authentik** |
+| Base URL | voorlopig `http://10.20.27.132:9000` | zie hieronder |
+
+**Base URL:** het adres waaronder Authentik bereikbaar is. Authentik gebruikt het voor links en voor OIDC (issuer, redirects). Het eindadres is `http://auth.pixelpeak.test`, maar dat werkt pas als Traefik en DNS op edge01 draaien. Nu al die naam invullen kan ervoor zorgen dat Authentik doorstuurt naar een adres dat nog niet bestaat.
+
+> **To-do:** Base URL wijzigen naar `http://auth.pixelpeak.test` zodra Traefik en DNS werken (Admin interface -> System -> Brands of Settings). Pas daarna OIDC voor Jellyfin instellen.
+
+3. Na de setup: rechtsboven naar de **Admin interface**.
+4. Daarna voor elk teamlid een **eigen** beheeraccount maken in de groep `pp-it-admins`, en `akadmin` alleen nog als noodaccount gebruiken.
+
+**Plan B als de setup niet opent:** een eenmalige herstellink voor `akadmin` maken.
+
+```bash
+sudo docker compose exec authentik-server ak create_recovery_key 10 akadmin
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose exec <dienst> <commando>` | voer een commando uit in een draaiende container |
+| `authentik-server` | in de Authentik-server |
+| `ak` | het beheerprogramma van Authentik |
+| `create_recovery_key` | maak een eenmalige login-link voor een gebruiker |
+| `10` | geldig gedurende 10 minuten |
+| `akadmin` | voor de standaard-beheerder |
+
+De uitvoer is een pad (`/recovery/use-token/...`); zet `http://10.20.27.132:9000` ervoor. Die link geeft volledige beheerderstoegang: nergens noteren, meteen gebruiken.
 
 ## Waarom
 

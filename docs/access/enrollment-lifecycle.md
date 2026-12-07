@@ -1,0 +1,53 @@
+# Enrollment en lifecycle
+
+Hoe een kandidaat-playtester van uitnodiging tot gedeactiveerd account gaat (sectie 6.6). Technische details en testbewijs: [`../uitleg/13-authentik-enrollment.md`](../uitleg/13-authentik-enrollment.md) en [`../uitleg/14-authentik-lifecycle.md`](../uitleg/14-authentik-lifecycle.md).
+
+Laatst bijgewerkt: 2026-12-05.
+
+## Toestandsketen
+
+```mermaid
+stateDiagram-v2
+    [*] --> Uitgenodigd: IT maakt persoonlijke, eenmalige uitnodiging
+    Uitgenodigd --> Pending: registratie met geldige uitnodiging
+    Uitgenodigd --> [*]: uitnodiging verloopt of wordt verwijderd
+    Pending --> Goedgekeurd: IT kent nodige groep(en) toe
+    Pending --> Gedeactiveerd: aanvraag afgewezen
+    Goedgekeurd --> Gedeactiveerd: offboarding
+```
+
+## Overgangen
+
+| Overgang | Wie mag ze uitvoeren | Verwacht audit-event | Toegang voor | Toegang na | Test |
+|---|---|---|---|---|---|
+| -> Uitgenodigd | IT (`pp-it-admins`) | `model_created` (invitation) | geen | registratieformulier via persoonlijke link | IAM-03 |
+| Uitgenodigd -> Pending | kandidaat zelf, alleen met geldige uitnodiging | `model_created` (user), `login` | geen account | account in `pp-pending-players`, **geen** toepassingen | IAM-03, IAM-04, IAM-05 |
+| Pending -> Goedgekeurd | IT | `model_updated` op groep (`remove_user` uit pending, `add_user` in nieuwe groep) | geen toepassingen | alleen wat de nieuwe groep toelaat | IAM-06 |
+| Goedgekeurd -> Gedeactiveerd | IT | `model_updated` op gebruiker (deactivatie), daarna `login_failed` bij inlogpoging | toepassingen van de groep | geen; bestaande Authentik-sessie beëindigd | IAM-06 |
+| Pending -> Gedeactiveerd | IT | `model_updated` op gebruiker | geen toepassingen | geen | - |
+
+## Buiten Authentik
+
+Authentik-groepen geven **geen** Minecraft-netwerktoegang. Bij goedkeuring en offboarding van een playtester beheert IT apart:
+
+| Recht | Waar | Bij goedkeuring | Bij offboarding |
+|---|---|---|---|
+| Netwerk naar TCP/25565 | Tailscale-gebruikersgroep | toevoegen | verwijderen |
+| Spelen op de server | Minecraft-whitelist (game01) | toevoegen | verwijderen |
+| VPN-toestel | Tailscale | - | toestel/gebruiker verwijderen |
+
+## Regels
+
+- Uitnodigingen: persoonlijk, **eenmalig**, **kort geldig**; nooit op de publieke pagina, in Git of in screenshots.
+- Ongeldige, verlopen of hergebruikte uitnodigingen worden geweigerd; ingelogde gebruikers kunnen de registratie niet starten.
+- Goedkeuren = uit `pp-pending-players` halen en alleen de nodige groep toekennen.
+- Offboarden = eerst alle groepen weg, dan deactiveren (niet verwijderen: audit-geschiedenis blijft).
+
+## Getest (2026-12-05)
+
+| Test | Resultaat |
+|---|---|
+| IAM-03 geldige uitnodiging -> pending | PASS |
+| IAM-04 geen / ongeldig / hergebruikt / verlopen / al ingelogd | PASS |
+| IAM-05 pending ziet geen toepassingen | PASS (deel 1; Jellyfin/kaart volgen) |
+| IAM-06 goedkeuring + offboarding in Authentik | PASS (Tailscale, whitelist en Jellyfin-sessie volgen) |

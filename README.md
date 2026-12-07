@@ -1,1 +1,92 @@
-﻿# PixelPeak Studios - Enterprise Networks
+# PixelPeak Studios - Enterprise Networks
+
+Integratieopdracht Enterprise Networks (VIVES, 3de jaar Elektronica-ICT), groep 4.
+
+Een kleine enterprise-omgeving voor een fictieve game- en mediastudio: drie Debian-VM's in Proxmox met Tailscale, Traefik, Authentik, Jellyfin, Minecraft, een publieke uitnodigingspagina, een adminpagina en een wereldkaart. Elke dienst heeft een eigen beveiligingslaag; netwerktoegang, een reverse proxy of een geslaagde login geven nooit automatisch toegang tot alles.
+
+## Architectuur
+
+```mermaid
+flowchart TB
+    U([Gebruikers<br/>lokaal of via Tailscale])
+    subgraph PVE["Proxmox-host 10.20.27.5 (vmbr0, 10.20.0.0/16)"]
+        E["edge01 - 10.20.27.131<br/>Traefik, interne DNS, firewall, Tailscale"]
+        M["media01 - 10.20.27.132<br/>Jellyfin, Authentik + PostgreSQL,<br/>adminapp, uitnodigingspagina"]
+        G["game01 - 10.20.27.133<br/>Minecraft, wereldkaart"]
+    end
+    U -- "webdiensten (HTTP)" --> E
+    E -- "alleen nodige backendpoorten" --> M
+    E -- "kaartbackend" --> G
+    U -- "Minecraft TCP/25565<br/>(Tailscale-policy + whitelist)" --> G
+    M -. "OIDC / forward auth" .- E
+```
+
+| Hostname | Dienst | Beveiliging |
+|---|---|---|
+| `join.pixelpeak.test` | uitnodigingspagina | geen login (statisch) |
+| `auth.pixelpeak.test` | Authentik | login, registratie alleen met uitnodiging |
+| `jellyfin.pixelpeak.test` | Jellyfin | Authentik OIDC, `pp-media-users` |
+| `admin.pixelpeak.test` | adminapp | forward auth, `pp-it-admins` + TOTP |
+| `map.pixelpeak.test` | wereldkaart | forward auth, `pp-map-viewers` |
+| Minecraft (TCP/25565) | Minecraft-server | Tailscale-groep + whitelist |
+
+## Team
+
+| Blok | Inhoud | Wie |
+|---|---|---|
+| Blok 1: netwerk & game | VM's, firewall, Tailscale, DNS, Traefik, Minecraft, wereldkaart | Ewoud |
+| Blok 2: identity & media | Docker, Authentik, Jellyfin, adminapp, uitnodigingspagina | Kyell |
+| Samen | Traefik + forward auth, testen, documentatie | beiden |
+
+edge01 en media01 zijn opgezet door Kyell, in afspraak met Ewoud (zie [proceslog](docs/process-log.md)).
+
+## Status
+
+Laatst bijgewerkt: 2026-12-05.
+
+| Onderdeel | Status |
+|---|---|
+| edge01, media01 (VM, baseline, Docker, repo) | ✅ klaar |
+| game01 | ⏳ te doen (blok 1) |
+| Uitnodigingspagina | ✅ draait op media01; Traefik-route volgt |
+| Jellyfin | ✅ draait, direct play OK; Traefik + OIDC volgen |
+| Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05 (deel 1), IAM-06 (Authentik-deel) PASS |
+| Adminapp | ✅ container draait; forward auth + TOTP volgen |
+| Tailscale, DNS, Traefik, firewall | ⏳ te doen (blok 1) |
+| Minecraft, wereldkaart | ⏳ te doen (blok 1) |
+
+## Waar vind je wat
+
+| Map / bestand | Inhoud |
+|---|---|
+| [`docs/uitleg/`](docs/uitleg/README.md) | **start hier**: elke stap met wat, hoe, waarom, controle en valkuilen; uitleg per commando en schema's |
+| [`docs/process-log.md`](docs/process-log.md) | chronologisch proceslog: wat er gebeurde, ook fouten en oplossingen |
+| [`docs/network/ip-plan.md`](docs/network/ip-plan.md) | IP-adressen en adrescontrole |
+| [`docs/access/identity-access-matrix.md`](docs/access/identity-access-matrix.md) | wie mag wat, enforcement point en test per dienst |
+| [`docs/access/enrollment-lifecycle.md`](docs/access/enrollment-lifecycle.md) | registratie, goedkeuring en offboarding |
+| [`docs/access/docent-toegang.md`](docs/access/docent-toegang.md) | toegang voor de docent (zonder wachtwoorden) |
+| [`docs/access/opruimplan.md`](docs/access/opruimplan.md) | wat na de beoordeling verwijderd wordt |
+| [`docs/operations/installation-runbook.md`](docs/operations/installation-runbook.md) | installatie per VM |
+| [`docs/testing/bewijs/`](docs/testing/bewijs/README.md) | screenshots met testcontext |
+| [`edge01/`](edge01/) | Traefik en DNS (blok 1) |
+| [`media01/`](media01/README.md) | `compose.yml` en configuratie van media01 |
+| [`game01/`](game01/) | Minecraft en wereldkaart (blok 1) |
+
+## Werken met deze repo
+
+```mermaid
+flowchart LR
+    PC["Beheer-pc<br/>bewerken + commit"] -- "git push" --> GH[("GitHub")]
+    GH -- "git pull (read-only deploy key)" --> VM["VM<br/>alleen eigen map"]
+```
+
+- Wijzigingen altijd op de beheer-pc, nooit op de VM (behalve `.env`).
+- Op een VM alleen de `compose.yml` van die VM starten: `cd ~/pixelpeak-enterprise-group4/<vm>` en de prompt nakijken.
+- Volgorde: `git add` -> `git commit` -> `git push`; op de VM `git pull` -> `sudo docker compose up -d`.
+- Uitleg: [`docs/uitleg/10-repo-op-vm.md`](docs/uitleg/10-repo-op-vm.md).
+
+## Regels
+
+- **Geen secrets in Git**: geen wachtwoorden, tokens, sleutels, uitnodigingslinks, TOTP-codes of QR-codes. `.env` staat in `.gitignore`; `.env.example` toont alleen de variabelen.
+- De map `private/` wordt door Git genegeerd (lokale, vertrouwelijke bestanden).
+- Screenshots zonder tokens of persoonlijke gegevens; elk bewijs krijgt context in [`docs/testing/bewijs/README.md`](docs/testing/bewijs/README.md).

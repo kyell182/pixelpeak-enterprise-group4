@@ -13,6 +13,24 @@ Vaste adressen voor de drie VM's binnen ons groepsblok. Het volledige plan staat
 
 Gateway en DNS: `10.20.0.1`. Masker: `/16`.
 
+### Schema
+
+```mermaid
+flowchart LR
+    GW["Labgateway + DNS<br/>10.20.0.1"]
+    subgraph PVE["Proxmox-host 10.20.27.5 (vmbr0)"]
+        E["edge01<br/>10.20.27.131/16"]
+        M["media01<br/>10.20.27.132/16"]
+        G["game01<br/>10.20.27.133/16"]
+    end
+    E --> GW
+    M --> GW
+    G --> GW
+    GW --> I((Internet))
+```
+
+Alle VM's hangen aan dezelfde bridge `vmbr0` en gebruiken **zelf** de labgateway voor internet. edge01 is geen router voor de andere VM's.
+
 ## Hoe
 
 ### Controleren of adressen vrij zijn

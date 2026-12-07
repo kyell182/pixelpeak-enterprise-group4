@@ -24,7 +24,7 @@ VM voor de **mediadiensten en centrale identiteit**: Jellyfin, Authentik, de adm
 | Authentik server | `authentik-server` | 10.20.27.132:9000 | `auth.pixelpeak.test` | klaar in repo |
 | Authentik worker | `authentik-worker` | geen | - | klaar in repo |
 | PostgreSQL | `authentik-db` | **geen** | alleen voor Authentik | klaar in repo |
-| Adminapp | - | - | `admin.pixelpeak.test` | nog te maken |
+| Adminapp | `adminapp` (traefik/whoami) | 10.20.27.132:8082 | `admin.pixelpeak.test` (forward auth + TOTP volgt) | klaar in repo |
 
 Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen altijd via Traefik op edge01 (`10.20.27.131`); de firewall laat alleen edge01 toe op deze poorten.
 

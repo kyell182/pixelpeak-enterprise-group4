@@ -4,6 +4,21 @@
 
 Inloggen op edge01 met een SSH-sleutel in plaats van een wachtwoord. Elk teamlid heeft een eigen sleutel en een eigen account.
 
+### Schema
+
+```mermaid
+flowchart LR
+    subgraph PC["Beheer-pc (blijft hier)"]
+        PRIV["id_ed25519<br/>privésleutel"]
+        PUB["id_ed25519.pub<br/>publieke sleutel"]
+    end
+    subgraph VM["VM (edge01, media01, ...)"]
+        AK["~/.ssh/authorized_keys"]
+    end
+    PUB -- "één keer kopiëren" --> AK
+    PRIV -. "bewijst bij elke login<br/>dat jij de eigenaar bent" .-> AK
+```
+
 ## Hoe
 
 Alles hieronder gebeurt in PowerShell op de **eigen pc**, niet op de VM.
@@ -155,6 +170,48 @@ getent group sudo
 Voorbeelduitvoer: `sudo:x:27:kyell,collega` (27 is het groeps-ID).
 
 Verwacht: alleen IT-beheerders. Gewone media-users en playtesters hebben geen account op de VM's (sectie 6.1).
+
+### 7. Publieke sleutel van iemand anders toevoegen (docent)
+
+De docent bezorgde zijn **publieke** ed25519-sleutel. Die zet je in `authorized_keys` van het account `docent`, op elke VM (edge01, media01, later game01).
+
+```mermaid
+sequenceDiagram
+    participant D as Docent (pc)
+    participant V as VM (sshd)
+    Note over V: /home/docent/.ssh/authorized_keys<br/>bevat publieke sleutel
+    D->>V: ssh docent@VM
+    V->>D: uitdaging (random data)
+    D->>V: handtekening met privésleutel
+    V->>V: controle met publieke sleutel
+    V-->>D: ingelogd, geen wachtwoord nodig
+```
+
+Eerst controleren dat het echt een publieke sleutel is: één regel die begint met `ssh-ed25519 AAAA...`. Staat er `-----BEGIN ... PRIVATE KEY-----`, dan is het de privésleutel: niet gebruiken en de docent verwittigen.
+
+```bash
+sudo install -d -m 700 -o docent -g docent /home/docent/.ssh
+echo 'ssh-ed25519 AAAA...rest...van...de...sleutel commentaar' | sudo tee -a /home/docent/.ssh/authorized_keys
+sudo chown docent:docent /home/docent/.ssh/authorized_keys
+sudo chmod 600 /home/docent/.ssh/authorized_keys
+sudo ssh-keygen -lf /home/docent/.ssh/authorized_keys
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `sudo install -d` | maak een map aan (`-d` = directory), ook als ze al bestaat |
+| `-m 700` | rechten: alleen de eigenaar mag lezen/schrijven/openen; sshd weigert te open mappen |
+| `-o docent -g docent` | eigenaar en groep worden `docent`, niet root |
+| `echo '...'` | de publieke sleutel als tekst; tussen enkele aanhalingstekens zodat de shell niets aanpast |
+| `\|` | stuurt die tekst door naar het volgende commando |
+| `sudo tee -a` | schrijft de tekst als root in het bestand; `-a` = achteraan toevoegen in plaats van overschrijven |
+| `chown docent:docent` | het bestand is van `docent` (door `sudo tee` werd het eerst van root) |
+| `chmod 600` | alleen de eigenaar mag het lezen en schrijven |
+| `ssh-keygen -lf` | toont de vingerafdruk (`-l`) van de sleutels in het bestand (`-f`): aantal bits, SHA256-hash, commentaar, type |
+
+**Controle:** de uitvoer van `ssh-keygen -lf` toont `256 SHA256:... (ED25519)`. 256 bits is normaal voor ed25519: dat is elliptische-curvecryptografie, even sterk als RSA van ongeveer 3072 bits, met een veel kortere sleutel. Vergelijk de vingerafdruk met de docent als je zeker wil zijn dat de sleutel onderweg niet veranderd is.
+
+**Waarom niet in Git:** een publieke sleutel is geen geheim, maar hoort niet in de repo: ze is persoonlijk en heeft daar geen functie. De documentatie vermeldt alleen *dat* ze is toegevoegd.
 
 ## Waarom
 

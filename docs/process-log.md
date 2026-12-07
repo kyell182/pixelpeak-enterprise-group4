@@ -49,4 +49,46 @@
 - Jellyfin starten op media01 (testmedia, eerste configuratie, break-glassaccount).
 - SSH-login met wachtwoord uitschakelen (alle teamleden werken nu met een sleutel; wacht nog op de docent).
 - Docent: vragen of hij een SSH-sleutel bezorgt of de Proxmox-console gebruikt.
-- game01 (Ewoud), Traefik en firewall op edge01 (Ewoud, zie plan blok 1).
+- game01 (collega), Traefik en firewall op edge01.
+
+## 2026-12-05
+
+- Jellyfin 10.11.11 gestart op media01; testmedia (66,3 MiB) in `/srv/media/films`.
+  - Eerste opstart duurde ~1 minuut ("Server is loading"); geen fout, database werd aangemaakt.
+- Wizard: break-glassaccount `breakglass-admin` (wachtwoord in wachtwoordmanager), library Films, externe verbindingen toegestaan (nodig omdat Traefik op edge01 een ander toestel is).
+- Afspelen in de browser: **direct play**, geen transcoding. Bewijs in `docs/testing/bewijs/`.
+- Authentik 2026.8.3 gestart (server, worker, PostgreSQL 17): alle drie healthy, database niet gepubliceerd (geen 5432 op de host).
+- Initial setup: rechtstreeks `/if/flow/initial-setup/` gaf "Aanvraag is geweigerd"; via het hoofdadres `http://10.20.27.132:9000/` lukte het wel.
+  - `akadmin` ingesteld (fictief e-mailadres, sterk wachtwoord in wachtwoordmanager) als break-glassaccount van Authentik.
+  - Beslissing: Base URL voorlopig `http://10.20.27.132:9000`, omdat `auth.pixelpeak.test` pas werkt met Traefik + DNS.
+  - To-do: Base URL naar `http://auth.pixelpeak.test` zodra Traefik werkt, voor OIDC.
+- Authentik: 5 `pp-`groepen (alleen `pp-it-admins` superuser), beheeraccounts `kyell` (met TOTP), `ewoud` en `docent` in `pp-it-admins`, en 5 testgebruikers (elk in één groep).
+  - Geen herstellinks mogelijk: geen recovery flow (vraagt e-mail). Daarom tijdelijk wachtwoord + zelf wijzigen.
+- Enrollment flow `pp-enrollment` gebouwd: pp-invitations (10), pp-enrollment-prompt (20), pp-enrollment-write met groep pp-pending-players (30), pp-enrollment-login (40).
+  - Geen "Example"-blueprints in deze versie; flow zelf opgebouwd. Eigen prompts voor username/name/email (de default-user-settings-prompts vullen zich met de ingelogde gebruiker).
+  - Valkuil: bij de promptfase eerst alle 15 velden geselecteerd met », gecorrigeerd naar 5.
+- IAM-03 PASS: `kandidaat1` via eenmalige uitnodiging geregistreerd, komt in `pp-pending-players`; uitnodiging daarna verdwenen.
+- IAM-05 (deel 1) PASS: `kandidaat1` (pending) ziet geen toepassingen en geen beheer.
+- Bevinding bij IAM-04: flow `pp-enrollment` stond op Authenticatie "Geen vereiste" i.p.v. "Require no authentication"; een ingelogde gebruiker kon de flow nog starten. Aangepast; IAM-04 opnieuw te testen in een schone sessie.
+- IAM-04 PASS in schone sessie: geen uitnodiging, ongeldig token en hergebruik worden geweigerd. Verlopen-test volgt later bewust.
+  - Open punt: ingelogde gebruiker krijgt de uitnodigingsweigering i.p.v. "flow niet van toepassing"; geen account aangemaakt, verder te onderzoeken.
+- Open punt opgelost: oorzaak = authenticatievereiste niet bewaard ("Geen vereiste"). Na correct bewaren: ingelogde gebruiker krijgt "Flow is niet van toepassing op de huidige gebruiker". Les: wijzigingen controleren en negatieve tests herhalen.
+  - Postcheck: niet-ingelogd zonder token en met ongeldig token nog steeds geweigerd (ongeldige uitnodiging).
+- IAM-06 (Authentik-deel) PASS: goedkeuren (pending -> playtesters) en offboarden (groepen weg + deactiveren) met audit-events; deactiveren beëindigt de bestaande Authentik-sessie automatisch, nieuwe login geweigerd.
+  - Beheerder-e-mail in Authentik veranderd naar fictief `kyell@pixelpeak.test` (privacy in audit-screenshots).
+  - Bevinding: prompt `pp-enrollment-field-email` had veldnaam `Email` (hoofdletter) -> e-mailadres niet opgeslagen. Aangepast naar `email`; bevestigd met `kandidaat2` (e-mail correct opgeslagen).
+  - Nog te doen: Tailscale-groep + whitelist (blok 1), bestaande Jellyfin-sessie na deactivatie (na OIDC).
+- IAM-04 verlopen uitnodiging PASS: geopend na vervaltijd -> geweigerd. IAM-04 nu volledig (geen, ongeldig, hergebruikt, verlopen, ingelogd).
+
+### 2026-12-05 - Contactsectie op de uitnodigingspagina
+
+- De uitnodigingspagina zei "vraag een uitnodiging aan bij je contactpersoon", maar gaf geen manier om dat te doen.
+- Toegevoegd: sectie `#contact` met het fictieve adres `it@pixelpeak.test` (het domein `.test` is gereserveerd en bestaat niet echt; de labo-omgeving heeft geen mailserver).
+- De pagina vraagt om naam en gewenste toegang, en waarschuwt dat het IT-team nooit om een wachtwoord of TOTP-code vraagt (tegen phishing).
+- Hoofd-README herschreven als startpagina van de repo.
+
+### 2026-12-07 - SSH-sleutel docent
+
+- De docent bezorgde zijn publieke ed25519-sleutel.
+- Toegevoegd aan `/home/docent/.ssh/authorized_keys` op edge01 en media01 (game01 volgt bij aanmaak). Uitleg: `docs/uitleg/05-ssh-sleutels.md`, stap 7.
+- De sleutel zelf staat niet in de repo.

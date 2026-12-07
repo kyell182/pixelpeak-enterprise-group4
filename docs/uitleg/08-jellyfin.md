@@ -4,6 +4,18 @@
 
 De mediaserver Jellyfin in een container op **media01**, met één legaal testfilmpje. In deze stap nog **zonder** Authentik: eerst moet Jellyfin werken via Traefik. De koppeling met Authentik (OIDC) volgt later.
 
+### Schema: de eindsituatie
+
+```mermaid
+flowchart LR
+    U([Medewerker]) -- "Tailscale of lokaal" --> T["Traefik<br/>edge01"]
+    T -- "10.20.27.132:8096" --> J["Jellyfin<br/>media01"]
+    J -- "OIDC: wie ben je?" --> A["Authentik<br/>media01"]
+    U -. "rechtstreeks :8096<br/>geblokkeerd" .-x J
+```
+
+In deze stap werkt Jellyfin nog zonder Traefik en zonder Authentik; die lagen komen er later bij.
+
 ## Hoe
 
 ### 1. Mediamap maken en testfilmpje downloaden (op media01)
@@ -73,6 +85,60 @@ sudo docker compose logs -f jellyfin
 | `logs`           | toon de logboeken van de container                     |
 | `-f`             | follow: blijf nieuwe regels tonen (stoppen met Ctrl+C) |
 
+### 3b. Controleren na het starten
+
+```bash
+curl -s http://10.20.27.132:8096/health; echo
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `curl` | vraag een webpagina op via de terminal |
+| `-s` | silent: geen voortgangsbalk tonen |
+| `http://10.20.27.132:8096/health` | de gezondheidspagina van Jellyfin |
+| `; echo` | voer daarna `echo` uit: zet een nieuwe regel, zodat de prompt niet achter het antwoord plakt |
+
+Verwacht: `Healthy`. Bij de eerste start eerst een tijdje `Jellyfin Server is loading`: dan is Jellyfin zijn database nog aan het aanmaken.
+
+```bash
+sudo ss -tlnp | grep 8096
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `ss` | toont netwerkverbindingen en luisterende poorten |
+| `-t` | alleen TCP |
+| `-l` | alleen poorten die luisteren (listening) |
+| `-n` | toon getallen (IP en poort) in plaats van namen |
+| `-p` | toon welk programma luistert (vandaar `sudo`) |
+| `\| grep 8096` | alleen de regel met poort 8096 |
+
+Verwacht: `10.20.27.132:8096`, **niet** `0.0.0.0:8096` (dat zou betekenen: op alle interfaces). Het programma is `docker-proxy`: Docker stuurt het verkeer door naar de container.
+
+```bash
+sudo docker stats --no-stream jellyfin
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker stats` | toont live CPU-, geheugen-, netwerk- en schijfgebruik per container |
+| `--no-stream` | één keer tonen en stoppen, in plaats van live te blijven verversen |
+| `jellyfin` | alleen deze container |
+
+Kolommen: `CPU %` (100% = één volledige kern), `MEM USAGE / LIMIT` (gebruik en de limiet van 1,5 GiB uit `compose.yml`).
+
+```bash
+ls -lh /srv/media/films
+du -sh /srv/media
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `ls` | toon de inhoud van een map |
+| `-l` | lange weergave: rechten, eigenaar, grootte, datum |
+| `-h` | grootte leesbaar (K, M, G) |
+| `du -sh` | totale grootte van de map, leesbaar; moet onder 1 GB blijven |
+
 ### 4. Eerste configuratie (via de browser, tijdelijk rechtstreeks)
 
 1. Surf naar `http://10.20.27.132:8096` (vanaf een toestel dat media01 mag bereiken).
@@ -85,6 +151,49 @@ Later, als Traefik werkt:
 - **Dashboard -> Netwerk -> Known proxies**: `10.20.27.131` (edge01);
 - poort 8096 met de firewall afschermen zodat alleen edge01 erbij kan.
 
+### Resultaat eerste start (2026-12-05)
+
+| Controle                        | Resultaat                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Testmedia                       | `/srv/media/films/Brementown-Musicians.mp4`, 66,3 MiB (ruim onder 1 GB)                                                   |
+| `docker compose up -d jellyfin` | image 10.11.11 gedownload, container gestart                                                                              |
+| Eerste opstart                  | ~1 minuut "Jellyfin Server is loading" (database aanmaken), CPU ~100% binnen limiet, 208 MB RAM                           |
+| Poort                           | luistert alleen op `10.20.27.132:8096`                                                                                    |
+| Wizard                          | servernaam ingesteld, account `breakglass-admin`, library Films op `/media/films`, externe verbindingen toegestaan        |
+| Library                         | filmpje herkend met poster en jaar (1935)                                                                                 |
+| Afspelen in browser             | **Direct afspelen**, H264/AAC in mp4, 0 verloren frames ([bewijs](../testing/bewijs/2026-12-05-jellyfin-direct-play.png)) |
+
+Hardware-acceleratie: staat op "Geen" (gecontroleerd 2026-12-05).
+
+Nog te doen: known proxy (edge01) instellen, Traefik-route, firewall, OIDC.
+
+### Het break-glassaccount
+
+**Wat:** een lokaal beheeraccount in Jellyfin zelf (`breakglass-admin`), los van Authentik. Aangemaakt als eerste beheerder in de setup-wizard.
+
+**Waarom:** straks loggen gebruikers in via Authentik (OIDC). Valt Authentik uit (crash, kapotte database, foute update), dan kan niemand nog inloggen, ook de beheerder niet. Met het break-glassaccount kan een beheerder er toch in om het probleem op te lossen. De naam komt van "in geval van nood, glas breken".
+
+```
+Normaal:     gebruiker ---> Authentik ---> Jellyfin
+Authentik X: gebruiker ---> Authentik X     (niemand raakt binnen)
+Nood:        beheerder ---> lokaal account breakglass-admin ---> Jellyfin
+```
+
+**Regels:**
+
+| Regel | Waarom |
+|---|---|
+| Sterk, uniek wachtwoord, alleen in de wachtwoordmanager | het account omzeilt Authentik en dus ook MFA |
+| Wachtwoord nooit in Git, docs, chat of screenshots | sectie 10 van de opdracht |
+| Herkenbare naam `breakglass-admin` | in de logs zie je meteen dat het noodaccount gebruikt werd |
+| Alleen gebruiken als Authentik niet werkt | normaal beheer gebeurt met een persoonlijk account via Authentik |
+| Elk gebruik noteren in het proceslog (wie, wanneer, waarom) | controleerbaar en verdedigbaar |
+| Wie mag het gebruiken: alleen leden van `pp-it-admins` (teamleden) | least privilege |
+
+**Wat we documenteren:** dat het account bestaat, hoe het heet, wie het mag gebruiken en waar het wachtwoord bewaard wordt (wachtwoordmanager). **Niet** het wachtwoord zelf.
+
+**Gebruikt bij test:** FAIL-01 (Authentik uitgevallen: nieuwe OIDC-login faalt veilig, beheerder kan nog binnen via break-glass).
+
 ## Waarom
 
 - **Eerst zonder Authentik**: werkt Jellyfin via Traefik, en faalt het later met login, dan weet je dat de fout bij OIDC/Authentik zit en niet bij de proxy. Eén laag tegelijk.
@@ -93,7 +202,7 @@ Later, als Traefik werkt:
 - **Benoemde volumes**: instellingen blijven bewaard als de container opnieuw wordt aangemaakt.
 - **Limieten**: verplicht voor Jellyfin; de hele Proxmox-machine heeft maar 15 GB RAM.
 - **Geen transcoding of hardware-acceleratie**: niet vereist en kost veel CPU; we testen direct play.
-- **Break-glassaccount**: als Authentik uitvalt, moet een beheerder er nog in kunnen (sectie 6.8).
+- **Break-glassaccount**: als Authentik uitvalt, moet een beheerder er nog in kunnen (sectie 6.8); zie hierboven.
 - **Known proxy**: Jellyfin moet weten dat verzoeken van edge01 via een proxy komen, anders ziet het alle gebruikers als edge01 en werken forwarded headers niet.
 
 ## Controle
