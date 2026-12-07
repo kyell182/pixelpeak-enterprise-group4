@@ -8,7 +8,7 @@ Docker Engine en Docker Compose v2 geïnstalleerd op edge01 via de officiële Do
 | ------- | ------------- | ------- | ---------- |
 | edge01  | 29.10.1       | v5.8.1  | 2026-12-04 |
 | media01 |               |         |            |
-| game01  |               |         |            |
+| game01  | 29.10.1       | v5.8.1  | 2026-12-07 |
 
 ## Hoe
 

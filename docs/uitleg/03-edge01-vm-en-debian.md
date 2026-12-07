@@ -40,7 +40,7 @@ systemctl get-default
 | Onderdeel     | Betekenis                                                                      |
 | ------------- | ------------------------------------------------------------------------------ |
 | `systemctl`   | programma om diensten (services) en het systeem te beheren                     |
-| `get-default` | toon het standaard opstartdoel; `multi-user.target` = tekstmodus, geen desktop |
+| `get-default` | toon het standaard opstartdoel. Debian zet dit standaard op `graphical.target`, ook zonder desktop: zonder grafische pakketten start het gewoon in tekstmodus. Echte controle op een desktop: `dpkg -l task-desktop gdm3 | grep ^ii` (geen uitvoer = geen desktop) |
 
 ```bash
 systemctl status ssh
