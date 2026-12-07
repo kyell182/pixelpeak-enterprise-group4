@@ -9,7 +9,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 02  | [IP-plan](02-ip-plan.md)                                      | klaar  |
 | 03  | [edge01: VM en Debian-installatie](03-edge01-vm-en-debian.md) | klaar  |
 | 04  | [edge01: netwerk, DNS en tijd](04-edge01-netwerk-dns-tijd.md) | klaar  |
-| 05  | [SSH met sleutels](05-ssh-sleutels.md)                       | klaar voor kyell, collega volgt |
+| 05  | [SSH met sleutels](05-ssh-sleutels.md)                       | klaar voor kyell en Ewoud |
 | 06  | [Docker en Compose](06-docker.md)                            | edge01 klaar |
 | 07  | [Uitnodigingspagina](07-uitnodigingspagina.md)               | draait op media01 (2026-12-04); Traefik + firewall volgen |
 | 08  | [Jellyfin (zonder login)](08-jellyfin.md)                    | klaar in repo, deploy wacht op media01 |

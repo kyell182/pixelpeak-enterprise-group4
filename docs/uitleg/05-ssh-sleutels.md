@@ -170,7 +170,7 @@ Verwacht: alleen IT-beheerders. Gewone media-users en playtesters hebben geen ac
 | Test                     | Verwacht                      |
 | ------------------------ | ----------------------------- |
 | `ssh kyell@10.20.27.131` | inloggen zonder VM-wachtwoord |
-| Status                   | werkt voor kyell (2026-12-03) |
+| Status                   | werkt voor kyell (2026-12-03) en Ewoud (2026-12-05, edge01 + media01) |
 
 ## Valkuilen
 

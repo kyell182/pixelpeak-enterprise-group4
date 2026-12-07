@@ -36,9 +36,17 @@
 - `join-page` draait op media01: 200 OK op media01 en vanaf edge01, poort alleen op het labadres.
   - Nog open: Traefik-route en firewall (WEB-01, WEB-02).
 
+## 2026-12-05
+
+- Ewoud: eerste login op edge01 en media01, eigen wachtwoord gekozen (tijdelijk wachtwoord verplicht gewijzigd), eigen Ed25519-sleutel geplaatst.
+  - Controle: `ssh edge01 "hostname; id"` en idem media01: inloggen zonder VM-wachtwoord, lid van `sudo`.
+  - Opgemerkt: gebruikersnaam `Ewoud` met hoofdletter. De Debian-installer weigert dat; bij game01 het account achteraf aanmaken zodat het op alle VM's gelijk is.
+- Plan blok 1 opgesteld (`docs/plan-blok1.md`).
+  - Beslissing: Traefik en DNS komen vroeg (na game01), omdat blok 2 de hostnames `*.pixelpeak.test` nodig heeft voor Authentik en Jellyfin-OIDC.
+
 ## Nog te doen
 
 - Jellyfin starten op media01 (testmedia, eerste configuratie, break-glassaccount).
-- Collega: inloggen, eigen wachtwoord, SSH-sleutel; daarna SSH-login met wachtwoord uitschakelen.
+- SSH-login met wachtwoord uitschakelen (alle teamleden werken nu met een sleutel; wacht nog op de docent).
 - Docent: vragen of hij een SSH-sleutel bezorgt of de Proxmox-console gebruikt.
-- game01 (collega), Traefik en firewall op edge01.
+- game01 (Ewoud), Traefik en firewall op edge01 (Ewoud, zie plan blok 1).
