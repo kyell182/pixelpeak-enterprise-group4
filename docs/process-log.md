@@ -78,3 +78,9 @@
 - Toegevoegd: sectie `#contact` met het fictieve adres `it@pixelpeak.test` (het domein `.test` is gereserveerd en bestaat niet echt; de labo-omgeving heeft geen mailserver).
 - De pagina vraagt om naam en gewenste toegang, en waarschuwt dat het IT-team nooit om een wachtwoord of TOTP-code vraagt (tegen phishing).
 - Hoofd-README herschreven als startpagina van de repo.
+
+### 2026-12-07 - SSH-sleutel docent
+
+- De docent bezorgde zijn publieke ed25519-sleutel.
+- Toegevoegd aan `/home/docent/.ssh/authorized_keys` op edge01 en media01 (game01 volgt bij aanmaak). Uitleg: `docs/uitleg/05-ssh-sleutels.md`, stap 7.
+- De sleutel zelf staat niet in de repo.

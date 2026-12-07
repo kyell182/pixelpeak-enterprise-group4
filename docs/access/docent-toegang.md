@@ -12,7 +12,7 @@ Laatst bijgewerkt: 2026-12-04
 | ---------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- | ----------------------- |
 | GitHub-repo            | https://github.com/kyell182/pixelpeak-enterprise-group4 | eigen GitHub-account docent (collaborator, leesrechten) | uitnodiging via GitHub                            | nog te doen             |
 | Proxmox                | https://10.20.27.5:8006                                 | bestaand docentaccount                                  | -                                                 | door docent beheerd     |
-| edge01 (SSH)           | `ssh <gebruiker>@10.20.27.131`                          | `docent` (sudo)                                         | wachtwoord apart via Toledo                       | aangemaakt (2026-12-04) |
+| edge01 (SSH)           | `ssh <gebruiker>@10.20.27.131`                          | `docent` (sudo)                                         | publieke ed25519-sleutel docent (of wachtwoord via Toledo) | aangemaakt (2026-12-04) |
 | media01 (SSH)          | `ssh <gebruiker>@10.20.27.132`                          | `docent` (sudo)                                         | idem                                              | aangemaakt (2026-12-05) |
 | game01 (SSH)           | `ssh <gebruiker>@10.20.27.133`                          | `docent` (sudo)                                         | idem                                              | VM nog te maken (Ewoud, blok 1) |
 | Authentik (beheer) | http://auth.pixelpeak.test (voorlopig http://10.20.27.132:9000) | `docent`, lid van `pp-it-admins` | wachtwoord apart via Toledo, eigen TOTP bij eerste login | aangemaakt (2026-12-05) |
@@ -68,5 +68,5 @@ Volledig overzicht: [`opruimplan.md`](opruimplan.md).
 
 - Heeft u toegang nodig tot de VM's en Authentik, of volstaan de repo en de live demo?
 - Op welk GitHub-account mogen we u toevoegen?
-- Wilt u een publieke SSH-sleutel bezorgen?
+- ~~Wilt u een publieke SSH-sleutel bezorgen?~~ Ontvangen (ed25519, 2026-12-07), toegevoegd op edge01 en media01.
 - Heeft u een Minecraft Java-account, en wat is de gebruikersnaam (voor de whitelist)? Zo niet: demonstratie met het account van een teamlid.

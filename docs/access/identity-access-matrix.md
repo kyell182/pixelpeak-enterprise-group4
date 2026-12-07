@@ -15,37 +15,37 @@ flowchart LR
     I --> AP["4. Applicatie<br/>Jellyfin-rechten, Minecraft-whitelist<br/><i>mag ik in deze app?</i>"]
 ```
 
-| Laag | Enforcement point | Beslist op basis van |
-|---|---|---|
-| Netwerk | Tailscale-policy, firewall op de VM's | Tailscale-identiteit/groep, bron-IP, poort |
-| Proxy | Traefik (edge01) | hostname, route, middleware |
-| Identiteit | Authentik (OIDC, forward auth) | gebruiker, groep, MFA |
-| Applicatie | Jellyfin, Minecraft-whitelist, Linux-accounts | app-eigen rechten |
+| Laag       | Enforcement point                             | Beslist op basis van                       |
+| ---------- | --------------------------------------------- | ------------------------------------------ |
+| Netwerk    | Tailscale-policy, firewall op de VM's         | Tailscale-identiteit/groep, bron-IP, poort |
+| Proxy      | Traefik (edge01)                              | hostname, route, middleware                |
+| Identiteit | Authentik (OIDC, forward auth)                | gebruiker, groep, MFA                      |
+| Applicatie | Jellyfin, Minecraft-whitelist, Linux-accounts | app-eigen rechten                          |
 
 ## Identiteiten
 
-| Identiteit | Groep(en) | Doel |
-|---|---|---|
-| `test-pending`, nieuwe kandidaten | `pp-pending-players` | geregistreerd, nog niet goedgekeurd |
-| `test-playtester` | `pp-playtesters` | Minecraft-tester |
-| `test-media` | `pp-media-users` | Jellyfin-gebruiker |
-| `test-map` | `pp-map-viewers` | wereldkaart |
-| `test-admin`, `kyell`, `ewoud`, `docent` | `pp-it-admins` | beheer |
-| anoniem (niet ingelogd) | - | publieke bezoeker |
+| Identiteit                               | Groep(en)            | Doel                                |
+| ---------------------------------------- | -------------------- | ----------------------------------- |
+| `test-pending`, nieuwe kandidaten        | `pp-pending-players` | geregistreerd, nog niet goedgekeurd |
+| `test-playtester`                        | `pp-playtesters`     | Minecraft-tester                    |
+| `test-media`                             | `pp-media-users`     | Jellyfin-gebruiker                  |
+| `test-map`                               | `pp-map-viewers`     | wereldkaart                         |
+| `test-admin`, `kyell`, `ewoud`, `docent` | `pp-it-admins`       | beheer                              |
+| anoniem (niet ingelogd)                  | -                    | publieke bezoeker                   |
 
 ## Matrix
 
-| Dienst | anoniem | pending | playtesters | map-viewers | media-users | it-admins | Enforcement point | Test | Status |
-|---|---|---|---|---|---|---|---|---|---|
-| Uitnodigingspagina `join.pixelpeak.test` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | geen login (statisch); Traefik | WEB-01 | draait op media01; Traefik-route gepland |
-| Registratie `pp-enrollment` | alleen met geldige uitnodiging | ❌ (al ingelogd) | ❌ | ❌ | ❌ | ❌ | Authentik: invitation stage + `require_unauthenticated` | IAM-03, IAM-04 | **gebouwd** |
-| Authentik gebruikersdashboard | ❌ | ✅ (geen apps) | ✅ | ✅ | ✅ | ✅ | Authentik login | IAM-05 | **gebouwd** |
-| Authentik beheer | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | Authentik superuser (`pp-it-admins`) | SEC-02 | **gebouwd** |
-| Jellyfin `jellyfin.pixelpeak.test` | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ (tenzij ook media-user) | Authentik OIDC + group binding | JEL-01, JEL-02, VPN-04 | gepland (wacht op Traefik) |
-| Adminapp `admin.pixelpeak.test` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ + TOTP | Traefik forward auth + Authentik groep + MFA | IAM-01, IAM-02 | container klaar; forward auth gepland |
-| Wereldkaart `map.pixelpeak.test` | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ (gemotiveerd) | Traefik forward auth + Authentik groep | MAP-01, MAP-02, MAP-03 | gepland (blok 1 + 2) |
-| Minecraft TCP/25565 (via Tailscale) | ❌ | ❌ | ✅* | ❌ | ❌ | ❌ | Tailscale-groep + whitelist (**niet** Authentik) | VPN-02, VPN-03, MC-01, MC-02 | gepland (blok 1) |
-| SSH naar de VM's | ❌ | ❌ | ❌ | ❌ | ❌ | alleen teamleden/docent met Linux-account | Linux-account + SSH-sleutel (**niet** Authentik) | MGT-01, VPN-04 | **gebouwd** (edge01, media01) |
+| Dienst                                   | anoniem                        | pending         | playtesters | map-viewers | media-users | it-admins                                 | Enforcement point                                       | Test                         | Status                                   |
+| ---------------------------------------- | ------------------------------ | --------------- | ----------- | ----------- | ----------- | ----------------------------------------- | ------------------------------------------------------- | ---------------------------- | ---------------------------------------- |
+| Uitnodigingspagina `join.pixelpeak.test` | ✅                              | ✅               | ✅           | ✅           | ✅           | ✅                                         | geen login (statisch); Traefik                          | WEB-01                       | draait op media01; Traefik-route gepland |
+| Registratie `pp-enrollment`              | alleen met geldige uitnodiging | ❌ (al ingelogd) | ❌           | ❌           | ❌           | ❌                                         | Authentik: invitation stage + `require_unauthenticated` | IAM-03, IAM-04               | **gebouwd**                              |
+| Authentik gebruikersdashboard            | ❌                              | ✅ (geen apps)   | ✅           | ✅           | ✅           | ✅                                         | Authentik login                                         | IAM-05                       | **gebouwd**                              |
+| Authentik beheer                         | ❌                              | ❌               | ❌           | ❌           | ❌           | ✅                                         | Authentik superuser (`pp-it-admins`)                    | SEC-02                       | **gebouwd**                              |
+| Jellyfin `jellyfin.pixelpeak.test`       | ❌                              | ❌               | ❌           | ❌           | ✅           | ❌ (tenzij ook media-user)                 | Authentik OIDC + group binding                          | JEL-01, JEL-02, VPN-04       | gepland (wacht op Traefik)               |
+| Adminapp `admin.pixelpeak.test`          | ❌                              | ❌               | ❌           | ❌           | ❌           | ✅ + TOTP                                  | Traefik forward auth + Authentik groep + MFA            | IAM-01, IAM-02               | container klaar; forward auth gepland    |
+| Wereldkaart `map.pixelpeak.test`         | ❌                              | ❌               | ❌           | ✅           | ❌           | ✅ (gemotiveerd)                           | Traefik forward auth + Authentik groep                  | MAP-01, MAP-02, MAP-03       | gepland (blok 1 + 2)                     |
+| Minecraft TCP/25565 (via Tailscale)      | ❌                              | ❌               | ✅*          | ❌           | ❌           | ❌                                         | Tailscale-groep + whitelist (**niet** Authentik)        | VPN-02, VPN-03, MC-01, MC-02 | gepland (blok 1)                         |
+| SSH naar de VM's                         | ❌                              | ❌               | ❌           | ❌           | ❌           | alleen teamleden/docent met Linux-account | Linux-account + SSH-sleutel (**niet** Authentik)        | MGT-01, VPN-04               | **gebouwd** (edge01, media01)            |
 
 \* Lidmaatschap van `pp-playtesters` geeft op zich **geen** Minecraft-toegang: de Tailscale Minecraft-groep en de whitelist worden apart toegekend.
 
