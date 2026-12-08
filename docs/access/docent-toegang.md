@@ -61,7 +61,7 @@ Volledig overzicht: [`opruimplan.md`](opruimplan.md).
 | SSH       | `sudo deluser --remove-home docent` op elke VM   |
 | Authentik | account deactiveren, sessies beëindigen          |
 | Tailscale | toestel en gebruiker uit het tailnet verwijderen |
-| Minecraft | `whitelist remove <naam>` in de serverconsole op game01 |
+| Minecraft | `sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam` op game01 |
 | GitHub    | collaborator verwijderen (of repo archiveren)    |
 
 ## Open vragen aan de docent

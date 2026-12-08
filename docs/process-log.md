@@ -154,8 +154,22 @@
 - edge01: geen containers van ons (Traefik/DNS volgen door Ewoud, meteen vanuit `/opt`).
 - Nog te doen: oude kopieën en persoonlijke kopie van de deploy key opruimen (edge01, media01); Ewoud: pull testen met eigen account; game01 verhuizen naar `/opt`.
 
+<<<<<<< HEAD
 ### 2026-12-08 - SSO-plugin in Jellyfin geïnstalleerd
 
 - Repository `SSO-Auth (K0lin)` toegevoegd, `SSO Authentication` **5.0.0.0** geïnstalleerd (5.1+ vereist Jellyfin 12), Jellyfin herstart.
 - Controle: My Plugins -> status Active, versie 5.0.0.0. Bewijs: `2026-12-08-jellyfin-sso-plugin.png`.
 - Configuratie (OIDC) volgt na Traefik + DNS. Uitleg 08.
+=======
+### 2026-12-08 - Minecraft op game01 (Ewoud)
+
+- Repo op game01 verhuisd naar de gedeelde map `/opt/pixelpeak-enterprise-group4` volgens uitleg 10 stap 7 (groep `pixelpeak`, sleutel `/etc/pixelpeak/deploy_key`). Controle: `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`, pull als Ewoud OK, push geweigerd.
+- Versies vastgelegd: `itzg/minecraft-server:2026.12.0-java25`, Minecraft 26.3 (nieuwste release volgens Mojang). Compose: vanilla, max. 5 spelers, heap 2 GB, `mem_limit` 2,5 GB, view/simulation distance 6/4, online-mode, whitelist (uit `.env`, `SYNCHRONIZE`), RCON uit, console via pipe, poort alleen `10.20.27.133:25565`. Uitleg: `docs/uitleg/17-minecraft.md`.
+- Incident: eerste start mislukte met `Could not resolve user from Playerdb` en `exited with code 2 (restarting)`.
+  - Oorzaak: de naam in `WHITELIST` was geen bestaand Java-profiel. Het image zoekt bij elke start de UUID van elke naam op en stopt als dat niet lukt (fail-closed); `restart: unless-stopped` gaf een herstartlus.
+  - Oplossing: container gestopt, juiste Java-profielnaam in `.env`, opnieuw gestart.
+  - Postcheck: `(healthy)`, alleen `10.20.27.133:25565` luistert (geen 25575), `server.properties` correct (`enable-rcon=false`, whitelist + enforce, online-mode, 5 spelers, 6/4), `mc-monitor`: `version=26.3 online=0 max=5`, 680 MiB / 2,5 GiB.
+  - Les: whitelistnamen vooraf controleren (`api.mojang.com/users/profiles/minecraft/<naam>`). Namen zelf staan niet in Git of in deze log.
+
+- Beslissing (2026-12-08): whitelist niet meer via `WHITELIST` in `.env` + `SYNCHRONIZE`, maar live in `/data/whitelist.json` via de serverconsole (`mc-send-to-console whitelist add|remove`). Reden: toevoegen zonder herstart, en een ongeldige naam (bv. een Bedrock-/Xbox-gamertag met spaties) liet de server met de oude werkwijze in een herstartlus gaan. `.env` is op game01 niet meer nodig.
+>>>>>>> b7493d8d1a556051423f210d66c4a064965d2707
