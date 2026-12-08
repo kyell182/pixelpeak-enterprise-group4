@@ -130,3 +130,25 @@ cd /opt/pixelpeak-enterprise-group4 && git pull
 | `git pull` | haal de nieuwste versie van GitHub op |
 
 Een herstart van de container is niet nodig: de map `site/` is als volume gekoppeld, dus nginx toont de nieuwe pagina meteen. Herlaad in de browser met `Ctrl+F5` om de cache te omzeilen.
+
+## Aanvulling: nginx-versie verbergen (`server_tokens off`)
+
+**Wat:** `media01/join-page/nginx/security.conf` met `server_tokens off;`, read-only gemount in `/etc/nginx/conf.d/security.conf`. nginx laadt alle bestanden in `conf.d/` in het `http`-blok.
+
+**Waarom:** zonder deze regel staat de exacte nginx-versie in de `Server`-header en op foutpagina's. Een aanvaller ziet dan meteen welke kwetsbaarheden mogelijk zijn. Gevraagd door Ewoud na de Traefik-tests.
+
+```bash
+git -C /opt/pixelpeak-enterprise-group4 pull
+sudo machinectl shell dockersvc@
+cd /opt/pixelpeak-enterprise-group4/media01 && docker compose up -d join-page
+exit
+curl -sI http://10.20.27.132:8081 | grep -i '^server'
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose up -d join-page` | maakt alleen de join-page opnieuw aan met de extra mount (sinds uitleg 18 als `dockersvc`) |
+| `curl -sI` | alleen de headers ophalen (`-I`), stil (`-s`) |
+| `grep -i '^server'` | de regel `Server:` |
+
+Verwacht: `Server: nginx` zonder versienummer.
