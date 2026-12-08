@@ -1,8 +1,10 @@
 # Listenerinventaris
 
-Sectie 6.1, punt 8 van de opdracht: "inventariseer je luisterpoorten voor en na de installatie". Een **listener** is een proces dat op een poort wacht op binnenkomende verbindingen. Elke listener is een mogelijke ingang; wat niet luistert, kan ook niet aangevallen worden.
+Sectie 6.1, punt 8 van de opdracht: "inventariseer je luisterpoorten voor en na de installatie". Een **listener** is een proces dat op een poort wacht op binnenkomende verbindingen. Elke listener is een mogelijke ingang: zo zie je of een dienst alleen bereikbaar is waar het moet. Wat niet luistert, kan ook niet aangevallen worden.
 
 ## Hoe
+
+Op elke VM:
 
 ```bash
 sudo ss -tulpn
@@ -10,57 +12,81 @@ sudo ss -tulpn
 
 | Onderdeel | Betekenis                                                                 |
 | --------- | ------------------------------------------------------------------------- |
-| `ss`      | "socket statistics": toont netwerkverbindingen en luisterende poorten     |
+| `ss`      | "socket statistics": toont netwerkverbindingen en luisterende poorten (opvolger van `netstat`) |
 | `-t`      | TCP                                                                       |
 | `-u`      | UDP                                                                       |
 | `-l`      | alleen luisterende sockets (geen bestaande verbindingen)                  |
 | `-p`      | toon het proces (naam en PID); daarvoor is `sudo` nodig                   |
 | `-n`      | poortnummers en adressen als cijfers, niet als namen (`22` i.p.v. `ssh`)  |
 
-Hoe lees je de kolom **Local Address:Port**:
+Hoe je de kolom **Local Address:Port** leest:
 
-| Waarde              | Betekenis                                                                |
-| ------------------- | ------------------------------------------------------------------------ |
-| `0.0.0.0:22`        | luistert op **alle** IPv4-adressen van de VM                             |
-| `[::]:22`           | luistert op alle IPv6-adressen                                           |
-| `10.20.27.132:8081` | luistert **alleen** op het labadres; niet op localhost, niet op een later Tailscale-adres |
+| Waarde                   | Betekenis                                                                |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `0.0.0.0:22` / `[::]:22` | luistert op **alle** IPv4- / IPv6-adressen van de VM                     |
+| `10.20.27.132:8081`      | luistert **alleen** op het labadres; niet op localhost, niet op een later Tailscale-adres |
+| `127.0.0.1:...`          | alleen bereikbaar vanaf de VM zelf                                       |
 
 ## Meting 1: vóór de diensten van blok 1 (2026-12-08)
 
-Uitgevoerd door Ewoud. edge01 en game01: Debian + Docker, nog geen containers. media01: diensten van blok 2 draaien al.
+edge01 en game01: Debian + Docker, nog geen containers. media01: diensten van blok 2 draaien al.
 
-### edge01 (10.20.27.131)
+### media01 (10.20.27.132) - Kyell, 2026-12-08 (vóór de herstart)
+
+| Proto | Adres:poort             | Proces       | Dienst            | Beoordeling                                         |
+| ----- | ----------------------- | ------------ | ----------------- | --------------------------------------------------- |
+| TCP   | `0.0.0.0:22`, `[::]:22` | sshd         | SSH-beheer        | verwacht; beperken met firewall (alleen beheer)     |
+| TCP   | `10.20.27.132:8081`     | docker-proxy | join-page (nginx) | verwacht; alleen labadres; firewall: alleen edge01  |
+| TCP   | `10.20.27.132:8082`     | docker-proxy | adminapp (whoami) | verwacht; alleen labadres; firewall: alleen edge01  |
+| TCP   | `10.20.27.132:8096`     | docker-proxy | Jellyfin          | verwacht; alleen labadres; firewall: alleen edge01  |
+| TCP   | `10.20.27.132:9000`     | docker-proxy | Authentik         | verwacht; alleen labadres; firewall: alleen edge01  |
+| UDP   | `10.20.247.103:68`      | dhcpcd       | DHCPv4-client     | **niet verwacht**, zie bevinding                    |
+| UDP   | `[fe80::...]%ens18:546` | dhcpcd       | DHCPv6-client     | **niet verwacht**, zie bevinding                    |
+
+Positief:
+
+- Geen databasepoort (5432): PostgreSQL zit alleen in het interne Docker-netwerk `db`.
+- Geen Authentik-poort 9443 (HTTPS) en geen metrics-poort gepubliceerd.
+- Geen Jellyfin-discovery (`7359/udp`) of DLNA (`1900/udp`).
+- Alle Docker-poorten binden alleen op `10.20.27.132`, niet op `0.0.0.0`.
+
+**Controlemeting na de herstart** (Ewoud, 2026-12-08): dezelfde zes TCP-regels, **geen** `dhcpcd`-regels meer. Het incident is dus opgelost.
+
+#### Bevinding: DHCP-client actief op media01
+
+`dhcpcd` draaide nog en had een tweede, DHCP-adres `10.20.247.103` gekregen, naast het vaste `10.20.27.132`. Dat is hetzelfde patroon als het DNS-incident op game01 (2026-12-07): een actieve DHCP-client kan `/etc/resolv.conf` herschrijven en geeft de VM een extra adres dat niet in het IP-plan staat.
+
+Oorzaak: een achtergebleven `dhcpcd`-proces van de installatie. `/etc/network/interfaces` was correct (alleen `static`), maar media01 was sinds het instellen van het vaste IP niet herstart. `dhcpcd` draaide niet als service (`dhcpcd.service` bestaat niet) en had `/etc/resolv.conf` overschreven ("Generated by dhcpcd from ens18.dhcp"); DNS werkte alleen omdat DHCP toevallig ook `10.20.0.1` meegaf.
+
+Oplossing (2026-12-08): `sudo dhcpcd -k ens18` (lease vrijgeven) en `/etc/resolv.conf` opnieuw geschreven met alleen `nameserver 10.20.0.1`. Het probleem was pas volledig weg na een **herstart** van media01: bij het opstarten leest ifupdown alleen de statische config, dus er start geen DHCP-client meer.
+
+Postcheck na herstart: `ens18` heeft alleen `10.20.27.132/16` (+ link-local `fe80::`), `default via 10.20.0.1` blijft, `pgrep -a dhcpcd` geeft niets, `ping debian.org` OK. Het link-local IPv6-adres veranderde van een door dhcpcd gekozen adres naar het standaardadres van de kernel (afgeleid van het MAC-adres); dat is normaal.
+
+### edge01 (10.20.27.131) - Ewoud, 2026-12-08
 
 | Proto | Adres:poort  | Proces | Beoordeling                          |
 | ----- | ------------ | ------ | ------------------------------------ |
 | TCP   | `0.0.0.0:22` | sshd   | beheer; nodig                        |
 | TCP   | `[::]:22`    | sshd   | idem via IPv6                        |
 
-### media01 (10.20.27.132)
+Controle DHCP-client (Kyell, 2026-12-08): `pgrep -a dhcpcd` leeg, `ens18` alleen `10.20.27.131/16`, `resolv.conf` alleen `nameserver 10.20.0.1` -> OK.
 
-| Proto | Adres:poort         | Proces       | Dienst            | Beoordeling                                 |
-| ----- | ------------------- | ------------ | ----------------- | ------------------------------------------- |
-| TCP   | `0.0.0.0:22`        | sshd         | SSH               | beheer; nodig                               |
-| TCP   | `[::]:22`           | sshd         | SSH               | idem via IPv6                               |
-| TCP   | `10.20.27.132:8081` | docker-proxy | join-page         | alleen labadres; later alleen vanaf edge01  |
-| TCP   | `10.20.27.132:8082` | docker-proxy | adminapp          | alleen labadres; later alleen vanaf edge01  |
-| TCP   | `10.20.27.132:8096` | docker-proxy | Jellyfin          | alleen labadres; later alleen vanaf edge01  |
-| TCP   | `10.20.27.132:9000` | docker-proxy | Authentik         | alleen labadres; later alleen vanaf edge01  |
-
-### game01 (10.20.27.133)
+### game01 (10.20.27.133) - Ewoud, 2026-12-08
 
 | Proto | Adres:poort  | Proces | Beoordeling                          |
 | ----- | ------------ | ------ | ------------------------------------ |
 | TCP   | `0.0.0.0:22` | sshd   | beheer; nodig                        |
 | TCP   | `[::]:22`    | sshd   | idem via IPv6                        |
+
+Controle DHCP-client: `pgrep -a dhcpcd` leeg na de herstart van 2026-12-07 (zie het DNS-incident in de proceslog).
 
 ### Bevindingen
 
-- **Minimale baseline:** op alle drie VM's luistert alleen `sshd`. Geen mailserver, geen `rpcbind`, geen desktopdiensten, geen open UDP-poorten. Dat bevestigt de keuze "alleen SSH server + standard system utilities" bij de installatie.
+- **Minimale baseline:** op alle drie VM's luistert, buiten de Docker-poorten van media01, alleen `sshd`. Geen mailserver, geen `rpcbind`, geen desktopdiensten. Dat bevestigt de keuze "alleen SSH server + standard system utilities" bij de installatie.
 - **Tijdsynchronisatie luistert niet:** `systemd-timesyncd` is alleen een client; die opent geen poort.
-- **Docker-poorten op media01 correct gebonden:** alle vier op `10.20.27.132`, niet op `0.0.0.0`. Geen databasepoort (PostgreSQL van Authentik blijft in het interne Docker-netwerk), geen Jellyfin-discovery (`7359/udp`) of DLNA (`1900/udp`).
+- **DHCP-client na vast IP:** op media01 en game01 bleef `dhcpcd` van de installatie actief tot een herstart. Les voor elke nieuwe VM: na het vaste IP herstarten en `pgrep -a dhcpcd` + `ip -br a` controleren.
 - **`sshd` luistert op alle adressen** (`0.0.0.0` en `[::]`). Na de installatie van Tailscale luistert SSH dus ook op het Tailscale-adres. Beperken gebeurt met de firewall (fase 4) en de Tailscale-policy (fase 5), niet door `sshd` te binden.
-- **Let op met Docker en de firewall:** een gepubliceerde Docker-poort wordt al in `prerouting` omgeleid (DNAT) naar de container. Een gewone regel in de `input`-keten ziet dat verkeer niet. Daarom filteren we die poorten in een eigen keten vóór Docker (ADR-B1-01, `docs/plan-blok1.md`). Binden op het labadres alleen is dus nog geen toegangscontrole: iedereen in `10.20.0.0/16` kan nu nog rechtstreeks naar `:8081`, `:8082`, `:8096` en `:9000`.
+- **Docker en de firewall:** een gepubliceerde Docker-poort wordt al in `prerouting` omgeleid (DNAT) naar de container en gaat daarna via `forward`, niet via `input`. Een gewone regel in de `input`-keten van de host ziet dat verkeer dus niet. Daarom filteren we die poorten in een eigen keten vóór Docker (ADR-B1-02, `docs/plan-blok1.md`). Binden op het labadres alleen is nog geen toegangscontrole: iedereen in `10.20.0.0/16` kan nu nog rechtstreeks naar `:8081`, `:8082`, `:8096` en `:9000`.
 
 ## Verwachte toestand na blok 1
 

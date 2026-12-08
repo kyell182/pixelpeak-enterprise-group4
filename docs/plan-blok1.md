@@ -89,7 +89,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 0 - Toegang en voorbereiding (±1 u)
 
-- [ ] Eerste login op edge01 en media01 met het tijdelijke wachtwoord, eigen wachtwoord kiezen, **eigen SSH-sleutel** plaatsen (uitleg 05). Daarna kan Kyell `PasswordAuthentication no` zetten.
+- [x] Eerste login op edge01 en media01 met het tijdelijke wachtwoord, eigen wachtwoord kiezen, **eigen SSH-sleutel** plaatsen (uitleg 05). Daarna kan Kyell `PasswordAuthentication no` zetten.
 - [ ] Opgave + Ch5-Ch10 workshops doorlezen voor de onderdelen van blok 1 (Ch6 Split DNS/policy, Ch7 padanalyse, Ch8 Traefik, Ch10 forward auth).
 - [ ] Takenbord (GitHub Projects of issues) met één issue per stap hieronder; ADR's als issue of bestand.
 - [ ] Afspraken met Kyell (zie §6): wie is Tailscale-beheerder, wie maakt de deploy key voor game01 (Kyell is repo-eigenaar).

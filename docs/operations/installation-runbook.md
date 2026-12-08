@@ -37,6 +37,31 @@ Datum: 2026-12-03 - uitgevoerd door: Kyell
 - Docker Engine 29.10.1, Compose v5.8.1.
 - Test: `docker run --rm hello-world` OK.
 
+## media01
+
+Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.md`.
+
+### Proxmox-VM
+
+- VM-ID 101, naam media01
+- 2 vCPU, 5,5 GB RAM (ballooning uit), 28 GB disk
+- 1 netwerkkaart: VirtIO, bridge vmbr0
+
+### Debian-installatie en netwerk
+
+- Zoals edge01: Debian 13, hostname media01, domein pixelpeak.test, alleen SSH server + standard system utilities
+- `address 10.20.27.132/16`, `gateway 10.20.0.1`, `nameserver 10.20.0.1` in `/etc/resolv.conf`
+
+### Diensten
+
+- Docker Engine + Compose via officiële repo (uitleg 06), repo met eigen deploy key (uitleg 10)
+- `media01/compose.yml`: join-page, Jellyfin 10.11.11, Authentik 2026.8.3 + PostgreSQL 17, adminapp; `.env` alleen op de VM
+
+### Controle
+
+- `ip -br a`: ens18 10.20.27.132/16; SSH werkt (kyell, Ewoud, docent met sleutel)
+- `sudo docker compose ps`: alle diensten up, Authentik healthy (2026-12-05)
+
 ## game01
 
 Datum: 2026-12-07 - uitgevoerd door: Ewoud. Uitleg per stap: `docs/uitleg/16-game01-vm.md`.
@@ -67,7 +92,7 @@ DNS: `/etc/resolv.conf` met `nameserver 10.20.0.1`, pas ingesteld nadat de inter
 ### Accounts
 
 - `Ewoud` (uid 1001, sudo, SSH-sleutel)
-- `kyell` (sudo, tijdelijk wachtwoord met `chage -d 0`)
+- `kyell` (sudo, tijdelijk wachtwoord met `chage -d 0`; door Kyell gewijzigd en eigen sleutel geplaatst op 2026-12-08)
 - `docent` (sudo, wachtwoord volgens afspraak docent, publieke sleutel docent) - 2026-12-08
 
 ### Controle
