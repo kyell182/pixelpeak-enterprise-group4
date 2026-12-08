@@ -147,3 +147,23 @@ Meting op de host na herstart van media01 (22:31):
 Beoordeling: **PVE-01 FAIL** zolang dit zo blijft: de VM's krijgen samen meer RAM dan de host heeft, de host heeft geen swap, dus de kernel doodt het grootste KVM-proces (media01, 5,5 GiB).
 
 Open: bij de docent nagaan of het RAM van de host bewust verlaagd is (13 -> 10 GiB). Daarna RAM per VM herzien (bv. edge01 1 GiB, media01 3,5-4 GiB, game01 2,5 GiB) zodat VM's + ARC + Proxmox zelf binnen het RAM blijven.
+
+### Meting game01 (2026-12-09 00:02, toegevoegd door Kyell)
+
+| Waar | Waarde | Betekenis |
+|---|---|---|
+| Proxmox -> game01 -> Summary | Memory 3,52 van 3,50 GiB (100 %) | zonder guest agent toont Proxmox het RAM dat het KVM-proces **op de host** vasthoudt; met ballooning uit blijft alles wat de VM ooit aanraakte bezet |
+| `free -h` in game01 | used 1,3 GiB, available 2,0 GiB, swap in de VM 686 MiB (0 gebruikt) | wat de VM echt nodig heeft (Minecraft gepauzeerd, geen spelers) |
+
+Conclusie: de VM's houden na verloop van tijd hun volledige toewijzing vast op de host. Samen 10,5 GiB + ZFS-ARC op een host van 10 GiB is niet houdbaar.
+
+Voorstel (te bespreken met Ewoud, na antwoord docent):
+
+| VM | Nu | Voorstel | Opmerking |
+|---|---|---|---|
+| edge01 | 1,5 GiB | 1 GiB | Traefik + CoreDNS zijn licht |
+| media01 | 5,5 GiB | 3,5 GiB | gebruik ±1,6 GiB; `mem_limit` Jellyfin naar 1 GB |
+| game01 | 3,5 GiB | 2,5 GiB | `MAX_MEMORY` naar 1,5G, containerlimiet 2g |
+| **Totaal** | 10,5 GiB | **7 GiB** | + ±1,3 GiB ARC + Proxmox ≈ 8,8 GiB < 10 GiB |
+
+Uitvoeren: Proxmox -> VM -> Hardware -> Memory, daarna Shutdown + Start (een reboot in de VM laadt het nieuwe RAM niet).
