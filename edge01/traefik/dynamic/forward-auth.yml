@@ -47,6 +47,9 @@ http:
         # Veilig hier: entrypoint web-lan vertrouwt geen X-Forwarded-* van clients
         # (geen forwardedHeaders.trustedIPs), dus die headers komen van Traefik zelf.
         trustForwardHeader: true
+        # Max. grootte van het antwoord van Authentik dat Traefik inleest (standaard onbeperkt -> waarschuwing).
+        # Een weigerpagina van Authentik is ±6 KB; 1 MiB is ruim en beschermt het geheugen van edge01.
+        maxResponseBodySize: 1048576
         authResponseHeaders:
           - X-authentik-username
           - X-authentik-groups

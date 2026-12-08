@@ -14,7 +14,7 @@ flowchart LR
     R -- "admin / map / traefik" --> FA{"forward auth<br/>Authentik outpost"}
     FA -- "toegelaten" --> B["media01:8082 / game01:8080 / dashboard"]
     FA -- "geen sessie" --> L["login auth.pixelpeak.test"]
-    FA -- "geweigerd of Authentik weg" --> X["403 / 500<br/>(fail-closed)"]
+    FA -- "geweigerd of Authentik weg" --> X["403 / 404 / 500<br/>(fail-closed)"]
 ```
 
 ## Routes
@@ -22,11 +22,11 @@ flowchart LR
 | Hostname | Router | Backend | Beveiliging in Traefik | Beveiliging in de app | Status |
 |---|---|---|---|---|---|
 | `join.pixelpeak.test` | `join` | `http://10.20.27.132:8081` | security headers | geen login (publiek) | werkt (2026-12-08) |
-| `auth.pixelpeak.test` | `auth` | `http://10.20.27.132:9000` | security headers | Authentik zelf (login, enrollment, beheer alleen IT) | route actief; test volgt |
-| `jellyfin.pixelpeak.test` | `jellyfin` | `http://10.20.27.132:8096` | security headers, **geen accesslog** | Jellyfin-login, later OIDC via Authentik | route actief; test volgt |
-| `admin.pixelpeak.test` | `admin` | `http://10.20.27.132:8082` | forward auth (`protected`) | `pp-it-admins` + TOTP (Authentik) | wacht op Authentik-provider |
-| `map.pixelpeak.test` | `map` | `http://10.20.27.133:8080` | forward auth (`protected`) | `pp-map-viewers` (Authentik) | wacht op provider + kaart (fase 7) |
-| `traefik.pixelpeak.test` | `dashboard` | `api@internal` | forward auth (`protected`) | `pp-it-admins` (Authentik) | wacht op Authentik-provider |
+| `auth.pixelpeak.test` | `auth` | `http://10.20.27.132:9000` | security headers | Authentik zelf (login, enrollment, beheer alleen IT) | `302` naar login (2026-12-08) |
+| `jellyfin.pixelpeak.test` | `jellyfin` | `http://10.20.27.132:8096` | security headers, **geen accesslog** | Jellyfin-login, later OIDC via Authentik | `302` naar `/web/`, geen accesslogregel (2026-12-08); WebSocket-test volgt |
+| `admin.pixelpeak.test` | `admin` | `http://10.20.27.132:8082` | forward auth (`protected`) | `pp-it-admins` + TOTP (Authentik) | router actief; Authentik weigert (404, geen provider) = fail-closed OK (2026-12-08) |
+| `map.pixelpeak.test` | `map` | `http://10.20.27.133:8080` | forward auth (`protected`) | `pp-map-viewers` (Authentik) | router actief; fail-closed OK; wacht op provider + kaart (fase 7) |
+| `traefik.pixelpeak.test` | `dashboard` | `api@internal` | forward auth (`protected`) | `pp-it-admins` (Authentik) | router actief; fail-closed OK; wacht op provider |
 | `admin`/`map`/`traefik` + pad `/outpost.goauthentik.io/` | `protected-outpost` (prioriteit 100) | `http://10.20.27.132:9000/outpost.goauthentik.io` | geen forward auth (anders lus) | - | actief |
 | elke andere host | - | - | - | - | `404` |
 
@@ -74,3 +74,5 @@ Waarom gescheiden: de basis (poorten, logs) verandert zelden en vraagt een herst
 - De drie applicaties toevoegen aan de **embedded outpost**.
 
 Zolang dat niet gebeurd is, weigert Traefik deze drie hosts (fail-closed).
+
+Bewezen op 2026-12-08: `admin`, `map` en `traefik` (ook met een valse header `X-authentik-username: akadmin`) geven `404` met `X-Powered-By: authentik`; in de accesslog staat de router (`admin@file`) maar backend `"-"`: de aanvraag is nooit bij de backend geraakt.
