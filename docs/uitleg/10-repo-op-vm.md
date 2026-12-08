@@ -1,5 +1,12 @@
 # 10 - De repo op de VM's (deploy keys)
 
+> **In het kort:** hoe elke VM de private repo leest met een **read-only deploy key**, en waarom de repo in de gedeelde map `/opt` staat zodat elk teamlid met zijn eigen account kan bijwerken. Stap 1-3 (sleutel maken en in GitHub zetten) blijven geldig; stap 7 is de huidige werkwijze, stap 4-6 de eerste.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [05](05-ssh-sleutels.md), [06](06-docker.md) |
+> | **Kernbegrippen** | deploy key (read-only), `~/.ssh/config`, groep `pixelpeak`, setgid, standaard-ACL, `core.sharedRepository`, `safe.directory` |
+
 ## Wat
 
 Elke VM krijgt een kopie (clone) van de hele repo en gebruikt alleen zijn eigen map (`edge01/`, `media01/`, `game01/`). De VM's lezen de private repo met een **deploy key**: een SSH-sleutel per VM met alleen leesrechten.
@@ -27,6 +34,12 @@ flowchart LR
 ## Hoe
 
 Eenmalig per VM. Voorbeeld voor media01; voor andere VM's de naam aanpassen.
+
+| Stap | Status |
+|---|---|
+| 1-3: git, deploy key maken, in GitHub zetten | geldig |
+| 4-6: config, clone en bijwerken in de **thuismap** | eerste werkwijze (2026-12-04), vervangen door stap 7 |
+| 7: gedeelde map `/opt` | **huidige werkwijze** (2026-12-08) op de drie VM's |
 
 ### 1. Git installeren
 
@@ -122,7 +135,9 @@ cd pixelpeak-enterprise-group4/media01
 | `git@github.com:...` | via SSH, dus met de deploy key; geen wachtwoord of token nodig |
 | `cd .../media01`     | ga naar de map van deze VM                                     |
 
-### 6. Bijwerken na een wijziging
+### 6. Bijwerken na een wijziging (eerste werkwijze)
+
+Huidige manier: zie [7d](#7d-dagelijks-gebruik).
 
 Op de beheer-pc:
 
@@ -230,10 +245,18 @@ sudo install -m 600 -o root -g root ~/pixelpeak-enterprise-group4/media01/.env /
 
 ```bash
 git -C /opt/pixelpeak-enterprise-group4 pull
-cd /opt/pixelpeak-enterprise-group4/<vm> && sudo docker compose up -d
+sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/<vm> && docker compose up -d'
 ```
 
+| Onderdeel | Betekenis |
+|---|---|
+| `git -C <map> pull` | bijwerken met je **eigen** account, **zonder** sudo (anders worden bestanden van root) |
+| `machinectl shell dockersvc@ ...` | containers bijwerken via de rootless Docker (edge01, media01; uitleg [18](18-rootless-docker.md)); op game01: `cd ... && sudo docker compose up -d` |
+| `docker compose up -d` | alleen wat veranderd is, wordt opnieuw gemaakt |
+
 #### 7e. Containers overzetten (alleen media01)
+
+Uitgevoerd toen media01 nog rootful Docker draaide (vandaar `sudo docker`); sinds uitleg [18](18-rootless-docker.md) is het rootless.
 
 Compose noemt het project naar de **map**: zowel de oude als de nieuwe map heet `media01`, dus de volumes (`media01_authentik-db`, `media01_jellyfin-config`, ...) blijven dezelfde.
 
@@ -289,7 +312,7 @@ Nog te doen na de verhuis (edge01 en media01): oude kopie `~/pixelpeak-enterpris
 | Test                                          | Verwacht                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | `ssh -T git@github.com` op de VM              | sleutel succesvol aangemeld                                              |
-| `git -C ~/pixelpeak-enterprise-group4 status` | "working tree clean": niets lokaal gewijzigd (behalve genegeerde `.env`) |
+| `git -C /opt/pixelpeak-enterprise-group4 status` | "working tree clean": niets lokaal gewijzigd (behalve genegeerde `.env`) |
 | GitHub -> Settings -> Deploy keys             | één read-only sleutel per VM (titel = naam van de VM)                    |
 | Status | edge01: clone werkt (2026-12-04); game01: clone werkt, push geweigerd (2026-12-07) |
 | `ls -ld /opt/pixelpeak-enterprise-group4` | `drwxrwsr-x+ ... root pixelpeak` (`s` = setgid, `+` = ACL) |

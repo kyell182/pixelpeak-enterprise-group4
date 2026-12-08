@@ -1,5 +1,13 @@
 # 13 - Authentik: registratie met uitnodiging (enrollment flow)
 
+> **In het kort:** registreren kan alleen met een persoonlijke, eenmalige uitnodiging, en een nieuw account krijgt geen rechten (groep `pp-pending-players`). Je leert hoe een Authentik-flow is opgebouwd uit stages en bindings, en hoe je een beveiliging test met negatieve tests (geen, ongeldige, hergebruikte, verlopen uitnodiging).
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [09](09-authentik.md), [12](12-authentik-groepen-accounts.md) |
+> | **Kernbegrippen** | flow, stage, binding, prompt, invitation, `require_unauthenticated`, negatieve test |
+> | **Tests** | IAM-03, IAM-04, IAM-05 (deel 1): PASS 2026-12-05 |
+
 ## Wat
 
 Een registratieflow `pp-enrollment` waarmee een kandidaat **alleen met een geldige, persoonlijke uitnodiging** een account kan maken. Het nieuwe account komt automatisch in `pp-pending-players` en heeft nog **geen** toegang tot Jellyfin, de kaart, Minecraft of beheer (sectie 6.6).

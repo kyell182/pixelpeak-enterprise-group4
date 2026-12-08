@@ -1,5 +1,13 @@
 # 12 - Authentik: groepen en accounts
 
+> **In het kort:** de vijf `pp-`groepen die bepalen wie waar binnen mag, persoonlijke beheeraccounts in plaats van één gedeeld account, en testgebruikers met precies één groep elk.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [09](09-authentik.md) |
+> | **Kernbegrippen** | groep, superuser, least privilege, break-glass `akadmin`, testidentiteit, TOTP |
+> | **Tests** | voorbereiding IAM-01 tot IAM-06, JEL-01/02, MAP-01/02 |
+
 ## Wat
 
 De vijf groepen uit de opdracht (sectie 6.6) en persoonlijke beheeraccounts in Authentik. Alle stappen in de **Beheerdersinterface** (Admin interface).

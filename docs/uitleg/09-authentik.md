@@ -1,5 +1,13 @@
 # 09 - Authentik opzetten
 
+> **In het kort:** Authentik is de identity provider: het beslist wie iemand is en tot welke groep hij hoort. Je leert hoe de drie containers (server, worker, PostgreSQL) samenwerken, waarom de database in een intern netwerk zonder poort zit, hoe secrets in `.env` blijven, en wat een trusted proxy is.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [06](06-docker.md), [11](11-media01-vm.md), [18](18-rootless-docker.md) |
+> | **Kernbegrippen** | identity provider, server/worker, Docker-netwerk `internal`, `.env`, trusted proxy (`X-Forwarded-For`), break-glass `akadmin`, embedded outpost |
+> | **Tests** | PRX-03 (geen databasepoort), voorbereiding IAM-01 tot IAM-06 |
+
 ## Wat
 
 Authentik (identity provider) op **media01**: een server, een worker en een PostgreSQL-database, elk in een eigen container. Bereikbaar als `auth.pixelpeak.test` via Traefik.
@@ -80,14 +88,16 @@ Alleen server en worker kunnen bij de database. Jellyfin en join-page zitten in 
 
 ```bash
 cd /opt/pixelpeak-enterprise-group4/media01
-cp ../.env.example .env
-chmod 600 .env
+sudo install -m 600 -o dockersvc -g dockersvc ../.env.example .env
 ```
 
-| Onderdeel                 | Betekenis                                                                          |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| `cp ../.env.example .env` | kopieer het voorbeeld naar een echte `.env` naast `compose.yml` (`..` = map hoger) |
-| `chmod 600 .env`          | alleen de eigenaar mag het bestand lezen en schrijven                              |
+| Onderdeel | Betekenis |
+|---|---|
+| `install ... ../.env.example .env` | kopieer het voorbeeld naar een echte `.env` naast `compose.yml` (`..` = map hoger) |
+| `-m 600` | alleen de eigenaar mag het bestand lezen en schrijven |
+| `-o dockersvc -g dockersvc` | eigenaar is het dienstaccount van de rootless Docker: Compose draait als `dockersvc` en moet `.env` lezen (uitleg [18](18-rootless-docker.md)) |
+
+Oorspronkelijk (2026-12-04) was `.env` van `kyell`, daarna van `root`; sinds rootless (2026-12-08) van `dockersvc`.
 
 ```bash
 openssl rand -base64 36 | tr -d '\n'
@@ -101,15 +111,18 @@ openssl rand -base64 60 | tr -d '\n'
 | `36` / `60`     | aantal bytes: 36 voor het databasewachtwoord, 60 voor de geheime sleutel |
 | `\| tr -d '\n'` | verwijder de regeleinde(s), zodat het één lange regel is                 |
 
-Plak de eerste waarde achter `PG_PASS=` en de tweede achter `AUTHENTIK_SECRET_KEY=` (met `nano .env`). Bewaar ze ook in de wachtwoordmanager.
+Plak de eerste waarde achter `PG_PASS=` en de tweede achter `AUTHENTIK_SECRET_KEY=` (met `sudo nano .env`; de eigenaar blijft `dockersvc`). Bewaar ze ook in de wachtwoordmanager.
 
 ### 3. Starten
 
+Als `dockersvc` (`sudo machinectl shell dockersvc@`):
+
 ```bash
-sudo docker compose config --quiet
-sudo docker compose up -d postgresql authentik-server authentik-worker
-sudo docker compose ps
-sudo docker compose logs -f authentik-server
+cd /opt/pixelpeak-enterprise-group4/media01
+docker compose config --quiet
+docker compose up -d postgresql authentik-server authentik-worker
+docker compose ps
+docker compose logs -f authentik-server
 ```
 
 | Onderdeel          | Betekenis                                                                                  |
@@ -122,12 +135,12 @@ sudo docker compose logs -f authentik-server
 ### 3b. Controleren na het starten
 
 ```bash
-sudo docker compose ps
+docker compose ps
 ```
 
 | Onderdeel | Betekenis |
 |---|---|
-| `docker compose ps` | alle containers uit `compose.yml` met hun status en poorten |
+| `docker compose ps` (als `dockersvc`) | alle containers uit `compose.yml` met hun status en poorten |
 | `(healthy)` | de healthcheck van de container slaagt |
 | `10.20.27.132:9000->9000/tcp` | poort 9000 van de VM (alleen op het labadres) wordt doorgestuurd naar poort 9000 in de container |
 | `5432/tcp` **zonder** IP en `->` | de container gebruikt poort 5432 intern, maar die is **niet** gepubliceerd op de VM; alleen containers in het `db`-netwerk kunnen erbij |
@@ -142,10 +155,10 @@ sudo ss -tlnp | grep -E '5432|9000'
 | `grep -E` | zoek met een uitgebreide reguliere expressie (`-E`), zodat `\|` "of" betekent |
 | `'5432\|9000'` | toon regels met 5432 **of** 9000 |
 
-Verwacht: alleen `10.20.27.132:9000`, niets met 5432. Dat bewijst dat de database niet vanaf de VM of het netwerk bereikbaar is (PRX-03).
+Verwacht: alleen `10.20.27.132:9000`, niets met 5432. Dat bewijst dat de database niet vanaf de VM of het netwerk bereikbaar is (PRX-03). Het programma is sinds rootless `slirp4netns` (vroeger `docker-proxy`).
 
 ```bash
-sudo docker compose logs -f authentik-server
+docker compose logs -f authentik-server
 ```
 
 | In de logs | Betekenis |
@@ -179,17 +192,25 @@ sudo docker compose logs -f authentik-server
 
 **Base URL:** het adres waaronder Authentik bereikbaar is. Authentik gebruikt het voor links en voor OIDC (issuer, redirects). Het eindadres is `http://auth.pixelpeak.test`, maar dat werkt pas als Traefik en DNS op edge01 draaien. Nu al die naam invullen kan ervoor zorgen dat Authentik doorstuurt naar een adres dat nog niet bestaat.
 
-> **To-do:** Base URL wijzigen naar `http://auth.pixelpeak.test` zodra Traefik en DNS werken. Pas daarna OIDC voor Jellyfin instellen.
->
-> Waar: Authentik heeft geen aparte globale "Base URL". Voor OIDC gebruikt Authentik het adres waarmee je het opvraagt (via Traefik: `auth.pixelpeak.test`). Wat wel ingesteld moet worden is het adres van de **embedded outpost** (forward auth): Admin interface -> Applications -> **Outposts** -> `authentik Embedded Outpost` -> bewerken -> Advanced settings -> `authentik_host: http://auth.pixelpeak.test`. Daarnaar stuurt de outpost gebruikers om in te loggen.
+**Adres van Authentik achter Traefik (afgewerkt 2026-12-08):** Authentik heeft geen aparte globale "Base URL". Voor OIDC gebruikt het het adres waarmee je het opvraagt (via Traefik: `auth.pixelpeak.test`). Wat wel ingesteld moet worden, is het adres van de **embedded outpost** (forward auth): Admin interface -> Applicaties -> **Buitenposten** (Outposts) -> `authentik Embedded Outpost` -> bewerken -> Geavanceerde instellingen:
+
+| Sleutel | Waarde | Waarom |
+|---|---|---|
+| `authentik_host` | `http://auth.pixelpeak.test` | daarnaar stuurt de outpost gebruikers om in te loggen; niet het rechtstreekse `10.20.27.132:9000`, dat gaat dicht |
+| `authentik_host_browser` | leeg | dan gebruikt de browser hetzelfde adres |
+| `authentik_host_insecure` | `false` | gaat over het controleren van HTTPS-certificaten |
+
+Bewijs: `2026-12-08-authentik-outpost-host.png`.
 
 3. Na de setup: rechtsboven naar de **Admin interface**.
 4. Daarna voor elk teamlid een **eigen** beheeraccount maken in de groep `pp-it-admins`, en `akadmin` alleen nog als noodaccount gebruiken.
 
 **Plan B als de setup niet opent:** een eenmalige herstellink voor `akadmin` maken.
 
+Als `dockersvc`, in `/opt/pixelpeak-enterprise-group4/media01`:
+
 ```bash
-sudo docker compose exec authentik-server ak create_recovery_key 10 akadmin
+docker compose exec authentik-server ak create_recovery_key 10 akadmin
 ```
 
 | Onderdeel | Betekenis |
@@ -211,15 +232,16 @@ De uitvoer is een pad (`/recovery/use-token/...`); zet `http://10.20.27.132:9000
 - **Vaste versie**: geen `latest`. Authentik moet versie per versie geüpgraded worden, dus een onverwachte sprong is gevaarlijk.
 - **Trusted proxy = alleen edge01**: anders kan iedereen een valse `X-Forwarded-For` meesturen en zich voordoen als een ander IP. Dit hoort bij de bescherming tegen header-spoofing (IAM-02, MAP-03).
 - **Geen Docker-socket**: least privilege; wie de socket heeft, is in feite root op de VM.
-- **Limieten**: media01 heeft 5,5 GB RAM voor Jellyfin én Authentik samen.
+- **Limieten**: media01 deelt zijn RAM tussen Jellyfin en Authentik, en de Proxmox-host heeft zelf weinig geheugen (incident 2026-12-08: OOM-kill van media01, zie `docs/architecture/resource-budget.md`).
 
 ## Controle
 
-| Test                                | Verwacht                                 |
-| ----------------------------------- | ---------------------------------------- |
-| `docker compose ps`                 | drie containers gezond                   |
-| `ss -tulpn \| grep 5432` op media01 | **niets**: geen databasepoort op de host |
-| `http://auth.pixelpeak.test`        | loginpagina van Authentik                |
+| Test | Verwacht | Resultaat |
+|---|---|---|
+| `docker compose ps` | drie containers gezond | OK (2026-12-05, opnieuw na rootless 2026-12-08) |
+| `ss -tulpn \| grep 5432` op media01 | **niets**: geen databasepoort op de host | OK |
+| `http://auth.pixelpeak.test` | loginpagina van Authentik via Traefik | OK (2026-12-08) |
+| login via Traefik, Gebeurtenissen -> Logs | client-IP = echt IP van de gebruiker, niet `10.20.27.131` | OK: `10.21.2.100` ([bewijs](../testing/bewijs/2026-12-08-authentik-client-ip-via-traefik.png)) |
 
 ## Valkuilen
 
@@ -227,4 +249,3 @@ De uitvoer is een pad (`/recovery/use-token/...`); zet `http://10.20.27.132:9000
 - Upgraden: altijd server **en** worker tegelijk, en versie per versie.
 - Kijk voor de start na of er een nieuwere 2026-versie is, en lees de release notes.
 
-Resultaat outpost (2026-12-08): `authentik_host: http://auth.pixelpeak.test` ingesteld via Authentik achter Traefik. `authentik_host_browser` blijft leeg: dan gebruikt de browser hetzelfde adres. Bewijs: `2026-12-08-authentik-outpost-host.png`.

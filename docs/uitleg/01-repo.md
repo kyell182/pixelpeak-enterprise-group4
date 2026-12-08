@@ -1,5 +1,12 @@
 # 01 - Git-repository
 
+> **In het kort:** de repo volgt de mappenstructuur uit de opdracht (sectie 9). Je leert lege mappen bewaren met `.gitkeep`, secrets buiten Git houden met `.gitignore`, en de vaste werkwijze `add` -> `commit` -> `push`.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | geen: dit is het begin |
+> | **Kernbegrippen** | repository, commit, push, `.gitkeep`, `.gitignore`, `.env.example` |
+
 ## Wat
 
 Een private GitHub-repo `pixelpeak-enterprise-group4` met de mappenstructuur uit sectie 9 van de opdracht.

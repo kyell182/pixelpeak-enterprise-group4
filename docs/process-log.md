@@ -264,3 +264,18 @@
   - Oplossing: `customFrameOptionsValue: "SAMEORIGIN"` (clickjacking door andere sites blijft geblokkeerd). Live herladen door Traefik. Bestand van Ewoud: gemeld.
   - Postcheck: header `SAMEORIGIN`; login als `test-media` werkt.
 - JEL-01 PASS: `test-media` via OIDC ingelogd, alleen Films, afspelen OK. JEL-02 PASS: `test-playtester` door Authentik geweigerd ("Toestemming geweigerd"). Bewijs in `docs/testing/bewijs/`.
+
+### 2026-12-08 - Uitleg herwerkt (leesbaarheid en leren)
+
+- Index (`docs/uitleg/README.md`) met mermaid-leerpad in vier blokken, kolom "Van" en een tabel welke VM rootless Docker heeft.
+- Elke uitleg begint met **In het kort**: wat je leert, voorkennis (links), kernbegrippen en bijhorende tests.
+- Verouderde commando's bijgewerkt (`sudo docker` -> rootless via `machinectl` op edge01/media01, `~/` -> `/opt`); waar de oude vorm bewust blijft staan, staat erbij dat het zo werd uitgevoerd vóór rootless.
+- 07 en 08 volledig herschreven: losse aanvullingen verwerkt in de stappen; 08 nu "Jellyfin met login via Authentik" (9 stappen, OIDC-sequentiediagram, incident X-Frame-Options bij Valkuilen).
+- Uitleg van Ewoud (16, 17, 19, 20): alleen leeshulp, opmerking rootless op edge01, en de feitelijke correctie `X-Frame-Options` naar SAMEORIGIN in 19. Inhoud ongewijzigd.
+
+### 2026-12-08 - Rootless Docker op game01
+
+- In afspraak met Ewoud (zijn VM), niemand aan het spelen. Zelfde fasen als media01; geen sysctl (25565 > 1024), geen `.env`.
+- Minecraft netjes gestopt (`docker compose down`, wereld opgeslagen), volume `game01_mc-data` met tar overgezet naar de rootless Docker.
+- Na herstarttest: `minecraft` Up (healthy) als `dockersvc`. Daarmee draaien alle drie de VM's rootless.
+- Uitleg 17: whitelist- en logcommando's voortaan via `machinectl shell dockersvc@`.

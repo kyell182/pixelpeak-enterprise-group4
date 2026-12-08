@@ -1,5 +1,12 @@
 # 16 - game01: VM, Debian en baseline
 
+> **In het kort:** de derde VM, game01, met dezelfde baseline als edge01 en media01, en de verschillen in resources. Je leert ook een DNS-incident na een herstart oplossen en de deploy key met een negatieve test controleren.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [03](03-edge01-vm-en-debian.md), [04](04-edge01-netwerk-dns-tijd.md), [05](05-ssh-sleutels.md), [06](06-docker.md), [10](10-repo-op-vm.md) |
+> | **Kernbegrippen** | baseline, Discard (ZFS), installeraccount, `graphical.target`, negatieve test (`git push --dry-run`) |
+
 ## Wat
 
 De derde VM, `game01`, met dezelfde basis als edge01 en media01: Debian 13 zonder desktop, vast IP, DNS, updates, tijd, SSH-sleutels, Docker en de repo. Op deze VM komen later de Minecraft-server (alleen via Tailscale) en de backend van de wereldkaart (via Traefik en forward auth).

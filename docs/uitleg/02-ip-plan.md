@@ -1,5 +1,12 @@
 # 02 - IP-plan
 
+> **In het kort:** welke IP-adressen onze drie VM's krijgen binnen het groepsblok `10.20.27.130-139`, waarom het masker `/16` is, en hoe je vooraf nagaat dat een adres vrij is.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [01](01-repo.md) |
+> | **Kernbegrippen** | subnetmasker, gateway, lab-DNS `10.20.0.1`, adresconflict, ping |
+
 ## Wat
 
 Vaste adressen voor de drie VM's binnen ons groepsblok. Het volledige plan staat in [`../network/ip-plan.md`](../network/ip-plan.md).

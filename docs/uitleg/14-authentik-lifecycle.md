@@ -1,5 +1,13 @@
 # 14 - Authentik: lifecycle (goedkeuren en offboarden)
 
+> **In het kort:** de levensloop van een account (uitgenodigd -> pending -> goedgekeurd -> gedeactiveerd), met per overgang wie ze uitvoert, welk audit-event Authentik logt en welke toegang verandert.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [13](13-authentik-enrollment.md) |
+> | **Kernbegrippen** | lifecycle, offboarding, audit-event (`model_updated`, `login_failed`), sessie beëindigen |
+> | **Tests** | IAM-06 (Authentik-deel PASS 2026-12-05; Jellyfin-sessie en Tailscale volgen) |
+
 ## Wat
 
 De levensloop van een account, zoals sectie 6.6 van de opdracht vraagt, met per overgang: **wie** ze uitvoert, welk **audit-event** Authentik logt, en welke **toegang** voor en na verandert. Getest met `kandidaat1` (aangemaakt via de uitnodigingsflow, zie [13](13-authentik-enrollment.md)).

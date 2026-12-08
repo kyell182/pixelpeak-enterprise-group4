@@ -1,5 +1,12 @@
 # 06 - Docker en Compose
 
+> **In het kort:** Docker Engine en Compose v2 installeren uit de officiële, ondertekende Docker-repository, en waarom we gebruikers **niet** in de groep `docker` zetten.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [05](05-ssh-sleutels.md) |
+> | **Kernbegrippen** | apt-repository, GPG-sleutel (`signed-by`), Docker Engine, Compose v2, groep `docker` = root |
+
 ## Wat
 
 Docker Engine en Docker Compose v2 geïnstalleerd op edge01 via de officiële Docker-repository. Dezelfde stappen volgen later op media01 en game01.
@@ -106,9 +113,10 @@ sudo docker image rm hello-world
 - **Officiële Docker-repo in plaats van het Debian-pakket `docker.io`**: recentere versies en Compose v2 als plugin. De opdracht vraagt een reproduceerbare installatiemethode (sectie 6.2); deze stappen zijn exact te herhalen op elke VM.
 - **Ondertekende repo (`signed-by`)**: apt installeert alleen pakketten die echt van Docker komen.
 - **Compose v2**: verplicht; alle diensten draaien via `compose.yml`, niet met losse `docker run`-commando's.
-- **Gebruiker niet in de groep `docker`**: wie in die groep zit, heeft in feite root-rechten. We gebruiken bewust `sudo docker`, zodat beheer via sudo blijft lopen en in de logs zichtbaar is.
+- **Gebruiker niet in de groep `docker`**: wie in die groep zit, heeft in feite root-rechten. We gebruikten daarom `sudo docker`, zodat beheer via sudo blijft lopen en in de logs zichtbaar is.
+- **Nog een stap verder: rootless Docker** (sinds 2026-12-08 op edge01 en media01). De daemon draait daar niet meer als root maar als het dienstaccount `dockersvc`. Docker-commando's voer je op die VM's uit via `sudo machinectl shell dockersvc@`, zonder `sudo docker`. Zie uitleg [18](18-rootless-docker.md). Deze installatie blijft wel de basis: rootless gebruikt dezelfde pakketten.
 
 ## Valkuilen
 
 - `hello-world` gebruikt de tag `latest`. Voor een test is dat oké; in onze echte `compose.yml`-bestanden gebruiken we altijd een vaste versie.
-- Docker past zelf firewallregels (iptables/nftables) aan. Een gepubliceerde containerpoort kan daardoor een host-firewall omzeilen. Bij het instellen van de firewall en het publiceren van poorten (alleen op het labadres, alleen bereikbaar vanaf edge01) moeten we hier rekening mee houden.
+- Docker past zelf firewallregels (iptables/nftables) aan. Een gepubliceerde containerpoort kan daardoor een host-firewall omzeilen. Bij het instellen van de firewall en het publiceren van poorten (alleen op het labadres, alleen bereikbaar vanaf edge01) moeten we hier rekening mee houden. Bij rootless Docker (uitleg [18](18-rootless-docker.md)) speelt dit niet: de poorten worden dan geopend door een gewoon proces (`slirp4netns`), en de gewone firewall van de VM geldt.

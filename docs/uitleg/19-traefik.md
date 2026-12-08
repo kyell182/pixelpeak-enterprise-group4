@@ -1,5 +1,15 @@
 # 19 - Traefik op edge01 (reverse proxy)
 
+> **In het kort:** Traefik is de enige normale ingang voor alle webapplicaties: het kijkt naar de naam in de aanvraag (`Host`) en stuurt door naar de juiste backend. Je leert entrypoints, routers, services en middlewares, centrale security headers, forward auth en waarom beveiligde routes fail-closed moeten zijn.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [06](06-docker.md), [10](10-repo-op-vm.md), [18](18-rootless-docker.md) |
+> | **Kernbegrippen** | reverse proxy, entrypoint, router, service, middleware, file provider, forward auth, fail-closed, security headers (`X-Frame-Options`) |
+> | **Tests** | PRX-01 tot PRX-03, WEB-01, IAM-02, MAP-03 |
+
+> **Docker op edge01 is rootless** sinds 2026-12-08 (uitleg [18](18-rootless-docker.md)). Waar hieronder `sudo docker compose ...` staat (zo werd het toen uitgevoerd), gebruik je nu: `sudo machinectl shell dockersvc@`, dan `cd /opt/pixelpeak-enterprise-group4/edge01 && docker compose ...` zonder sudo.
+
 ## Wat
 
 Traefik is de **reverse proxy** van PixelPeak: het enige normale toegangspunt voor alle webapplicaties (opdracht 6.5). Een browser vraagt bv. `http://jellyfin.pixelpeak.test`; Traefik op edge01 kijkt naar de naam in de aanvraag (de `Host`-header) en stuurt de aanvraag door naar de juiste backend op media01 of game01.
@@ -107,7 +117,7 @@ Map [`edge01/traefik/dynamic/`](../../edge01/traefik/dynamic/), één bestand pe
 
 | Bestand | Router | Backend | Extra |
 | --- | --- | --- | --- |
-| `middlewares.yml` | - | - | `security-headers`: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` (workshop Ch8) |
+| `middlewares.yml` | - | - | `security-headers`: `nosniff`, `X-Frame-Options: SAMEORIGIN` (eerst `DENY`, aangepast 2026-12-08 voor de SSO-login van Jellyfin, zie uitleg [08](08-jellyfin.md)), `Referrer-Policy` (workshop Ch8) |
 | `join.yml` | `join` | `10.20.27.132:8081` | publiek |
 | `auth.yml` | `auth` | `10.20.27.132:9000` | Authentik zelf |
 | `jellyfin.yml` | `jellyfin` | `10.20.27.132:8096` | `observability.accessLogs: false` |
@@ -257,7 +267,7 @@ Alleen bij een wijziging in `traefik.yml` of `compose.yml`: `sudo docker compose
 | --- | --- | --- |
 | `docker compose ps` | `Up ... (healthy)` | OK |
 | `ss -tlnp` | alleen `10.20.27.131:80`, geen `8080` | OK |
-| `join` via `curl -H Host` | `200` + `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` | OK (ook vanaf de beheer-pc) |
+| `join` via `curl -H Host` | `200` + `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` | OK (ook vanaf de beheer-pc); sinds 2026-12-08 `SAMEORIGIN` |
 | onbekende host | `404` | OK |
 | `:8080/ping` van buitenaf | geen verbinding (`exit 7`) | OK |
 | accesslog | bronadres, status, `join@file`, backend-URL, geen headers | OK; bron van de pc = `10.21.2.100` (school-VPN, zie [`reverse-proxy.md`](../access/reverse-proxy.md)) |

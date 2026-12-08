@@ -1,5 +1,15 @@
 # 20 - Interne DNS op edge01 (CoreDNS)
 
+> **In het kort:** een eigen DNS-server (CoreDNS) voor `pixelpeak.test` op edge01. Je leert een zonebestand, doorsturen (forward) naar de lab-DNS, toegangsbeperking (acl) en waarom de VM's zelf de lab-DNS blijven gebruiken.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [19](19-traefik.md), [18](18-rootless-docker.md) |
+> | **Kernbegrippen** | DNS-zone, A-record, autoritatief antwoord (`aa`), forward, acl/REFUSED, Split DNS, `.test` (RFC 6761) |
+> | **Tests** | DNS-01 |
+
+> **Docker op edge01 is rootless** sinds 2026-12-08 (uitleg [18](18-rootless-docker.md)). Waar hieronder `sudo docker compose ...` staat (zo werd het toen uitgevoerd), gebruik je nu: `sudo machinectl shell dockersvc@`, dan `cd /opt/pixelpeak-enterprise-group4/edge01 && docker compose ...` zonder sudo.
+
 ## Wat
 
 Een eigen DNS-server voor het domein **`pixelpeak.test`** op edge01 (opdracht 6.4). Een client vraagt "welk IP-adres heeft `jellyfin.pixelpeak.test`?" en krijgt `10.20.27.131` (Traefik). Zonder deze DNS kent geen enkele computer die namen: `.test` is gereserveerd voor tests (RFC 6761) en bestaat niet op internet.

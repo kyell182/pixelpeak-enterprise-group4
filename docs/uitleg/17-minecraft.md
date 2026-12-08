@@ -1,5 +1,15 @@
 # 17 - Minecraft-server op game01
 
+> **In het kort:** een vanilla Minecraft Java-server als container op game01, met twee controles na elkaar: wie de poort mag bereiken (netwerk, later Tailscale) en wie op de whitelist staat (applicatie). Minecraft gaat bewust niet via Traefik of Authentik: het is geen HTTP.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [16](16-game01-vm.md), [06](06-docker.md) |
+> | **Kernbegrippen** | whitelist, `online-mode`, RCON (uit), TCP 25565, volume met de wereld |
+> | **Tests** | MC-01, MC-02 (extern via Tailscale volgt) |
+
+> **Docker op game01 is rootless** sinds 2026-12-08 (uitleg [18](18-rootless-docker.md)). Waar hieronder `sudo docker ...` staat (zo werd het toen uitgevoerd), gebruik je nu: `sudo machinectl shell dockersvc@`, dan `cd /opt/pixelpeak-enterprise-group4/game01 && docker ...` zonder sudo.
+
 ## Wat
 
 Een kleine vanilla Minecraft Java-server voor de playtesters van PixelPeak, als container op `game01` (opdracht 6.11). Lokale spelers verbinden rechtstreeks met het labadres `10.20.27.133:25565`; externe spelers later via Tailscale (fase 5). Minecraft gaat **niet** via Traefik of Authentik: het is geen HTTP.

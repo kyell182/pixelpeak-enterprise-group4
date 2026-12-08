@@ -1,5 +1,12 @@
 # 03 - edge01: VM en Debian-installatie
 
+> **In het kort:** een VM aanmaken in Proxmox en Debian 13 installeren met de tekstinstaller, zonder desktop. Dezelfde werkwijze geldt voor media01 ([11](11-media01-vm.md)) en game01 ([16](16-game01-vm.md)).
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [02](02-ip-plan.md) |
+> | **Kernbegrippen** | VM-ID, VirtIO, bridge `vmbr0`, tekstinstaller, `graphical.target` (zegt niets over een desktop) |
+
 ## Wat
 
 VM 100 `edge01` in Proxmox met Debian 13 (trixie), zonder grafische omgeving.

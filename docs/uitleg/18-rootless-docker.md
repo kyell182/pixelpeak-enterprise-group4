@@ -1,4 +1,12 @@
-# 18 - Rootless Docker (media01 en edge01)
+# 18 - Rootless Docker (media01, edge01, game01)
+
+> **In het kort:** de Docker-daemon draait niet meer als root maar als het dienstaccount `dockersvc`. Breekt iemand uit een container, dan is hij geen root op de VM. Je leert hoe user namespaces werken (UID-mapping), waarom het bron-IP standaard verloren gaat en hoe je dat oplost, en hoe je een stack verhuist zonder data te verliezen.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [06](06-docker.md), [10](10-repo-op-vm.md) |
+> | **Kernbegrippen** | rootless, user namespace, subuid/subgid, `machinectl`, linger, cgroup-delegatie, slirp4netns, userland-proxy, `br_netfilter` |
+> | **Tests** | bron-IP (`RemoteAddr`, client-IP in Authentik), herstarttest |
 
 ## Wat
 
@@ -350,3 +358,36 @@ for i in $(seq 20); do curl -s -o /dev/null -w "%{http_code} " --max-time 5 -H "
 - slirp4netns alleen is niet genoeg voor het bron-IP: ook `"userland-proxy": false` (+ `br_netfilter`).
 - Bron-IP testen vanaf een ander toestel, niet vanaf media01 zelf.
 - Tailscale op edge01 (fase 5 van blok 1): Traefik moet op het Tailscale-IP luisteren. De rootless Docker is een **gebruikersdienst** en kan niet zomaar `After=tailscaled.service` krijgen. Mogelijke oplossing: luisteren op `0.0.0.0` met firewallregels, of de rootless dienst laten wachten tot het Tailscale-IP bestaat. Uitwerken met Ewoud.
+
+## game01 (2026-12-08)
+
+Zelfde aanpak als media01 (fase 1-4). Verschillen: poort 25565 ligt boven 1024 (geen sysctl nodig), geen `.env`, en één volume `game01_mc-data` met de wereld, `whitelist.json`, `ops.json` en de logs. Afgestemd met Ewoud (game01 is zijn VM); niemand aan het spelen.
+
+```bash
+# fase 2, als kyell
+cd /opt/pixelpeak-enterprise-group4/game01
+sudo docker compose down
+sudo install -d -m 700 -o dockersvc -g dockersvc /var/tmp/pp-migratie
+sudo docker run --rm -v game01_mc-data:/v:ro alpine tar -C /v -czf - . | sudo -u dockersvc tee /var/tmp/pp-migratie/mc-data.tar.gz > /dev/null
+# fase 3, als dockersvc
+docker compose create
+docker run --rm -i -v game01_mc-data:/v alpine tar -C /v -xzf - < /var/tmp/pp-migratie/mc-data.tar.gz
+docker compose up -d
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose down` | stopt Minecraft netjes: `stop_grace_period: 60s` geeft de server tijd om de wereld op te slaan. Nooit de VM hard afzetten |
+| `tar` van `game01_mc-data` | wereld + whitelist + logs; het volume heet `<map>_<volume>` = `game01_mc-data` |
+| `docker compose create` + `tar -xzf` | nieuw volume in de rootless Docker, back-up erin, eigenaars vanzelf gemapt |
+
+Controle (2026-12-08/09):
+
+| Test | Resultaat |
+|---|---|
+| `docker compose ps` na herstart (als `dockersvc`) | `minecraft` Up, `healthy` |
+| `sudo ss -tlnp \| grep 25565` | `10.20.27.133:25565` door `slirp4netns` |
+| `systemctl is-enabled docker.service docker.socket containerd.service` | 3x `disabled` |
+| `whitelist list` via de console | "There are 2 whitelisted player(s)": whitelist en wereld zijn meegekomen |
+
+Gevolg voor uitleg 17: Docker-commando's op game01 (whitelist, logs) voortaan als `dockersvc`, bv. `sudo machinectl shell dockersvc@ /bin/bash -lc 'docker exec --user 1000 minecraft mc-send-to-console whitelist list'`.

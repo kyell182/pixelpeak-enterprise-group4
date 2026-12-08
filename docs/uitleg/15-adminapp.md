@@ -1,5 +1,13 @@
 # 15 - Adminapp (admin.pixelpeak.test)
 
+> **In het kort:** een ongevaarlijke demo-"beheerpagina" (`traefik/whoami`) zonder eigen login, die straks door **forward auth** beschermd wordt: Traefik vraagt Authentik bij elke aanvraag of de gebruiker binnen mag. Je leert waarom identity-headers alleen van de proxy mogen komen (header-spoofing).
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [09](09-authentik.md), [12](12-authentik-groepen-accounts.md), [19](19-traefik.md) |
+> | **Kernbegrippen** | forward auth, embedded outpost, identity-headers (`X-authentik-*`), header-spoofing, fail-closed, TOTP |
+> | **Tests** | IAM-01, IAM-02, FAIL-01 |
+
 ## Wat
 
 Een kleine, ongevaarlijke "beheerpagina" op **media01** die zelf **geen** login heeft. Ze toont alleen welke gegevens (headers) ze ontvangt. Later beschermt Traefik ze met **forward auth**: Authentik beslist wie binnen mag (alleen `pp-it-admins`, met TOTP), en geeft de identiteit door in headers (sectie 6.9).
@@ -15,7 +23,7 @@ flowchart LR
     U -. "rechtstreeks :8082<br/>geblokkeerd door firewall" .-x W
 ```
 
-Stap 1 en 2 komen pas als Traefik op edge01 draait. In deze stap zetten we alleen de container klaar.
+Stand 2026-12-08: Traefik draait (uitleg [19](19-traefik.md)) en de route `admin.pixelpeak.test` staat al achter forward auth. Zolang er in Authentik geen provider voor de adminapp is, blijft ze **dicht** (fail-closed: `404` van Authentik). Traefik wist bovendien eerst alle `X-authentik-*`-headers die de bezoeker zelf meestuurt (middleware `strip-authentik-headers`). Provider + TOTP volgen.
 
 ## Hoe
 
@@ -35,17 +43,17 @@ Stap 1 en 2 komen pas als Traefik op edge01 draait. In deze stap zetten we allee
 
 ### 2. Starten (op media01)
 
+media01 draait rootless Docker (uitleg [18](18-rootless-docker.md)):
+
 ```bash
-cd /opt/pixelpeak-enterprise-group4
-git pull
-cd media01
-sudo docker compose up -d adminapp
-sudo docker compose ps adminapp
+git -C /opt/pixelpeak-enterprise-group4 pull
+sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/media01 && docker compose up -d adminapp && docker compose ps adminapp'
 ```
 
 | Onderdeel | Betekenis |
 |---|---|
-| `git pull` | nieuwste `compose.yml` ophalen |
+| `git -C ... pull` | nieuwste `compose.yml` ophalen, met je eigen account |
+| `machinectl shell dockersvc@ ...` | het commando als het dienstaccount van de rootless Docker |
 | `docker compose up -d adminapp` | alleen de dienst `adminapp` starten, op de achtergrond |
 | `docker compose ps adminapp` | status van alleen deze dienst |
 
@@ -82,7 +90,7 @@ Rechtstreeks toont whoami die valse header gewoon. Dat is precies waarom de back
 | `Name` | de naam uit `--name` |
 | `Hostname` | ID van de container |
 | `IP: 172.18.0.4` | IP van de container in het Docker-netwerk `apps` |
-| `RemoteAddr: 10.20.27.132:...` | **van waar het verzoek komt**. Vanaf media01 zelf is dat 10.20.27.132; via Traefik moet hier 10.20.27.131 (edge01) staan. Zo kan je straks aantonen dat alleen edge01 de app bereikt. |
+| `RemoteAddr` | **van waar het verzoek komt**. Vanaf edge01: `10.20.27.131` (getest 2026-12-08, na de fix van het bron-IP in rootless, uitleg [18](18-rootless-docker.md)). Vanaf media01 zelf zie je de gateway van het Docker-netwerk (`172.18.0.1`): dat zegt niets. |
 | `GET / HTTP/1.1` + headers | het ontvangen verzoek, met alle headers |
 
 ## Waarom
@@ -98,7 +106,9 @@ Rechtstreeks toont whoami die valse header gewoon. Dat is precies waarom de back
 | `docker compose ps adminapp` | Up | OK, 2026-12-05 (tag `v1.11` bestaat) |
 | `curl http://10.20.27.132:8082/` | antwoord met `Name: pixelpeak-adminapp` | OK, 2026-12-05 |
 | `curl -H "X-authentik-username: akadmin" ...` rechtstreeks | valse header wordt getoond (nog geen bescherming) | bevestigd 2026-12-05: `X-Authentik-Username: akadmin` zichtbaar -> reden waarom de backend alleen via Traefik bereikbaar mag zijn |
-| IAM-01 | alleen `pp-it-admins` met TOTP | na forward auth |
+| `curl -s http://10.20.27.132:8082 \| grep -i remoteaddr` vanaf edge01 | `10.20.27.131` | OK, 2026-12-08 |
+| `http://admin.pixelpeak.test` zonder provider | dicht (fail-closed) | OK, 2026-12-08 (test Ewoud) |
+| IAM-01 | alleen `pp-it-admins` met TOTP | na de provider in Authentik |
 | IAM-02 | valse header omzeilt niets | na forward auth + firewall |
 
 ## Valkuilen

@@ -1,5 +1,12 @@
 # 05 - SSH met sleutels
 
+> **In het kort:** inloggen met een sleutelpaar in plaats van een wachtwoord, accounts voor teamleden aanmaken met een tijdelijk wachtwoord, en de publieke sleutel van iemand anders (de docent) correct plaatsen.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [04](04-edge01-netwerk-dns-tijd.md) |
+> | **Kernbegrippen** | privé- en publieke sleutel, `authorized_keys`, ed25519, `chage -d 0`, groep `sudo`, vingerafdruk |
+
 ## Wat
 
 Inloggen op edge01 met een SSH-sleutel in plaats van een wachtwoord. Elk teamlid heeft een eigen sleutel en een eigen account.
@@ -227,7 +234,7 @@ sudo ssh-keygen -lf /home/docent/.ssh/authorized_keys
 | Test                     | Verwacht                      |
 | ------------------------ | ----------------------------- |
 | `ssh kyell@10.20.27.131` | inloggen zonder VM-wachtwoord |
-| Status                   | werkt voor kyell (2026-12-03) en Ewoud (2026-12-05, edge01 + media01) |
+| Status                   | kyell en Ewoud met sleutel op edge01, media01 en game01; docent met ed25519-sleutel op edge01 en media01 (2026-12-07), game01 door Ewoud |
 
 ## Valkuilen
 

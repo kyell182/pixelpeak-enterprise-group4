@@ -1,5 +1,12 @@
 # 11 - media01: VM, Debian en baseline
 
+> **In het kort:** de tweede VM, media01, met dezelfde basis als edge01. Je leert een baseline herhalen op een nieuwe VM, waarom media01 de meeste resources krijgt, en wat ballooning en geheugenovercommit betekenen.
+>
+> | | |
+> |---|---|
+> | **Voorkennis** | [03](03-edge01-vm-en-debian.md), [04](04-edge01-netwerk-dns-tijd.md), [05](05-ssh-sleutels.md), [06](06-docker.md), [10](10-repo-op-vm.md) |
+> | **Kernbegrippen** | baseline, ballooning, geheugenovercommit, OOM-killer, `pgrep -a dhcpcd` |
+
 ## Wat
 
 De tweede VM, `media01`, met dezelfde basis als edge01: Debian 13 zonder desktop, vast IP, DNS, updates, tijd, SSH-sleutels, Docker en de repo. Op deze VM draaien later Jellyfin, Authentik, de adminapp en de uitnodigingspagina.
@@ -133,7 +140,7 @@ Exact dezelfde stappen als [10 - De repo op de VM's](10-repo-op-vm.md), met:
 
 - `-C "deploy media01"` bij `ssh-keygen`;
 - titel `media01` bij de deploy key op GitHub;
-- **niet vergeten**: `~/.ssh/config` aanmaken.
+- daarna de gedeelde map `/opt` en de groep `pixelpeak` ([10, stap 7](10-repo-op-vm.md)): de huidige werkwijze.
 
 ```bash
 cd /opt/pixelpeak-enterprise-group4/media01
@@ -151,6 +158,7 @@ Zie [05 - SSH met sleutels](05-ssh-sleutels.md), stap 5 (tijdelijk wachtwoord me
 - **2 vCPU en 5,5 GB RAM**: media01 is de zwaarste VM. Jellyfin (max. 1,5 GB), Authentik server (1 GB), worker (768 MB) en PostgreSQL (512 MB) moeten samen passen, met ruimte voor Debian zelf.
 - **28 GB disk**: Docker-images van Jellyfin en Authentik, de database en max. 1 GB testmedia.
 - **Ballooning uit**: met ballooning kan Proxmox geheugen terugnemen van een VM en meer RAM uitdelen dan er is. De opdracht verbiedt geheugenovercommit die de host laat swappen. Met ballooning uit krijgt media01 vast 5,5 GB.
+- **Maar de som moet passen op de host**: op 2026-12-08 had de host nog maar 10 GiB RAM (zonder swap) voor 10,5 GiB vast toegewezen VM-geheugen. De OOM-killer van de host doodde toen media01, de grootste VM. Zie `docs/architecture/resource-budget.md` en het proceslog.
 - **DNS meteen in `/etc/resolv.conf`**: les uit het incident op edge01.
 
 ## Controle
@@ -161,12 +169,14 @@ Zie [05 - SSH met sleutels](05-ssh-sleutels.md), stap 5 (tijdelijk wachtwoord me
 | `cat /etc/resolv.conf`                   | `nameserver 10.20.0.1`        |
 | `timedatectl \| grep synchronized`       | `yes`                         |
 | `ssh kyell@10.20.27.132` vanaf beheer-pc | inloggen zonder VM-wachtwoord |
-| `sudo docker run --rm hello-world`       | "Hello from Docker!"          |
-| `ssh -T git@github.com`                  | sleutel succesvol aangemeld   |
-| Status                                   | ... (datum invullen)          |
+| `sudo docker run --rm hello-world`       | "Hello from Docker!" (2026-12-04; sinds uitleg 18 rootless) |
+| `pgrep -a dhcpcd` na herstart            | leeg (geen achtergebleven DHCP-client) |
+| `git -C /opt/pixelpeak-enterprise-group4 pull` | `Already up to date.`   |
+| Status                                   | klaar 2026-12-04; `/opt` en rootless 2026-12-08 |
 
 ## Valkuilen
 
 - Op media01 de prompt nakijken voor `docker compose`: alleen in de map `media01/`.
 - Op edge01 nooit de compose van media01 starten (is ons één keer overkomen; mislukte omdat 10.20.27.132 daar niet bestaat).
-- Na de installatie van media01 de som van alle VM's nakijken: samen maximaal 5 vCPU, ~10,5 GB RAM, 50 GB disk (PVE-01).
+- Na de installatie van media01 de som van alle VM's nakijken: samen maximaal 5 vCPU, ~10,5 GB RAM, 50 GB disk (PVE-01). Controleer ook het **werkelijke** RAM van de host (`free -h` op Proxmox): dat kan veranderen.
+- **Achtergebleven DHCP-client** (2026-12-08): `dhcpcd` van de installatie draaide nog, gaf een tweede adres `10.20.247.103` en herschreef `resolv.conf`. Opgelost met een herstart. Zie uitleg [04](04-edge01-netwerk-dns-tijd.md) en `docs/network/listeners.md`.
