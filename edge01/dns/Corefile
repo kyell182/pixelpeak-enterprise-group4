@@ -1,0 +1,32 @@
+# CoreDNS op edge01: interne DNS voor pixelpeak.test (opdracht 6.4, ADR-B1-05).
+# Wordt ingelezen bij het starten; wijzigingen in dit bestand worden na een `git pull`
+# vanzelf herladen (plugin reload, binnen ±30 s).
+#
+# Twee server blocks:
+#  - pixelpeak.test: CoreDNS antwoordt zelf uit het zonebestand (authoritative).
+#  - . (alle andere namen): doorsturen naar de lab-DNS 10.20.0.1.
+# Fase 5: view voor tailnet-clients (Tailscale-adressen) komt erbij.
+
+pixelpeak.test:53 {
+    # Alleen clients uit het labnet en de school-VPN (NAT-adres 10.21.2.100); de rest krijgt REFUSED.
+    # Tailscale (100.64.0.0/10) volgt in fase 5.
+    acl {
+        allow net 10.20.0.0/16 10.21.0.0/16
+        block
+    }
+    file /etc/coredns/db.pixelpeak.test
+    log
+    errors
+    reload
+}
+
+. {
+    acl {
+        allow net 10.20.0.0/16 10.21.0.0/16
+        block
+    }
+    forward . 10.20.0.1
+    cache 300
+    # Geen `log` hier: dat zou elke opgevraagde internetnaam van elke client bewaren.
+    errors
+}

@@ -1,4 +1,4 @@
-# 18 - Traefik op edge01 (reverse proxy)
+# 19 - Traefik op edge01 (reverse proxy)
 
 ## Wat
 
@@ -228,6 +228,8 @@ Surf dan naar `http://join.pixelpeak.test` (met `http://` erbij, anders zoekt de
 
 **Regel weer verwijderen zodra CoreDNS draait**, anders test je in fase 3 het hosts-bestand in plaats van de DNS.
 
+Sinds CoreDNS draait (2026-12-08) is het hosts-bestand niet meer nodig: gebruik de NRPT-regel uit [uitleg 20](20-dns.md), stap 8.
+
 ### 8. Een route toevoegen of wijzigen
 
 1. Bestand in `edge01/traefik/dynamic/` aanpassen op de pc, committen, pushen.
@@ -264,7 +266,8 @@ Alleen bij een wijziging in `traefik.yml` of `compose.yml`: `sudo docker compose
 | `admin`, `map`, `traefik` zonder provider in Authentik | geweigerd; backend krijgt niets | OK: `404` met `X-Powered-By: authentik`, accesslog router `admin@file`, backend `"-"` |
 | spoof `X-authentik-username: akadmin` | geweigerd | OK: zelfde `404` van Authentik |
 | waarschuwing `maxResponseBodySize` | weg na `git pull` | OK |
-| browser via naam (hosts-bestand) | join, auth, jellyfin laden | volgt |
+| via naam vanaf de beheer-pc (DNS van CoreDNS via NRPT-regel, uitleg 20) | join `200`, auth en jellyfin `302`, admin `404` van Authentik; pagina's laden in de browser | OK (2026-12-08): `curl.exe -sI http://join.pixelpeak.test/` -> `200` + 3 security headers en `Server: nginx` **zonder versie** (`server_tokens off`, Kyell); auth `302` naar `/flows/-/default/authentication/`; jellyfin `302` naar `web/`; admin `404` + `X-Powered-By: authentik`; browser OK |
+| WebSocket door Traefik | verbinding blijft open | OK voor Authentik: `GET /ws/client/` via `auth@file`, open gebleven tot de pagina sloot (accesslog: status `0`, 26 s) |
 | Jellyfin WebSocket | `/socket` -> `101 Switching Protocols` | volgt (Jellyfin-account nodig) |
 | forward auth positief (login, groep, TOTP) | admin alleen `pp-it-admins` + TOTP, map alleen `pp-map-viewers` | fase 8, na de providers in Authentik (Kyell) |
 | backends niet rechtstreeks bereikbaar | `curl 10.20.27.132:8096` vanaf de pc faalt | fase 4 (firewall) |
@@ -276,6 +279,8 @@ Alleen bij een wijziging in `traefik.yml` of `compose.yml`: `sudo docker compose
 - **Van wie komt de `404`?** Traefik zelf (geen router voor die naam): body `404 page not found`, router `"-"` in de accesslog. Authentik (forward auth weigert): `X-Powered-By: authentik`, router ingevuld (`admin@file`) maar backend `"-"`. Kijk altijd naar de headers en de accesslog, niet alleen naar de code.
 - **`git pull` geeft `.git/FETCH_HEAD: Permission denied`**: je zit in de groep `pixelpeak`, maar de SSH-sessie is ouder dan het lidmaatschap. Opnieuw inloggen (controle: `id` toont `pixelpeak`).
 - **`maxResponseBodySize is set to -1`** (WRN in de log bij elke beveiligde aanvraag): standaard leest Traefik het antwoord van Authentik zonder limiet. Opgelost met `maxResponseBodySize: 1048576` in `forward-auth.yml`.
+- **Foutpagina van Authentik zonder opmaak** op `admin`/`map`/`traefik`: de browser vraagt ook de CSS en afbeeldingen van die pagina op via dezelfde host, en die zitten ook achter forward auth -> ook `404`. Normaal zolang er geen provider is.
+- **Status `0` in de accesslog** bij `/ws/client/` (Authentik) of `/socket` (Jellyfin): dat is een WebSocket. Traefik schrijft de regel pas als de verbinding sluit; de duur (bv. `25989ms`) is hoelang ze openstond. Geen fout.
 - **Tikfout in een bestand in `dynamic/`**: Traefik laadt de rest wel, maar de routes uit dat bestand verdwijnen (die host geeft dan `404`). Na elke `git pull`: `logs --since 2m traefik | grep -iE "error|WRN"`.
 - **Wijziging in `traefik.yml` werkt niet**: de static config wordt alleen bij het starten gelezen -> `up -d --force-recreate traefik`.
 - **Accesslog tijdelijk aanzetten voor Jellyfin om te debuggen**: dan staan er tokens in de log. Na het debuggen weer uitzetten en de logs niet bewaren.

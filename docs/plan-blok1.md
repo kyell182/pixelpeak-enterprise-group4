@@ -47,6 +47,7 @@ Blok 2 **wacht op Traefik + DNS**: Authentik-setup, Jellyfin-OIDC (redirect-URI'
           v                                                v
   media01 10.20.27.132                              game01 10.20.27.133
    :8081 join-page   (alleen vanaf .131)             :8080 wereldkaart (nginx, alleen vanaf .131)
+   :8082 adminapp    (alleen vanaf .131)
    :8096 Jellyfin    (alleen vanaf .131)             :25565 Minecraft  (lab: iedereen,
    :9000 Authentik + outpost (alleen vanaf .131)             tailnet: alleen group:minecraft)
    PostgreSQL: geen poort                            RCON 25575: uit, geen poort
@@ -113,19 +114,19 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 - [x] `edge01/compose.yml` met `traefik:v3.x` (vaste tag), poort `10.20.27.131:80:80`, config read-only gemount, geen Docker-socket (file provider volstaat), `mem_limit`, healthcheck (`traefik healthcheck --ping`).
 - [x] `edge01/traefik/traefik.yml`: entrypoint `web-lan`, file provider op `/etc/traefik/dynamic/`, `log.level: INFO`, `accessLog` aan (headers `Authorization`/`Cookie` droppen), `api.dashboard: true`, **`api.insecure: false`**, `ping`.
 - [x] `edge01/traefik/dynamic/join.yml`: router ``Host(`join.pixelpeak.test`)`` -> `http://10.20.27.132:8081`, middleware `security-headers` (nosniff, frameDeny, referrer-policy).
-- [ ] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam. *(curl OK 2026-12-08; via naam: browsertest met hosts-bestand volgt)*
+- [x] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam. *(curl OK 2026-12-08; via naam OK 2026-12-08 met CoreDNS + NRPT-regel)*
 - [ ] *(routes actief: auth 302, jellyfin 302 op 2026-12-08; WebSocket-test volgt)* Daarna routes `auth` -> `:9000` en `jellyfin` -> `:8096` zodra Kyell ze gestart heeft. Jellyfin: WebSockets werken standaard in Traefik; controleren met de browser-devtools (`101 Switching Protocols`).
 - [ ] *(echt geval gelogd: `502` op 2026-12-08, zie proceslog; oefening met valse backend nog te doen)* Foutroute oefenen: backend bewust fout zetten, in de logs (`docker compose logs traefik`, accesslog: `502`/`404`, `RouterName`) methodisch terugvinden -> notitie voor het incidentrapport.
-- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/18-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
+- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/19-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
 - Controle: `PRX-01` (deels), `WEB-01` (lokaal deel).
 
 ### Fase 3 - Interne DNS op edge01 (±2 u)
 
-- [ ] `edge01/dns/Corefile` + CoreDNS-dienst in `edge01/compose.yml` (vaste tag), poort `10.20.27.131:53:53/udp` en `/tcp`.
-- [ ] Zone `pixelpeak.test` met de namen uit §2 (eerst alleen view "lab"), `forward . 10.20.0.1`, `log`, `errors`.
-- [ ] Testclient: `nslookup jellyfin.pixelpeak.test 10.20.27.131`, daarna DNS van de testclient op `10.20.27.131` zetten (of hosts-bestand) en surfen naar `http://join.pixelpeak.test`.
-- [ ] Afspreken of de VM's zelf edge01 als resolver gebruiken (voordeel: Authentik/Jellyfin kunnen elkaar via naam vinden; nadeel: edge01 = single point of failure voor apt). Voorstel: VM's blijven op `10.20.0.1`, alleen clients gebruiken edge01.
-- Bestanden: `docs/uitleg/NN-dns.md`.
+- [x] `edge01/dns/Corefile` + CoreDNS-dienst in `edge01/compose.yml` (vaste tag), poort `10.20.27.131:53:53/udp` en `/tcp`.
+- [x] Zone `pixelpeak.test` met de namen uit §2 (eerst alleen view "lab"), `forward . 10.20.0.1`, `log`, `errors`.
+- [x] *(OK 2026-12-08: DNS-vragen vanaf edge01 en beheer-pc; browser via NRPT-regel i.p.v. DNS van de pc wijzigen)* Testclient: `nslookup jellyfin.pixelpeak.test 10.20.27.131`, daarna DNS van de testclient op `10.20.27.131` zetten (of hosts-bestand) en surfen naar `http://join.pixelpeak.test`.
+- [x] *(beslist 2026-12-08: VM's blijven op `10.20.0.1`; Jellyfin vindt `auth.pixelpeak.test` via `extra_hosts`, Kyell)* Afspreken of de VM's zelf edge01 als resolver gebruiken (voordeel: Authentik/Jellyfin kunnen elkaar via naam vinden; nadeel: edge01 = single point of failure voor apt). Voorstel: VM's blijven op `10.20.0.1`, alleen clients gebruiken edge01.
+- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/20-dns.md`. Extra: `acl` (geen open resolver), `log` alleen voor `pixelpeak.test`.
 - Controle: `DNS-01` (lokaal deel).
 
 ### Fase 4 - Firewall op alle drie VM's (±4 u)
@@ -271,9 +272,87 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 ## 8. Open vragen
 
 1. Docent: welke testclient/labbereik geldt als "publieke buitenzijde" (ADR-B1-06)?
-2. Docent: Minecraft-client met licentie beschikbaar, of alternatief?
+2. ~~Docent: Minecraft-client met licentie beschikbaar, of alternatief?~~ -> Ewoud heeft een Java-licentie (2026-12-08).
 3. Kyell: wie is Tailscale-beheerder / reservebeheerder?
-4. Kyell: deploy key voor game01 toevoegen (repo-eigenaar).
-5. Kyell: Docker op game01 door wie? (staat in blok 2, maar valt samen met de baseline van fase 1; voorstel: Ewoud volgens uitleg 06)
+4. ~~Kyell: deploy key voor game01 toevoegen (repo-eigenaar).~~ -> gedaan (2026-12-08).
+5. ~~Kyell: Docker op game01 door wie?~~ -> Ewoud, volgens uitleg 06 (2026-12-07).
 6. ~~Kyell: poort adminapp~~ -> beantwoord in de repo: media01:8082 (whoami).
-7. Samen: gebruiken de VM's zelf de interne DNS op edge01 of blijven ze op 10.20.0.1?
+7. ~~Samen: gebruiken de VM's zelf de interne DNS op edge01 of blijven ze op 10.20.0.1?~~ -> blijven op `10.20.0.1`; Jellyfin via `extra_hosts` (2026-12-08).
+8. Kyell: schakelt hij rootful Docker op media01 uit (fase 4-5 van uitleg 18)?
+9. Ewoud: edge01 en game01 ook naar rootless Docker? Bepaalt de firewall van fase 4 (prerouting-keten of gewone `input`-keten).
+
+---
+
+## 9. Checklist (stand 2026-12-08)
+
+Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afronding.
+
+### Kleine restpunten
+
+- [ ] Deploy key `edge01-Ewoud` verwijderen op GitHub (Settings -> Deploy keys), als die ooit toegevoegd is; niet meer nodig sinds de gedeelde repo in `/opt`.
+- [ ] edge01: `sudo apt update && sudo apt upgrade` (3 updates klaar).
+- [ ] Jellyfin-WebSocket: `/socket` -> `101` (Jellyfin-account van Kyell nodig).
+- [ ] Optioneel: foutroute bewust oefenen (tijdelijke route naar een dode poort, `502` in de accesslog terugvinden). Het echte `502`-incident staat al in de proceslog.
+- [ ] Authentik-account `ewoud`: inloggen, eigen wachtwoord en TOTP instellen (nodig om admin te testen in fase 8).
+- [ ] Proxmox: `qm config 100` / `qm config 101` (ballooning, Discard) en `zfs list -t snapshot` -> resourcebudget aanvullen.
+- [ ] Kyell laten testen: pull als `kyell` op game01.
+
+### Fase 4 - firewall (volgende)
+
+- [ ] game01 eerst: `game01/firewall/nftables.conf`; SSH vanaf labnet en `10.21.2.100`, 25565 voor iedereen, 8080 alleen vanaf edge01.
+- [ ] Testen met vangnet (Proxmox-console open + automatisch weghalen na 2 minuten), dan persistent maken.
+- [ ] edge01 (22, 80, 53).
+- [ ] media01: regels schrijven, Kyell keurt goed en past toe (rootless -> gewone `input`-keten).
+- [ ] Negatieve tests: backends (8081/8082/8096/9000/8080) niet bereikbaar vanaf de pc, wel vanaf edge01; 5432 en 25575 dicht.
+- [ ] Listeners opnieuw meten op alle drie VM's.
+- [ ] Docs: `docs/uitleg/21-firewall.md`, `docs/network/zones-access-matrix.md` (minstens 12 stromen).
+- [ ] Samen: SSH-hardening (`PasswordAuthentication no`, `PermitRootLogin no`) zodra iedereen, ook de docent, een sleutel heeft.
+
+### Fase 5 - Tailscale
+
+- [ ] Met Kyell: beheerder + reservebeheerder tailnet; aantal gebruikers in het gratis plan nagaan.
+- [ ] Policy eerst: tags, `group:minecraft`, grants (members -> edge:80,53; minecraft -> game:25565; IT -> 22), `tests`-blok; geen subnet routes of exit nodes.
+- [ ] Tailscale op de 3 VM's met een getagde, eenmalige auth key (nooit in Git).
+- [ ] edge01: Traefik-entrypoint `web-ts` op het Tailscale-IP, CoreDNS op het Tailscale-IP, view `tailnet` + `100.64.0.0/10` in de `acl`, Docker pas na `tailscaled` starten.
+- [ ] game01: Minecraft-poort ook op het Tailscale-IP.
+- [ ] Split DNS in de Tailscale-admin: `pixelpeak.test` -> edge01.
+- [ ] NRPT-regel `.pixelpeak.test` op de beheer-pc **weghalen** vóór de tests.
+- [ ] Test-identiteiten: playtester + media-only.
+- [ ] Tests: VPN-01..04, DNS-01 (tailnet), WEB-01 (tailnet), MC-02 extern.
+- [ ] Docs: `docs/access/tailscale-policy.md` (zonder e-mailadressen), uitleg Tailscale, offboardingprocedure.
+
+### Fase 7 - wereldkaart
+
+- [ ] Stuk wereld verkennen.
+- [ ] Renderer kiezen die Minecraft 26.3 aankan (BlueMap-CLI / uNmINeD), ADR-B1-09.
+- [ ] Render-dienst met `profiles: [render]`, wereld read-only, Minecraft gestopt tijdens het renderen.
+- [ ] Dienst `world-map` (nginx) op `10.20.27.133:8080`.
+- [ ] Uitvoer < 1 GB en niet in Git (`.gitignore`).
+- [ ] Bewijs: coördinaten van een herkenbaar bouwwerk op de kaart.
+
+### Fase 8 - forward auth (samen)
+
+- [ ] Kyell: 3 Proxy Providers (admin, map, traefik) + embedded outpost, groepen `pp-it-admins` (+ TOTP) en `pp-map-viewers`.
+- [ ] Positief: admin alleen IT met TOTP, map alleen map-viewers, dashboard alleen IT.
+- [ ] Negatief: andere groep geweigerd, valse header werkt niet.
+- [ ] Fail-closed: Authentik stoppen -> map/admin dicht, join werkt nog.
+- [ ] Tests: MAP-01..03, IAM-02, FAIL-01, PRX-03.
+
+### Fase 9 - VPN-analyse
+
+- [ ] `tailscale status`, `ping`, `netcheck` vanaf een extern toestel: direct, peer relay of DERP (niets forceren).
+- [ ] Zichtbaarheidstabel: lokaal netwerk, ISP, Tailscale, relay, dienst.
+
+### Fase 10 - dossier en verdediging
+
+- [ ] ADR's uitschrijven in `docs/architecture/decisions/` (ADR-B1-01..09 staan nu alleen in §3).
+- [ ] `docs/testing/acceptance-tests.md`: centrale testmatrix, ook enkele blok-2-tests als kruiscontrole.
+- [ ] Incidentrapport over meerdere lagen (bv. DNS -> Traefik -> Authentik -> kaart).
+- [ ] `docs/testing/risk-register.md`, `docs/architecture/overview.md`, `proxmox/network-plan.md`, `.env.example` (`EDGE_TS_IP`, `GAME_TS_IP`).
+- [ ] Listeners: laatste meting op alle VM's.
+- [ ] Bijdrage- en reflectienota.
+- [ ] Demo oefenen, ook het deel van Kyell kunnen uitleggen.
+
+### Open vragen
+
+Zie §8: vraag 1 (docent: publieke testclient), 3 (tailnetbeheerder), 8 (rootful Docker op media01 uit), 9 (rootless op edge01/game01).
