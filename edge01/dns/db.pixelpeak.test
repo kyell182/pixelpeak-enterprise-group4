@@ -1,0 +1,28 @@
+; Zonebestand pixelpeak.test (lab-view), gelezen door CoreDNS (plugin file).
+; Na een wijziging: SERIAL verhogen (JJJJMMDDnn), anders herlaadt CoreDNS de zone niet.
+;
+; Webdiensten wijzen naar Traefik op edge01; Minecraft rechtstreeks naar game01 (geen HTTP).
+
+$ORIGIN pixelpeak.test.
+$TTL 300
+
+@        IN SOA ns1.pixelpeak.test. it.pixelpeak.test. (
+                2026120801 ; serial
+                3600       ; refresh
+                600        ; retry
+                86400      ; expire
+                300 )      ; negatieve cache (NXDOMAIN)
+
+@        IN NS  ns1.pixelpeak.test.
+ns1      IN A   10.20.27.131
+
+; Via Traefik (edge01)
+join     IN A   10.20.27.131
+auth     IN A   10.20.27.131
+jellyfin IN A   10.20.27.131
+admin    IN A   10.20.27.131
+map      IN A   10.20.27.131
+traefik  IN A   10.20.27.131
+
+; Rechtstreeks (game01, TCP 25565)
+mc       IN A   10.20.27.133

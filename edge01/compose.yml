@@ -1,6 +1,6 @@
 # Compose-bestand voor edge01 (blok 1, Ewoud).
 # Starten op edge01, in de map edge01/:  sudo docker compose up -d
-# Diensten worden stap voor stap toegevoegd (Traefik nu, CoreDNS in fase 3).
+# Diensten: Traefik (fase 2), CoreDNS (fase 3); Tailscale volgt in fase 5.
 
 services:
   traefik:
@@ -34,6 +34,37 @@ services:
     networks:
       - proxy
 
+  coredns:
+    image: coredns/coredns:1.15.0   # vaste versie-tag (nieuwste op Docker Hub, 2026-12-08)
+    container_name: coredns
+    restart: unless-stopped
+    command: ["-conf", "/etc/coredns/Corefile"]
+    ports:
+      # Alleen op het labadres van edge01, UDP (gewone vragen) en TCP (grote antwoorden).
+      - "10.20.27.131:53:53/udp"
+      - "10.20.27.131:53:53/tcp"
+    volumes:
+      # De MAP mounten, niet de losse bestanden: git vervangt een bestand bij een pull
+      # (nieuw bestand), een mount van een los bestand zou de oude versie blijven tonen.
+      - ./dns:/etc/coredns:ro
+    read_only: true
+    # Image draait als gebruiker 65532 (geen root). Zelfde rechten als in het officiële
+    # Kubernetes-manifest van CoreDNS: alles weg behalve poort 53 openen.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    mem_limit: 128m
+    cpus: 0.25
+    # Geen healthcheck: het image bevat alleen /coredns (geen shell, geen curl/dig).
+    # Controle van buitenaf met dig (uitleg DNS).
+    networks:
+      - dns
+
 networks:
   proxy:
     name: proxy
+  dns:
+    name: dns
