@@ -126,3 +126,10 @@
   - Postcheck na herstart: alleen `10.20.27.132/16`, default route OK, geen dhcpcd, `ping debian.org` OK.
   - Les: na het vaste IP altijd herstarten en `pgrep -a dhcpcd` + `ip -br a` controleren; zelfde oorzaak als het DNS-incident op game01. edge01 nakijken.
   - edge01 nagekeken: geen `dhcpcd`, alleen `10.20.27.131/16` (+ link-local), `resolv.conf` alleen `nameserver 10.20.0.1` -> OK.
+
+### 2026-12-08 - SSO-plugin Jellyfin goedgekeurd
+
+- Opdracht noemt geen plugin of versie, alleen "goedgekeurd door de docent".
+- Onderzoek: 9p4/jellyfin-plugin-sso is gearchiveerd; meerdere forks voor Jellyfin 10.11.
+- Voorstel per mail aan de docent: `K0lin/jellyfin-plugin-sso` (gebouwd voor Jellyfin 10.11.11). Antwoord docent: vrije keuze, zolang het werkt.
+- Beslissing: `K0lin/jellyfin-plugin-sso`, nieuwste stabiele versie voor Jellyfin 10.11.x, vastgezet bij de installatie (fase 5). Uitleg 08.

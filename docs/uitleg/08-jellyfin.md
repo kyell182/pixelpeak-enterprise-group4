@@ -217,3 +217,29 @@ Nood:        beheerder ---> lokaal account breakglass-admin ---> Jellyfin
 
 - Het mediabestand hoort **niet** in Git (`.gitignore` sluit `*.mp4` uit).
 - De rechtstreekse toegang op poort 8096 is alleen tijdelijk voor de eerste configuratie.
+
+## Goedgekeurde SSO-plugin (voor OIDC, fase 5)
+
+De opdracht vraagt een SSO-plugin die door de docent is goedgekeurd, zonder een plugin of versie te noemen.
+
+| | |
+|---|---|
+| Plugin | `K0lin/jellyfin-plugin-sso` (fork van de gearchiveerde `9p4/jellyfin-plugin-sso`) |
+| Versie | vast te leggen bij de installatie: de nieuwste stabiele release met `targetAbi 10.11.x` (v5.0.0.0 of nieuwer, bv. v5.1.x); daarna vast, geen automatische updates |
+| Vereist | Jellyfin 10.11.x (`targetAbi 10.11.11.0`), past bij onze `jellyfin/jellyfin:10.11.11` |
+| Goedgekeurd | docent, 2026-12-08: vrije keuze van plugin, zolang het werkt |
+| Bron | https://github.com/K0lin/jellyfin-plugin-sso |
+
+**Waarom een fork:** de originele 9p4-plugin is gearchiveerd en ondersteunt Jellyfin 10.11 niet officieel. Er bestaan meerdere forks; we kozen er één die gebouwd is voor exact onze Jellyfin-versie, en lieten die goedkeuren.
+
+**Waarom een vaste versie:** een plugin draait binnen Jellyfin met volledige rechten. Met een vaste versie weet je welke code er draait en is de installatie reproduceerbaar (sectie 6.2). De gekozen versie noteren we hier en in het proceslog.
+
+```mermaid
+flowchart LR
+    U([Gebruiker]) -->|1. Inloggen via SSO| J[Jellyfin + SSO-plugin]
+    J -->|2. redirect| A[Authentik OIDC-provider]
+    A -->|3. login + TOTP, groep pp-media-users?| A
+    A -->|4. code via redirect URI| J
+    J -->|5. code inwisselen voor tokens| A
+    J -->|6. sessie| U
+```
