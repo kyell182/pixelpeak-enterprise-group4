@@ -266,3 +266,22 @@ De plugin staat in het volume `jellyfin-config` (`/config/plugins`) en blijft du
 **Nog niet ingevuld:** OIDC-endpoint, client ID en secret volgen als `auth.pixelpeak.test` via Traefik werkt. Zolang de plugin niet ingevuld is, verandert er niets aan de gewone Jellyfin-login (break-glass blijft werken).
 
 **Terugdraaien:** My Plugins -> Deïnstalleren, daarna Jellyfin herstarten.
+
+### Jellyfin achter Traefik: known proxy en `extra_hosts` (2026-12-08)
+
+| Instelling | Waarde | Waarom |
+|---|---|---|
+| Dashboard -> Networking -> **Known proxies** | `10.20.27.131` | Jellyfin vertrouwt `X-Forwarded-For` alleen van Traefik; zo ziet Jellyfin het echte IP van de gebruiker (logs, sessies). Werkt alleen omdat rootless Docker het bron-IP bewaart (uitleg 18, fase 3b) |
+| `extra_hosts: auth.pixelpeak.test:10.20.27.131` in `compose.yml` | via Traefik | de VM's gebruiken `10.20.0.1` als DNS, die `pixelpeak.test` niet kent; de SSO-plugin moet `auth.pixelpeak.test` vinden voor OIDC (discovery, tokens) |
+
+Na de wijziging aan `compose.yml` (als `dockersvc`):
+
+```bash
+cd /opt/pixelpeak-enterprise-group4/media01 && docker compose up -d jellyfin
+docker exec jellyfin getent hosts auth.pixelpeak.test
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose up -d jellyfin` | maakt Jellyfin opnieuw aan met de `extra_hosts`-regel (volume `jellyfin-config` blijft) |
+| `docker exec jellyfin getent hosts ...` | zoekt de naam op **in** de container; verwacht `10.20.27.131 auth.pixelpeak.test` |

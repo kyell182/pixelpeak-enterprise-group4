@@ -179,7 +179,9 @@ sudo docker compose logs -f authentik-server
 
 **Base URL:** het adres waaronder Authentik bereikbaar is. Authentik gebruikt het voor links en voor OIDC (issuer, redirects). Het eindadres is `http://auth.pixelpeak.test`, maar dat werkt pas als Traefik en DNS op edge01 draaien. Nu al die naam invullen kan ervoor zorgen dat Authentik doorstuurt naar een adres dat nog niet bestaat.
 
-> **To-do:** Base URL wijzigen naar `http://auth.pixelpeak.test` zodra Traefik en DNS werken (Admin interface -> System -> Brands of Settings). Pas daarna OIDC voor Jellyfin instellen.
+> **To-do:** Base URL wijzigen naar `http://auth.pixelpeak.test` zodra Traefik en DNS werken. Pas daarna OIDC voor Jellyfin instellen.
+>
+> Waar: Authentik heeft geen aparte globale "Base URL". Voor OIDC gebruikt Authentik het adres waarmee je het opvraagt (via Traefik: `auth.pixelpeak.test`). Wat wel ingesteld moet worden is het adres van de **embedded outpost** (forward auth): Admin interface -> Applications -> **Outposts** -> `authentik Embedded Outpost` -> bewerken -> Advanced settings -> `authentik_host: http://auth.pixelpeak.test`. Daarnaar stuurt de outpost gebruikers om in te loggen.
 
 3. Na de setup: rechtsboven naar de **Admin interface**.
 4. Daarna voor elk teamlid een **eigen** beheeraccount maken in de groep `pp-it-admins`, en `akadmin` alleen nog als noodaccount gebruiken.

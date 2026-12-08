@@ -173,3 +173,15 @@
 - Beslissing (2026-12-08): whitelist niet meer via `WHITELIST` in `.env` + `SYNCHRONIZE`, maar live in `/data/whitelist.json` via de serverconsole (`mc-send-to-console whitelist add|remove`). Reden: toevoegen zonder herstart, en een ongeldige naam (bv. een Bedrock-/Xbox-gamertag met spaties) liet de server met de oude werkwijze in een herstartlus gaan. `.env` is op game01 niet meer nodig.
 
 - Tests fase 6 (lokaal, 2026-12-08): eigen join OK; tweede speler (echt Java-account, vanaf ander labsubnet `10.21.x`) geweigerd met `You are not white-listed`; live `whitelist add` -> meteen binnen zonder herstart; live `whitelist remove` -> meteen gekickt door `enforce-whitelist`; wereld en `whitelist.json` blijven na `docker compose restart`. Fout onderweg: `mc-send-to-console` werkt alleen met `docker exec --user 1000` (anders `Exec needs to be run with user ID 1000` en gebeurt er niets). Tailscale-deel (VPN-02, VPN-03, MC-02) volgt in fase 5.
+
+### 2026-12-08 - Rootless Docker op media01
+
+- Keuze "zo veilig mogelijk": Docker-daemon als dienstaccount `dockersvc` (rootless) i.p.v. root. Proef op media01; edge01/game01 beslist Ewoud. Uitleg 18.
+- Fase 1: pakketten, `dockersvc` (subuid 296608:65536), linger, cgroup-delegatie, rootless daemon. Tests: `name=rootless`, cgroup v2, limieten OK.
+- Fase 2-3: volumes (authentik-db, authentik-data, jellyfin-config) met tar uit rootful gehaald en in rootless teruggezet; `.env` naar `dockersvc` (600). 6 containers draaien rootless, rootful leeg, join-page 200.
+- Bevinding: bron-IP ging verloren (`RemoteAddr 172.18.0.1` vanaf edge01).
+  - Oorzaak 1: override (slirp4netns) niet actief, daemon niet herstart na setuptool (`port-driver=builtin`).
+  - Oorzaak 2: userland-proxy vervangt het bron-IP.
+  - Fix: `br_netfilter` laden (persistent), `{"userland-proxy": false}` in `~dockersvc/.config/docker/daemon.json`, daemon herstart, containers opnieuw aangemaakt.
+  - Postcheck: `port-driver=slirp4netns`, vanaf edge01 `RemoteAddr 10.20.27.131` -> OK.
+- Nog te doen: browsercontrole data, `ss -tlnp`, fase 4 (rootful uitschakelen), fase 5 (hardening per container), back-ups in `/var/tmp/pp-migratie` verwijderen.

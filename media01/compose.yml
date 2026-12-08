@@ -11,6 +11,7 @@ services:
       - "10.20.27.132:8081:80"
     volumes:
       - ./join-page/site:/usr/share/nginx/html:ro
+      - ./join-page/nginx/security.conf:/etc/nginx/conf.d/security.conf:ro
     read_only: true
     tmpfs:
       - /var/cache/nginx
@@ -34,6 +35,10 @@ services:
       - "10.20.27.132:8096:8096"
     environment:
       - JELLYFIN_PublishedServerUrl=http://jellyfin.pixelpeak.test
+    extra_hosts:
+      # De VM's gebruiken 10.20.0.1 als DNS (kent pixelpeak.test niet). Jellyfin moet
+      # auth.pixelpeak.test vinden voor OIDC: via Traefik op edge01.
+      - "auth.pixelpeak.test:10.20.27.131"
     volumes:
       - jellyfin-config:/config
       - jellyfin-cache:/cache

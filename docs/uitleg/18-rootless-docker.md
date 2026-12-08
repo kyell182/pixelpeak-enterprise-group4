@@ -1,0 +1,228 @@
+# 18 - Rootless Docker (media01)
+
+## Wat
+
+De Docker-daemon draait niet meer als **root**, maar als het dienstaccount **`dockersvc`** (rootless Docker). Breekt iemand uit een container, dan is hij alleen `dockersvc`, geen root op de VM. Proef op media01 (Kyell); edge01 en game01 beslist Ewoud.
+
+```mermaid
+flowchart LR
+    subgraph Vroeger
+        R1[dockerd als root] --> C1[containers]
+        C1 -. "uitbraak = root op de VM" .-> H1[(host)]
+    end
+    subgraph Nu
+        R2[dockerd als dockersvc] --> C2[containers]
+        C2 -. "uitbraak = alleen dockersvc" .-> H2[(host)]
+    end
+```
+
+| | Rootful (vroeger) | Rootless (nu) |
+|---|---|---|
+| Daemon draait als | root | `dockersvc` |
+| `root` in een container is op de host | UID 0 | UID 296608 (eigen reeks van 65536) |
+| Starten | `sudo docker compose ...` | `sudo machinectl shell dockersvc@`, dan `docker compose ...` |
+| Firewall | Docker omzeilt de input-firewall (`DOCKER-USER`) | poorten zijn gewone sockets: de gewone firewall geldt |
+| `git pull` | eigen account | ongewijzigd: eigen account |
+
+## Fasen
+
+| Fase | Wat | Status |
+|---|---|---|
+| 1 | dienstaccount + rootless Docker naast de rootful installatie | klaar (2026-12-08) |
+| 2 | back-up volumes uit rootful Docker | klaar (2026-12-08) |
+| 3 | volumes terugzetten in rootless, stack starten | klaar (2026-12-08); bron-IP OK na fix (zie 3b) |
+| 4 | rootful Docker uitschakelen | |
+| 5 | hardening per container | |
+
+## Hoe
+
+### Fase 1a - Pakketten, dienstaccount, delegatie
+
+```bash
+sudo apt install -y uidmap dbus-user-session slirp4netns systemd-container docker-ce-rootless-extras
+sudo adduser --disabled-password --gecos "Rootless Docker" dockersvc
+grep dockersvc /etc/subuid /etc/subgid
+sudo loginctl enable-linger dockersvc
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `uidmap` | `newuidmap`/`newgidmap`: een gewone gebruiker mag een reeks UID's gebruiken in containers |
+| `dbus-user-session` | systemd-sessie per gebruiker, nodig voor een Docker-dienst als gebruiker |
+| `slirp4netns` | netwerk voor rootless containers; port driver die het bron-IP bewaart |
+| `systemd-container` | levert `machinectl`, om een echte sessie als `dockersvc` te openen |
+| `docker-ce-rootless-extras` | scripts voor rootless Docker (stond er al) |
+| `adduser --disabled-password` | dienstaccount zonder wachtwoord: niet rechtstreeks inloggen |
+| `grep ... /etc/subuid /etc/subgid` | controle: eigen reeks UID's en GID's |
+| `loginctl enable-linger` | diensten van `dockersvc` draaien ook zonder ingelogde gebruiker en starten mee bij opstarten |
+
+Resultaat: `dockersvc:296608:65536` in `/etc/subuid` en `/etc/subgid`.
+
+```bash
+sudo mkdir -p /etc/systemd/system/user@.service.d
+printf '[Service]\nDelegate=cpu cpuset io memory pids\n' | sudo tee /etc/systemd/system/user@.service.d/delegate.conf
+sudo systemctl daemon-reload
+sudo systemctl restart user@$(id -u dockersvc).service
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `user@.service.d/delegate.conf` | extra instelling voor alle gebruikerssessies van systemd |
+| `Delegate=cpu cpuset io memory pids` | een gebruiker mag zelf CPU, geheugen, I/O en processen begrenzen: nodig voor `mem_limit`, `cpus`, `pids_limit` |
+| `daemon-reload` | systemd leest de instellingen opnieuw |
+| `restart user@<uid>.service` | de sessie van `dockersvc` liep al (linger) vóór het delegatiebestand; herstarten zodat het geldt |
+
+### Fase 1b - Rootless Docker installeren (als `dockersvc`)
+
+```bash
+sudo machinectl shell dockersvc@
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `machinectl shell dockersvc@` | volwaardige loginsessie als `dockersvc` (met `XDG_RUNTIME_DIR` en eigen systemd); `sudo -u` geeft die niet |
+
+In die sessie:
+
+```bash
+dockerd-rootless-setuptool.sh install --force
+mkdir -p ~/.config/systemd/user/docker.service.d
+printf '[Service]\nEnvironment="DOCKERD_ROOTLESS_ROOTLESSKIT_NET=slirp4netns"\nEnvironment="DOCKERD_ROOTLESS_ROOTLESSKIT_PORT_DRIVER=slirp4netns"\n' > ~/.config/systemd/user/docker.service.d/override.conf
+systemctl --user daemon-reload
+systemctl --user enable --now docker
+echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bashrc
+export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `dockerd-rootless-setuptool.sh install` | installeert de daemon als dienst van deze gebruiker |
+| `--force` | nodig zolang de rootful Docker nog draait (fase 4) |
+| `ROOTLESSKIT_NET=slirp4netns` | netwerk van de containers via slirp4netns |
+| `ROOTLESSKIT_PORT_DRIVER=slirp4netns` | poorten doorsturen met behoud van het **echte bron-IP** (trusted proxy `10.20.27.131` in Authentik, audit-logs) |
+| `systemctl --user enable --now docker` | start de daemon nu en bij elke opstart (`--user` = dienst van deze gebruiker) |
+| `DOCKER_HOST=unix:///run/user/<uid>/docker.sock` | het `docker`-commando praat met de rootless daemon |
+| `>> ~/.bashrc` | variabele vast voor elke sessie van `dockersvc` |
+
+### Controle fase 1
+
+| Test | Resultaat (2026-12-08) |
+|---|---|
+| `docker info --format '{{.SecurityOptions}} {{.CgroupVersion}}'` | `[name=seccomp,profile=builtin name=rootless name=cgroupns] 2` |
+| `docker run --rm hello-world` | "Hello from Docker!" |
+| `docker run --rm --memory 64m --cpus 0.5 --pids-limit 50 alpine echo limieten-ok` | `limieten-ok`: limieten werken (delegatie OK) |
+
+### Fase 2 - Back-up uit rootful Docker (als `kyell`)
+
+```bash
+cd /opt/pixelpeak-enterprise-group4/media01
+sudo docker compose down
+sudo install -d -m 700 -o dockersvc -g dockersvc /var/tmp/pp-migratie
+for v in authentik-db authentik-data jellyfin-config; do
+  sudo docker run --rm -v media01_$v:/v:ro alpine tar -C /v -czf - . | sudo -u dockersvc tee /var/tmp/pp-migratie/$v.tar.gz > /dev/null
+done
+sudo chown dockersvc:dockersvc .env
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose down` | stopt de rootful stack, **zonder `-v`**: de oude volumes blijven als vangnet |
+| `install -d -m 700 -o dockersvc` | tijdelijke map die alleen `dockersvc` leest (back-ups bevatten wachtwoord-hashes) |
+| `docker run --rm -v media01_$v:/v:ro alpine` | tijdelijke container die het volume read-only koppelt |
+| `tar -C /v -czf - .` | inpakken (`-c`), comprimeren (`-z`), naar de uitvoer (`-f -`) |
+| `\| sudo -u dockersvc tee ...` | als `dockersvc` naar een bestand schrijven |
+| `chown dockersvc:dockersvc .env` | Compose draait als `dockersvc` en moet `.env` lezen (rechten blijven `600`) |
+
+`jellyfin-cache` gaat niet mee: cache, wordt opnieuw opgebouwd.
+
+### Fase 3 - Terugzetten en starten (als `dockersvc`)
+
+```bash
+sudo machinectl shell dockersvc@
+cd /opt/pixelpeak-enterprise-group4/media01
+docker compose create
+for v in authentik-db authentik-data jellyfin-config; do
+  docker run --rm -i -v media01_$v:/v alpine tar -C /v -xzf - < /var/tmp/pp-migratie/$v.tar.gz
+done
+docker compose up -d
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose create` | images ophalen, volumes en containers aanmaken zonder te starten (volumes krijgen de Compose-labels) |
+| `docker run --rm -i ... tar -xzf -` | back-up uitpakken in het nieuwe volume; `-i` = lezen van de invoer |
+| eigenaars | `tar` draait als root **in** de container; dat wordt automatisch gemapt naar de UID-reeks van `dockersvc` |
+
+Controle (2026-12-08):
+
+| Test | Resultaat |
+|---|---|
+| `sudo docker ps` (rootful) | leeg |
+| `docker compose ps` als `dockersvc` | 6 containers, allemaal up, 5 met healthcheck `healthy` |
+| `docker volume ls` als `dockersvc` | `media01_authentik-data`, `media01_authentik-db`, `media01_jellyfin-cache`, `media01_jellyfin-config` |
+| `curl ... http://10.20.27.132:8081` | `200` |
+
+Terugdraaien: als `dockersvc` `docker compose down`; als `kyell` `sudo chown root:root .env` en `sudo docker compose up -d` (de rootful volumes bestaan nog tot fase 4).
+
+### Fase 3b - Bron-IP behouden (bevinding en fix)
+
+Test vanaf edge01 (alleen vanaf een **ander** toestel zinvol; vanaf media01 zelf zie je altijd de gateway):
+
+```bash
+curl -s http://10.20.27.132:8082 | grep -i remoteaddr
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `curl http://10.20.27.132:8082` | de adminapp (whoami) toont wat ze van de aanvraag ziet |
+| `grep -i remoteaddr` | alleen de regel met het IP van de afzender |
+
+Eerste resultaat: `RemoteAddr: 172.18.0.1` (gateway van het Docker-netwerk) in plaats van `10.20.27.131`. Gevolg zou zijn: trusted proxy van Authentik werkt niet, verkeerde IP's in audit-logs.
+
+Oorzaken (twee):
+
+1. **Override niet actief**: `ps -eo args | grep -o 'port-driver=[a-z0-9]*'` gaf `builtin`. `dockerd-rootless-setuptool.sh install` had de daemon al gestart; `systemctl --user enable --now` herstart een draaiende dienst niet, dus de override werd nooit gelezen.
+2. **userland-proxy**: ook met slirp4netns vervangt de userland-proxy van Docker het bron-IP door de gateway. Zonder userland-proxy gebruikt Docker NAT-regels; daarvoor is de kernelmodule `br_netfilter` nodig.
+
+Fix:
+
+```bash
+# als kyell
+sudo modprobe br_netfilter
+echo br_netfilter | sudo tee /etc/modules-load.d/br_netfilter.conf
+# als dockersvc (sudo machinectl shell dockersvc@)
+mkdir -p ~/.config/docker
+echo '{"userland-proxy": false}' > ~/.config/docker/daemon.json
+systemctl --user daemon-reload
+systemctl --user restart docker
+cd /opt/pixelpeak-enterprise-group4/media01
+docker compose up -d --force-recreate
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `modprobe br_netfilter` | verkeer over een netwerkbrug gaat door netfilter; nodig zonder userland-proxy |
+| `/etc/modules-load.d/br_netfilter.conf` | module automatisch laden bij opstarten |
+| `~/.config/docker/daemon.json` | configuratie van de **rootless** daemon (die van root staat in `/etc/docker/`) |
+| `"userland-proxy": false` | poorten via NAT-regels in plaats van een proxyproces: bron-IP blijft |
+| `daemon-reload` + `restart docker` | override en `daemon.json` effectief inlezen |
+| `up -d --force-recreate` | containers opnieuw aanmaken met de nieuwe poortinstelling; volumes blijven |
+
+Resultaat (2026-12-08): `port-driver=slirp4netns`; vanaf edge01 `RemoteAddr: 10.20.27.131:37272` en `10.20.27.131:59788` -> bron-IP behouden.
+
+## Waarom
+
+- **Kleinste rechten**: de daemon heeft geen root meer; een uitbraak uit een container geeft alleen de rechten van `dockersvc`.
+- **UID-mapping**: root in een container is op de host een gewone, ongebruikte UID (vanaf 296608).
+- **Firewall**: rootless poorten zijn gewone sockets op de host, dus de gewone input-firewall geldt; rootful Docker omzeilt die.
+- **slirp4netns als port driver**: de standaard (builtin) toont niet het echte bron-IP; dan klopt de trusted proxy van Authentik niet meer.
+- **Dienstaccount, geen persoonlijk account**: de containers horen bij de VM. Teamleden starten ze via `sudo machinectl shell dockersvc@`: met hun eigen naam in de sudo-log.
+
+## Valkuilen
+
+- `sudo -u dockersvc docker ...` werkt niet: geen `XDG_RUNTIME_DIR`. Altijd `machinectl shell`.
+- Zonder `Delegate=` weigert Docker `mem_limit`/`cpus`.
+- De delegatie geldt pas na een herstart van `user@<uid>.service` als de sessie al liep.
+- Na `dockerd-rootless-setuptool.sh install` een override toevoegen: daarna **`systemctl --user restart docker`**, `enable --now` herstart niet. Controle: `ps -eo args | grep -o 'port-driver=[a-z0-9]*'`.
+- slirp4netns alleen is niet genoeg voor het bron-IP: ook `"userland-proxy": false` (+ `br_netfilter`).
+- Bron-IP testen vanaf een ander toestel, niet vanaf media01 zelf.

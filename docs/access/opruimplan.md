@@ -50,6 +50,7 @@ flowchart TD
 | Wat | Hoe |
 |---|---|
 | Snapshots | Proxmox -> VM -> Snapshots -> verwijderen |
+| Oude rootful Docker-data op media01 (volumes van vóór rootless, `/var/lib/docker`) | na enkele dagen zonder problemen: `sudo rm -rf /var/lib/docker /var/lib/containerd`; controle: rootless stack draait nog (`docker compose ps` als `dockersvc`) |
 | VM's | alleen als de docent dat vraagt; Proxmox-host zelf niet aanpassen |
 
 ## 5. Repository
