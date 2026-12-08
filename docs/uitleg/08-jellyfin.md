@@ -225,7 +225,7 @@ De opdracht vraagt een SSO-plugin die door de docent is goedgekeurd, zonder een 
 | | |
 |---|---|
 | Plugin | `K0lin/jellyfin-plugin-sso` (fork van de gearchiveerde `9p4/jellyfin-plugin-sso`) |
-| Versie | vast te leggen bij de installatie: de nieuwste **5.0.x**-release (5.1 en hoger vereist Jellyfin 12.0, past dus niet bij 10.11.11); daarna vast, geen automatische updates |
+| Versie | **5.0.0.0** (geïnstalleerd 2026-12-08). 5.1 en hoger vereist Jellyfin 12.0, past dus niet bij 10.11.11. Geen automatische updates |
 | Vereist | Jellyfin 10.11.x (`targetAbi 10.11.11.0`), past bij onze `jellyfin/jellyfin:10.11.11` |
 | Goedgekeurd | docent, 2026-12-08: vrije keuze van plugin, zolang het werkt |
 | Bron | https://github.com/K0lin/jellyfin-plugin-sso |
@@ -243,3 +243,26 @@ flowchart LR
     J -->|5. code inwisselen voor tokens| A
     J -->|6. sessie| U
 ```
+
+### Installatie van de plugin (2026-12-08)
+
+1. Dashboard -> **Plugins** -> **Repositories** -> **+**: naam `SSO-Auth (K0lin)`, URL `https://raw.githubusercontent.com/k0lin/jellyfin-plugin-sso/manifest-release/manifest.json`.
+2. **Catalog** -> **SSO Authentication** -> versie **5.0.0.0** -> Install.
+3. Jellyfin herstarten (een plugin laadt pas na een herstart):
+
+```bash
+cd /opt/pixelpeak-enterprise-group4/media01
+sudo docker compose restart jellyfin
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose restart jellyfin` | herstart alleen de Jellyfin-container; de andere diensten blijven draaien |
+
+De plugin staat in het volume `jellyfin-config` (`/config/plugins`) en blijft dus bewaard bij een herstart of nieuwe container.
+
+**Resultaat:** My Plugins toont `SSO Authentication`, status **Active**, versie **5.0.0.0**, ontwikkelaar k0lin, repository `SSO-Auth (K0lin)`. Bewijs: `docs/testing/bewijs/2026-12-08-jellyfin-sso-plugin.png`.
+
+**Nog niet ingevuld:** OIDC-endpoint, client ID en secret volgen als `auth.pixelpeak.test` via Traefik werkt. Zolang de plugin niet ingevuld is, verandert er niets aan de gewone Jellyfin-login (break-glass blijft werken).
+
+**Terugdraaien:** My Plugins -> Deïnstalleren, daarna Jellyfin herstarten.
