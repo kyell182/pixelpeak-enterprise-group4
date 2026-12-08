@@ -163,3 +163,5 @@
   - Oplossing: container gestopt, juiste Java-profielnaam in `.env`, opnieuw gestart.
   - Postcheck: `(healthy)`, alleen `10.20.27.133:25565` luistert (geen 25575), `server.properties` correct (`enable-rcon=false`, whitelist + enforce, online-mode, 5 spelers, 6/4), `mc-monitor`: `version=26.3 online=0 max=5`, 680 MiB / 2,5 GiB.
   - Les: whitelistnamen vooraf controleren (`api.mojang.com/users/profiles/minecraft/<naam>`). Namen zelf staan niet in Git of in deze log.
+
+- Beslissing (2026-12-08): whitelist niet meer via `WHITELIST` in `.env` + `SYNCHRONIZE`, maar live in `/data/whitelist.json` via de serverconsole (`mc-send-to-console whitelist add|remove`). Reden: toevoegen zonder herstart, en een ongeldige naam (bv. een Bedrock-/Xbox-gamertag met spaties) liet de server met de oude werkwijze in een herstartlus gaan. `.env` is op game01 niet meer nodig.

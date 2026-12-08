@@ -1,6 +1,6 @@
 # Compose-bestand voor game01 (blok 1, Ewoud).
 # Starten op game01, in de map game01/:  sudo docker compose up -d
-# Vooraf: game01/.env aanmaken met WHITELIST= (zie sectie game01 in ../.env.example); namen NOOIT in Git.
+# Whitelist: live via de serverconsole (zie docs/uitleg/17-minecraft.md); namen NOOIT in Git.
 # Wereldkaart (fase 7) volgt later in dit bestand.
 
 services:
@@ -27,14 +27,13 @@ services:
       ONLINE_MODE: "TRUE"           # spelers moeten een echt Minecraft-account hebben
       ENABLE_WHITELIST: "TRUE"
       ENFORCE_WHITELIST: "TRUE"     # wie van de whitelist verdwijnt, wordt gekickt
-      WHITELIST: "${WHITELIST:?WHITELIST ontbreekt in .env}"
-      EXISTING_WHITELIST_FILE: "SYNCHRONIZE"  # whitelist.json volgt bij elke start exact WHITELIST uit .env
-      OPS: "${OPS:-}"               # operators (beheer in het spel); mag leeg blijven
+      # Geen WHITELIST/OPS hier: de server beheert zelf /data/whitelist.json (in het volume, niet in Git).
+      # Live beheer via de console:  sudo docker exec minecraft mc-send-to-console whitelist add <naam>
       ENABLE_RCON: "false"          # het image zet RCON standaard AAN; opdracht: RCON uit
-      CREATE_CONSOLE_IN_PIPE: "true"  # serverconsole zonder RCON: mc-send-to-console (bv. whitelist remove)
+      CREATE_CONSOLE_IN_PIPE: "true"  # serverconsole zonder RCON: mc-send-to-console (whitelist add/remove)
       TZ: "Europe/Brussels"
     volumes:
-      - mc-data:/data               # wereld, whitelist.json, logs: blijft bij herstart
+      - mc-data:/data               # wereld, whitelist.json, ops.json, logs: blijft bij herstart
     mem_limit: 2560m                # containerlimiet max. 2,5 GB
     cpus: 1.5
     stop_grace_period: 60s          # tijd om de wereld op te slaan bij stoppen

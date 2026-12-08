@@ -54,29 +54,16 @@ Zie [`game01/compose.yml`](../../game01/compose.yml). De belangrijkste instellin
 | `VIEW_DISTANCE` / `SIMULATION_DISTANCE` | `6` / `4` | beperkt: minder RAM en CPU |
 | `ONLINE_MODE` | `TRUE` | alleen echte (betaalde) Minecraft-accounts |
 | `ENABLE_WHITELIST` / `ENFORCE_WHITELIST` | `TRUE` / `TRUE` | whitelist aan; wie eraf gaat, wordt gekickt |
-| `WHITELIST` | uit `.env` | namen nooit in Git (sectie 10) |
-| `EXISTING_WHITELIST_FILE` | `SYNCHRONIZE` | `whitelist.json` volgt bij elke start exact de lijst uit `.env` |
+| (geen `WHITELIST`) | - | de server beheert zelf `/data/whitelist.json` in het volume; live aanpassen via de console (stap 4). Namen nooit in Git (sectie 10) |
 | `ENABLE_RCON` | `false` | RCON uit. **Het image zet RCON standaard aan**: daarom expliciet |
 | `CREATE_CONSOLE_IN_PIPE` | `true` | serverconsole zonder RCON (zie stap 4) |
 | `ports` | `10.20.27.133:25565:25565` | alleen het labadres; geen 25575 (RCON), geen query-poort |
 | `volumes` | `mc-data:/data` | wereld en whitelist blijven bij herstart en update |
 | `healthcheck` | `mc-health` | vraagt de serverstatus op via 25565; werkt zonder RCON |
 
-### 2. Whitelist in `.env` (op game01)
+### 2. Geen `.env` nodig
 
-```bash
-cd /opt/pixelpeak-enterprise-group4/game01
-sudo nano .env
-sudo chmod 600 .env
-ls -l .env
-git status --short
-```
-
-| Onderdeel | Betekenis |
-| --- | --- |
-| `sudo nano .env` | één regel `WHITELIST=naam1,naam2` (Java-profielnamen, komma's, geen spaties) |
-| `chmod 600` | alleen root (eigenaar) mag lezen: `-rw------- root root` |
-| `git status --short` | `.env` mag hier **niet** verschijnen (staat in `.gitignore`) |
+De whitelist staat niet in de repo en niet in `.env`, maar in `/data/whitelist.json` in het volume `mc-data`. Die wordt live beheerd via de serverconsole (stap 4). Zo kan een speler toegevoegd of verwijderd worden **zonder herstart**.
 
 ### 3. Starten en controleren
 
@@ -88,7 +75,7 @@ sudo docker compose logs -f minecraft
 
 | Onderdeel | Betekenis |
 | --- | --- |
-| `config --quiet` | controleert de compose; zonder `WHITELIST` in `.env` stopt dit met "WHITELIST ontbreekt in .env" |
+| `config --quiet` | controleert de compose op fouten zonder iets te starten |
 | `up -d` | image ophalen en container op de achtergrond starten |
 | `logs -f` | live meekijken tot `Done (…s)! For help, type "help"`; dan Ctrl+C (server blijft draaien) |
 
@@ -108,28 +95,44 @@ sudo docker stats --no-stream minecraft
 | `mc-monitor status` | vraagt versie, spelers en MOTD op zoals een Minecraft-client dat doet |
 | `docker stats --no-stream` | eenmalig CPU- en geheugengebruik t.o.v. de limiet |
 
-### 4. Serverconsole zonder RCON
+### 4. Serverconsole zonder RCON: whitelist live beheren
 
 ```bash
-sudo docker exec minecraft mc-send-to-console list
+sudo docker exec minecraft mc-send-to-console whitelist add <javanaam>
+sudo docker exec minecraft mc-send-to-console whitelist list
 sudo docker compose logs --tail 3 minecraft
 ```
 
 | Onderdeel | Betekenis |
 | --- | --- |
-| `mc-send-to-console <commando>` | stuurt een commando naar de server via een named pipe in de container (`CREATE_CONSOLE_IN_PIPE`), zonder netwerkpoort |
-| `logs --tail 3` | het antwoord van de server staat in de log |
+| `docker exec minecraft` | voer een commando uit in de draaiende container |
+| `mc-send-to-console <commando>` | stuurt een commando naar de server via een named pipe in de container (`CREATE_CONSOLE_IN_PIPE`), zonder netwerkpoort en zonder RCON |
+| `whitelist add <javanaam>` | de server zoekt de naam op bij Mojang en zet naam + UUID in `/data/whitelist.json`; meteen actief |
+| `whitelist list` | toont wie op de whitelist staat |
+| `logs --tail 3` | het antwoord van de server staat in de log: `Added … to the whitelist` of `That player does not exist` |
 
-Zo werkt ook de offboarding van een speler (sectie 6.6): naam uit `.env` schrappen en `sudo docker compose up -d` (de whitelist wordt gesynchroniseerd), of meteen `mc-send-to-console whitelist remove <naam>` gevolgd door `kick <naam>`.
+Offboarding van een speler (sectie 6.6):
+
+```bash
+sudo docker exec minecraft mc-send-to-console whitelist remove <javanaam>
+sudo docker exec minecraft mc-send-to-console kick <javanaam>
+```
+
+| Onderdeel | Betekenis |
+| --- | --- |
+| `whitelist remove` | naam uit `whitelist.json`; met `enforce-whitelist=true` wordt een speler die online is meteen verwijderd |
+| `kick` | extra zekerheid: verbreek een nog open verbinding |
+
+Wie mag dit? Alleen wie `sudo` heeft op game01 (Ewoud, kyell, docent). Er zijn geen operators in het spel (`ops.json` leeg), dus niemand kan in het spel zelf `/whitelist` gebruiken.
 
 ## Waarom
 
 - **itzg/minecraft-server** (ADR-B1-08): veelgebruikt image dat de officiële server-jar van Mojang downloadt en `server.properties` uit omgevingsvariabelen opbouwt. Alles staat dus in de compose, reproduceerbaar.
 - **Vaste image-tag én vaste `VERSION`**: zonder `VERSION` neemt het image de nieuwste Minecraft-versie bij elke start; een update zou de wereld onverwacht omzetten.
 - **RCON uit**: RCON is een beheerprotocol met alleen een wachtwoord, zonder versleuteling. Niet nodig: de console via de pipe werkt alleen voor wie al `sudo` heeft op game01.
-- **Whitelist in `.env`**: namen van testers zijn persoonsgegevens en mogen niet in Git. `SYNCHRONIZE` maakt `.env` de enige bron van waarheid.
+- **Whitelist in `whitelist.json` (live)**: spelers toevoegen of verwijderen zonder herstart, en een foute naam geeft alleen een melding in de console in plaats van een server die niet start. De namen zijn persoonsgegevens: ze staan alleen in het volume op game01, nooit in Git. Eerst gebruikten we `WHITELIST` in `.env` met `SYNCHRONIZE` (zie Valkuilen); verlaten op 2026-12-08.
 - **Geen poort voor iedereen**: alleen op het labadres; via Tailscale beslist de policy (fase 5), niet de server.
-- **Fail-closed**: kan het image een naam van de whitelist niet opzoeken, dan start de server niet (zie Valkuilen). Liever geen server dan een server met een onvolledige whitelist.
+- **Fail-closed**: `white-list=true` en `enforce-whitelist=true` staan in de compose. Een lege `whitelist.json` betekent: niemand komt binnen, niet: iedereen.
 
 ## Controle
 
@@ -142,7 +145,8 @@ Zo werkt ook de offboarding van een speler (sectie 6.6): naam uit `.env` schrapp
 | `docker stats` | onder 2,5 GiB | 680 MiB / 2,5 GiB (in rust) |
 | `Test-NetConnection 10.20.27.133 -Port 25565` (beheer-pc) | `True` | OK (via VPN-interface `wt0` van de pc) |
 | `Test-NetConnection 10.20.27.133 -Port 25575` (beheer-pc) | `False` | OK |
-| Console zonder RCON (`mc-send-to-console list`) | `There are 0 of a max of 5 players online` in de log | te doen |
+| Console zonder RCON: `whitelist add` live | `Added … to the whitelist` in de log, zonder herstart | te doen |
+| `whitelist remove` + speler online | speler verwijderd van de server | te doen |
 | Wereld blijft na `docker compose restart` (zelfde seed) | zelfde `Seed: [...]` voor en na | te doen |
 | Echte join met gelicentieerde client (MC-01) | binnen | OK lokaal via `10.20.27.133` (2026-12-08, Ewoud, eigen Java-licentie) |
 | Naam niet op whitelist | `You are not white-listed on this server!` | te doen |
@@ -150,8 +154,8 @@ Zo werkt ook de offboarding van een speler (sectie 6.6): naam uit `.env` schrapp
 
 ## Valkuilen
 
-- **Ongeldige naam op de whitelist (2026-12-08)**: `Could not resolve user from Playerdb` en `exited with code 2 (restarting)`. Het image zoekt bij elke start de UUID van elke naam op; een onbestaande naam (typfout, of een Bedrock-/Xbox-naam in plaats van de Java-profielnaam) stopt de start. Door `restart: unless-stopped` start de container in een lus. Oplossing: eerst `sudo docker compose stop`, naam nakijken met `curl -s https://api.mojang.com/users/profiles/minecraft/<naam>`, juiste naam in `.env`, opnieuw `up -d`.
-- **Bedrock is geen Java**: een Bedrock-account (Windows-, console- of mobiele versie) kan niet verbinden met een Java-server in `online-mode`.
+- **Ongeldige naam op de whitelist (2026-12-08, met de vroegere `WHITELIST` in `.env`)**: `Could not resolve user from Playerdb` en `exited with code 2 (restarting)`. Het image zoekt bij elke start de UUID van elke naam op; een onbestaande naam (typfout, of een Bedrock-/Xbox-naam in plaats van de Java-profielnaam) stopt de start. Door `restart: unless-stopped` start de container in een lus. Oplossing toen: eerst `sudo docker compose stop`, naam nakijken met `curl -s https://api.mojang.com/users/profiles/minecraft/<naam>`, juiste naam in `.env`, opnieuw `up -d`. Daarna overgestapt op live beheer via de console, waar een foute naam de server niet meer stopt.
+- **Bedrock is geen Java**: een Bedrock-account (Windows-, console- of mobiele versie) kan niet verbinden met een Java-server in `online-mode`. Herkenbaar: een Java-naam is 3-16 tekens (letters, cijfers, `_`), **zonder spaties**; een naam met spaties is een Bedrock-/Xbox-gamertag (2026-12-08 opnieuw tegengekomen: zelfde herstartlus). Ook geen spatie na de komma in `WHITELIST`.
 - **RCON vergeten**: zonder `ENABLE_RCON=false` luistert er een RCON-poort in de container (niet gepubliceerd, maar wel aanwezig). Controle: `enable-rcon=false` in `server.properties`.
 - **`docker compose down -v`** verwijdert ook het volume = de wereld. Nooit `-v` gebruiken.
 - Compose alleen starten in `/opt/pixelpeak-enterprise-group4/game01` (prompt nakijken).

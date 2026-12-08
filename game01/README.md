@@ -31,14 +31,13 @@ Minecraft gaat **niet** via Traefik (geen HTTP). RCON staat uit; poort 25575 bes
 | `compose.yml` | alle diensten van game01 |
 | `minecraft/` | (leeg) eventuele extra serverbestanden |
 | `world-map/` | renderconfig van de wereldkaart (fase 7) |
-| `.env` | `WHITELIST=` (Minecraft-namen), **alleen op de VM**, root, `600`, nooit in Git |
-| volume `game01_mc-data` | wereld, `whitelist.json`, logs |
+| volume `game01_mc-data` | wereld, `whitelist.json` (namen, nooit in Git), logs |
 
 ## Eerste keer opzetten
 
 1. VM-baseline en Docker: [16 - game01](../docs/uitleg/16-game01-vm.md)
 2. Repo in `/opt` met de deploy key van de VM: [10](../docs/uitleg/10-repo-op-vm.md), stap 7
-3. Whitelist en starten: [17 - Minecraft](../docs/uitleg/17-minecraft.md)
+3. Starten en whitelist live beheren: [17 - Minecraft](../docs/uitleg/17-minecraft.md)
 
 ## Dagelijks gebruik
 
@@ -51,6 +50,15 @@ sudo docker compose logs --tail 50 minecraft          # laatste logregels
 sudo docker exec minecraft mc-send-to-console list    # console zonder RCON
 ```
 
-Speler toevoegen of verwijderen: `sudo nano .env` (lijst `WHITELIST`) en daarna `sudo docker compose up -d`. De whitelist volgt `.env` exact (`EXISTING_WHITELIST_FILE=SYNCHRONIZE`).
+Whitelist live beheren (zonder herstart):
+
+```bash
+sudo docker exec minecraft mc-send-to-console whitelist add <javanaam>
+sudo docker exec minecraft mc-send-to-console whitelist remove <javanaam>
+sudo docker exec minecraft mc-send-to-console whitelist list
+sudo docker compose logs --tail 3 minecraft                # antwoord van de server
+```
+
+Alleen Java-profielnamen (3-16 tekens, geen spaties). Een Bedrock-/Xbox-gamertag werkt niet.
 
 **Nooit** `docker compose down -v`: `-v` wist het volume en dus de wereld.
