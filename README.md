@@ -46,15 +46,18 @@ Laatst bijgewerkt: 2026-12-08.
 
 | Onderdeel | Status |
 |---|---|
-| edge01, media01 (VM, baseline, Docker, repo) | ✅ klaar |
-| game01 | 🔧 VM 102, Debian en vast IP klaar (2026-12-07); baseline, Docker en repo bezig (blok 1) |
-| Uitnodigingspagina | ✅ draait op media01, met contactsectie; Traefik-route volgt |
-| Jellyfin | ✅ draait, direct play OK; Traefik + OIDC volgen |
+| edge01, media01 (VM, baseline, Docker, repo in `/opt`) | ✅ klaar |
+| game01 | ✅ VM 102, baseline, Docker, repo, accounts (blok 1) |
+| Uitnodigingspagina | ✅ via Traefik (`join.pixelpeak.test`), contactsectie, `server_tokens off` |
+| Jellyfin | ✅ via Traefik, known proxy, SSO-plugin 5.0.0.0 geïnstalleerd; OIDC invullen volgt |
 | Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05 (deel 1), IAM-06 (Authentik-deel) PASS |
-| Adminapp | ✅ container draait; forward auth + TOTP volgen |
-| Docenttoegang | ✅ SSH-sleutel op edge01 + media01, Authentik-account, GitHub; game01 volgt |
-| Tailscale, DNS, Traefik, firewall | ⏳ te doen (blok 1) |
-| Minecraft, wereldkaart | ⏳ te doen (blok 1) |
+| Adminapp | 🔧 achter forward auth (dicht zonder provider); provider + TOTP volgen |
+| Docker op media01 | ✅ rootless (`dockersvc`), bron-IP bewaard: Authentik toont het echte client-IP |
+| Docenttoegang | ✅ SSH-sleutel op edge01, media01 en game01, Authentik-account, GitHub |
+| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1) |
+| DNS (CoreDNS), firewall, Tailscale | 🔧 DNS bezig, rest te doen (blok 1) |
+| Minecraft | 🔧 draait, lokale join OK; Tailscale volgt (blok 1) |
+| Wereldkaart | ⏳ te doen (blok 1) |
 
 ## Waar vind je wat
 

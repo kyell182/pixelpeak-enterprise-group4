@@ -152,3 +152,5 @@ curl -sI http://10.20.27.132:8081 | grep -i '^server'
 | `grep -i '^server'` | de regel `Server:` |
 
 Verwacht: `Server: nginx` zonder versienummer.
+
+Resultaat (2026-12-08): `Server: nginx` (geen versie) -> OK.

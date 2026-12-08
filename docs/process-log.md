@@ -205,3 +205,11 @@
 - Fail-closed bewezen: `admin`, `map` en `traefik` geven `404` met `X-Powered-By: authentik` (er is nog geen provider in Authentik); ook met een valse `X-authentik-username`-header. Accesslog: router ingevuld, backend `"-"`: de backend kreeg niets.
 - Waarschuwing `maxResponseBodySize is set to -1` bij elke beveiligde aanvraag -> `maxResponseBodySize: 1048576` in `forward-auth.yml`; na `git pull` (live herladen) weg.
 - Uitleg: `docs/uitleg/18-traefik.md`. Nog te doen: browsertest via naam (hosts-bestand tot CoreDNS), Jellyfin WebSocket (`101`), in Authentik Base URL + Known proxies in Jellyfin (Kyell), providers voor forward auth (fase 8).
+
+### 2026-12-08 - Koppeling met Traefik (blok 2-kant)
+
+- `server_tokens off` voor de join-page (`media01/join-page/nginx/security.conf`); controle `Server: nginx` zonder versie.
+- Jellyfin: `extra_hosts auth.pixelpeak.test:10.20.27.131` (controle `getent` in de container), Known proxies `10.20.27.131` (via `http://jellyfin.pixelpeak.test`).
+- Authentik: embedded outpost `authentik_host: http://auth.pixelpeak.test`.
+- Test client-IP via Traefik: login-event toont `10.21.2.100` (laptop) -> rootless + trusted proxy OK.
+- Bevinding: laptop via VPN (`wt0`, `100.78.17.0`) krijgt rechtstreeks op 8096 geen HTTP-antwoord sinds rootless; edge01 wel. Niet opgelost: rechtstreekse toegang gaat dicht. Tijdelijke hosts-regel op de laptop tot CoreDNS klaar is.

@@ -285,3 +285,11 @@ docker exec jellyfin getent hosts auth.pixelpeak.test
 |---|---|
 | `docker compose up -d jellyfin` | maakt Jellyfin opnieuw aan met de `extra_hosts`-regel (volume `jellyfin-config` blijft) |
 | `docker exec jellyfin getent hosts ...` | zoekt de naam op **in** de container; verwacht `10.20.27.131 auth.pixelpeak.test` |
+
+Resultaat (2026-12-08): `10.20.27.131    auth.pixelpeak.test` -> OK. Uitgevoerd in één regel vanuit het eigen account:
+
+```bash
+sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/media01 && docker compose up -d join-page jellyfin && docker exec jellyfin getent hosts auth.pixelpeak.test'
+```
+
+Resultaat Known proxies (2026-12-08): `10.20.27.131` ingesteld via `http://jellyfin.pixelpeak.test` (eerste toegang via Traefik, met tijdelijke hosts-regel op de laptop). Bewijs: `2026-12-08-jellyfin-known-proxies.png`. LAN-netwerken leeg gelaten: Jellyfin behandelt dan alle RFC1918-adressen als lokaal.

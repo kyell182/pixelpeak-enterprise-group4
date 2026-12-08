@@ -226,3 +226,5 @@ De uitvoer is een pad (`/recovery/use-token/...`); zet `http://10.20.27.132:9000
 - `.env` nooit committen; `git status` mag het bestand niet tonen.
 - Upgraden: altijd server **en** worker tegelijk, en versie per versie.
 - Kijk voor de start na of er een nieuwere 2026-versie is, en lees de release notes.
+
+Resultaat outpost (2026-12-08): `authentik_host: http://auth.pixelpeak.test` ingesteld via Authentik achter Traefik. `authentik_host_browser` blijft leeg: dan gebruikt de browser hetzelfde adres. Bewijs: `2026-12-08-authentik-outpost-host.png`.

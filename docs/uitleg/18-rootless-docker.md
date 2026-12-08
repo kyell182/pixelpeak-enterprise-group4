@@ -31,7 +31,7 @@ flowchart LR
 | 1 | dienstaccount + rootless Docker naast de rootful installatie | klaar (2026-12-08) |
 | 2 | back-up volumes uit rootful Docker | klaar (2026-12-08) |
 | 3 | volumes terugzetten in rootless, stack starten | klaar (2026-12-08); bron-IP OK na fix (zie 3b) |
-| 4 | rootful Docker uitschakelen | |
+| 4 | rootful Docker uitschakelen | klaar (2026-12-08); herstarttest OK |
 | 5 | hardening per container | |
 
 ## Hoe
@@ -209,6 +209,49 @@ docker compose up -d --force-recreate
 | `up -d --force-recreate` | containers opnieuw aanmaken met de nieuwe poortinstelling; volumes blijven |
 
 Resultaat (2026-12-08): `port-driver=slirp4netns`; vanaf edge01 `RemoteAddr: 10.20.27.131:37272` en `10.20.27.131:59788` -> bron-IP behouden.
+
+**Eindtest via Traefik (vraag van Ewoud):** inloggen in Authentik via `http://auth.pixelpeak.test`. In Gebeurtenissen -> Logs toont het login-event als Client-IP **`10.21.2.100`**, het IP van de laptop. De keten werkt dus volledig: rootless bewaart het bron-IP (Authentik ziet edge01 als afzender), Authentik vertrouwt edge01 als proxy en neemt het echte IP uit `X-Forwarded-For`. Bewijs: `2026-12-08-authentik-client-ip-via-traefik.png`.
+
+```mermaid
+sequenceDiagram
+    participant L as Laptop 10.21.2.100
+    participant T as Traefik (edge01) 10.20.27.131
+    participant A as Authentik (media01, rootless)
+    L->>T: GET auth.pixelpeak.test
+    T->>A: + X-Forwarded-For: 10.21.2.100 (bron-IP 10.20.27.131 blijft)
+    A->>A: bron 10.20.27.131 = trusted proxy -> client = 10.21.2.100
+    A-->>L: login, event met Client-IP 10.21.2.100
+```
+
+**Open bevinding:** rechtstreeks `http://10.20.27.132:8096` vanaf de laptop via de VPN-interface `wt0` (bronadres `100.78.17.0`) geeft wel een TCP-verbinding maar geen HTTP-antwoord; vanaf edge01 werkt het (`200`). Niet verder onderzocht: rechtstreekse toegang tot de backendpoorten gaat toch dicht (firewall, alleen edge01). De bedoelde weg via Traefik werkt.
+
+### Fase 4 - Rootful Docker uitschakelen (als `kyell`)
+
+```bash
+sudo systemctl disable --now docker.service docker.socket containerd.service
+sudo rm -rf /var/tmp/pp-migratie
+sudo reboot
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `disable --now` | stopt de dienst nu en start ze niet meer bij het opstarten |
+| `docker.socket` | anders start de root-daemon vanzelf terug bij `sudo docker ...` |
+| `containerd.service` | runtime van de root-Docker; rootless heeft een eigen containerd |
+| `rm -rf /var/tmp/pp-migratie` | tar-back-ups weg (bevatten wachtwoord-hashes); oude volumes in `/var/lib/docker` blijven als vangnet (opruimplan) |
+| `reboot` | bewijzen dat alles vanzelf rootless opstart |
+
+Controle na de herstart (2026-12-08):
+
+| Test | Resultaat |
+|---|---|
+| `sudo passwd -S dockersvc` | `dockersvc L ...`: wachtwoord vergrendeld, niet rechtstreeks inloggen |
+| `systemctl is-enabled docker.service docker.socket containerd.service` | 3x `disabled` |
+| `docker compose ps` als `dockersvc` | 6 containers up; Jellyfin eerst `unhealthy` tijdens opstarten (healthcheck sneller dan opstarttijd), na ±1 minuut alles `healthy` |
+| bron-IP vanaf edge01 | `RemoteAddr: 10.20.27.131` |
+| browser: Authentik en Jellyfin | gebruikers, groepen, flows, bibliotheek en SSO-plugin aanwezig: data volledig meegekomen |
+
+**Waarom geen wachtwoord voor `dockersvc`:** een dienstaccount is geen persoon. Zonder wachtwoord (en zonder `authorized_keys`) kan niemand er rechtstreeks op inloggen; de enige weg is `sudo machinectl shell dockersvc@` vanaf een eigen account, dus met naam in de sudo-log.
 
 ## Waarom
 
