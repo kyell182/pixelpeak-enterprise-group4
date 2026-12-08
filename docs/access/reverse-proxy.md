@@ -1,6 +1,6 @@
 # Reverse proxy (Traefik op edge01)
 
-Traefik is het **enige normale toegangspunt** voor de webapplicaties (opdracht 6.5). Minecraft gaat er niet door (geen HTTP; rechtstreeks naar game01). Uitleg per stap: [`docs/uitleg/18-traefik.md`](../uitleg/18-traefik.md) (volgt).
+Traefik is het **enige normale toegangspunt** voor de webapplicaties (opdracht 6.5). Minecraft gaat er niet door (geen HTTP; rechtstreeks naar game01). Uitleg per stap: [`docs/uitleg/18-traefik.md`](../uitleg/18-traefik.md).
 
 Laatst bijgewerkt: 2026-12-08
 
