@@ -96,13 +96,13 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 1 - game01: VM en baseline (±2 u)
 
-- [ ] Proxmox: VM 102 `game01`, 2 vCPU, 3,5 GB RAM (ballooning uit, zoals media01), 12 GB disk, 1x VirtIO op `vmbr0`.
-- [ ] Debian 13 zoals uitleg 03/11: hostname `game01`, domein `pixelpeak.test`, geen root-wachtwoord, eigen account met sudo, alleen SSH + standard utilities.
-- [ ] Vast IP `10.20.27.133/16`, gateway en **meteen** `/etc/resolv.conf` -> `nameserver 10.20.0.1` (les uit het edge01-incident).
-- [ ] Updates, tijdsync, SSH-sleutels (eigen + Kyell), accounts `kyell` en `docent` aanmaken zoals op de andere VM's, docentsleutel erbij (uitleg 05 stap 7).
-- [ ] Docker + Compose via de officiële repo (uitleg 06), `hello-world`-test.
-- [ ] Repo clonen met eigen deploy key (uitleg 10).
-- [ ] **Listener-inventaris vóór installatie**: `sudo ss -tulpn` op alle drie VM's -> `docs/network/listeners.md` (sectie 6.1 punt 8).
+- [x] Proxmox: VM 102 `game01`, 2 vCPU, 3,5 GB RAM (ballooning uit, zoals media01), 12 GB disk, 1x VirtIO op `vmbr0`.
+- [x] Debian 13 zoals uitleg 03/11: hostname `game01`, domein `pixelpeak.test`, geen root-wachtwoord, eigen account met sudo, alleen SSH + standard utilities.
+- [x] Vast IP `10.20.27.133/16`, gateway en **meteen** `/etc/resolv.conf` -> `nameserver 10.20.0.1` (les uit het edge01-incident).
+- [x] Updates, tijdsync, SSH-sleutels (eigen + Kyell), accounts `kyell` en `docent` aanmaken zoals op de andere VM's, docentsleutel erbij (uitleg 05 stap 7).
+- [x] Docker + Compose via de officiële repo (uitleg 06), `hello-world`-test.
+- [x] Repo clonen met eigen deploy key (uitleg 10).
+- [x] **Listener-inventaris vóór installatie**: `sudo ss -tulpn` op alle drie VM's -> `docs/network/listeners.md` (sectie 6.1 punt 8).
 - Bestanden: `docs/uitleg/NN-game01-vm.md`, runbook aanvullen, `proxmox/vm-inventory.md` (alle 3 VM's: ID, vCPU, RAM, disk, IP, rol).
 - Controle: `PVE-01` (resourcebudget: 5 vCPU, 10,5 GB RAM, 50 GB disk) -> `docs/architecture/resource-budget.md`.
 

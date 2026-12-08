@@ -1,0 +1,39 @@
+# Compose-bestand voor edge01 (blok 1, Ewoud).
+# Starten op edge01, in de map edge01/:  sudo docker compose up -d
+# Diensten worden stap voor stap toegevoegd (Traefik nu, CoreDNS in fase 3).
+
+services:
+  traefik:
+    image: traefik:v3.8.1   # vaste versie-tag (nieuwste v3 op Docker Hub, 2026-12-08)
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      # Alleen op het labadres van edge01. Het Tailscale-adres volgt in fase 5.
+      # Poort 8080 (intern entrypoint voor /ping en API) wordt NIET gepubliceerd.
+      - "10.20.27.131:80:80"
+    volumes:
+      # Static en dynamic config gescheiden, allebei alleen-lezen.
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+      # Geen Docker-socket: de file provider volstaat (backends staan op andere VM's).
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE      # nodig om poort 80 (< 1024) te openen
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: proxy

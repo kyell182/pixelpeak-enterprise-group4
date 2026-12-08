@@ -1,0 +1,10 @@
+# Gedeelde middlewares (dynamic config, file provider).
+# Overgenomen uit workshop Ch8 (modeloplossing, security-headers).
+
+http:
+  middlewares:
+    security-headers:
+      headers:
+        contentTypeNosniff: true                         # X-Content-Type-Options: nosniff
+        frameDeny: true                                  # X-Frame-Options: DENY (geen clickjacking)
+        referrerPolicy: "strict-origin-when-cross-origin"
