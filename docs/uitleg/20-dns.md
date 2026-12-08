@@ -260,11 +260,12 @@ Get-DnsClientNrptRule | Where-Object Namespace -eq ".pixelpeak.test" | Remove-Dn
 | `debian.org` (forward) | IP-adressen, **geen** regel in de log | OK |
 | vanaf de beheer-pc (school-VPN) | juiste adressen; bron `10.21.2.100` in de log | OK: jellyfin, mc, map (TCP) |
 | bron `172.x` (niet toegelaten) | `REFUSED`, ook voor `debian.org` | OK: 2x `REFUSED`; log `172.19.0.1 ... REFUSED` |
-| browser via NRPT-regel | `http://join.pixelpeak.test` laadt | volgt |
+| via NRPT-regel, zonder `-Server` | `join` -> `10.20.27.131`, `mc` -> `10.20.27.133`, `bestaatniet` -> `DNS-naam bestaat niet`; browser laadt join, auth, jellyfin | OK (2026-12-08); CoreDNS-log: vragen van `10.21.2.100` |
 | Split DNS via Tailscale (DNS-01) | tailnet-client krijgt de namen | fase 5 |
 
 ## Valkuilen
 
+- **`AAAA`-vragen in de log**: Windows vraagt bij elke naam ook het IPv6-adres (`AAAA`). Het antwoord is `NOERROR` zonder adres (er is geen IPv6 in het lab); de client gebruikt dan het IPv4-adres. Geen fout.
 - **Losse bestanden mounten** (`./dns/Corefile:/etc/coredns/Corefile`): `git pull` schrijft een nieuw bestand (nieuwe inode); de container blijft het oude zien tot een herstart. Daarom de map mounten.
 - **Serienummer vergeten** na een wijziging in het zonebestand: CoreDNS blijft de oude zone geven. Controle: `dig @10.20.27.131 pixelpeak.test SOA +short`.
 - **Punt vergeten** in het zonebestand: `ns1.pixelpeak.test` (zonder punt) wordt `ns1.pixelpeak.test.pixelpeak.test.`. Volledige namen eindigen altijd op een `.`.

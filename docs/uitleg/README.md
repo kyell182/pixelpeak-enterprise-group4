@@ -25,8 +25,8 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 16  | [game01: VM, Debian en baseline](16-game01-vm.md)            | klaar (2026-12-08) |
 | 17  | [Minecraft-server op game01](17-minecraft.md)                | draait, lokale join OK (2026-12-08); Tailscale volgt |
 | 18  | [Rootless Docker (media01)](18-rootless-docker.md)          | fase 1-3 klaar (2026-12-08), bron-IP OK; fase 4-5 volgen |
-| 19  | [Traefik op edge01](19-traefik.md)                           | draait (2026-12-08): alle routes actief, beveiligde routes fail-closed; browsertest, providers in Authentik (fase 8) en Tailscale volgen |
-| 20  | [Interne DNS op edge01 (CoreDNS)](20-dns.md)                | draait (2026-12-08): zone `pixelpeak.test`, forward, acl (REFUSED voor vreemde bronnen); browser via NRPT en Split DNS (fase 5) volgen |
+| 19  | [Traefik op edge01](19-traefik.md)                           | draait (2026-12-08): alle routes actief, beveiligde routes fail-closed, browser via naam OK; providers in Authentik (fase 8) en Tailscale volgen |
+| 20  | [Interne DNS op edge01 (CoreDNS)](20-dns.md)                | draait (2026-12-08): zone `pixelpeak.test`, forward, acl (REFUSED voor vreemde bronnen); browser via NRPT OK; Split DNS (fase 5) volgt |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 

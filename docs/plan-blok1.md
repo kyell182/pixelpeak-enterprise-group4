@@ -114,7 +114,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 - [x] `edge01/compose.yml` met `traefik:v3.x` (vaste tag), poort `10.20.27.131:80:80`, config read-only gemount, geen Docker-socket (file provider volstaat), `mem_limit`, healthcheck (`traefik healthcheck --ping`).
 - [x] `edge01/traefik/traefik.yml`: entrypoint `web-lan`, file provider op `/etc/traefik/dynamic/`, `log.level: INFO`, `accessLog` aan (headers `Authorization`/`Cookie` droppen), `api.dashboard: true`, **`api.insecure: false`**, `ping`.
 - [x] `edge01/traefik/dynamic/join.yml`: router ``Host(`join.pixelpeak.test`)`` -> `http://10.20.27.132:8081`, middleware `security-headers` (nosniff, frameDeny, referrer-policy).
-- [ ] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam. *(curl OK 2026-12-08; via naam: browsertest met hosts-bestand volgt)*
+- [x] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam. *(curl OK 2026-12-08; via naam OK 2026-12-08 met CoreDNS + NRPT-regel)*
 - [ ] *(routes actief: auth 302, jellyfin 302 op 2026-12-08; WebSocket-test volgt)* Daarna routes `auth` -> `:9000` en `jellyfin` -> `:8096` zodra Kyell ze gestart heeft. Jellyfin: WebSockets werken standaard in Traefik; controleren met de browser-devtools (`101 Switching Protocols`).
 - [ ] *(echt geval gelogd: `502` op 2026-12-08, zie proceslog; oefening met valse backend nog te doen)* Foutroute oefenen: backend bewust fout zetten, in de logs (`docker compose logs traefik`, accesslog: `502`/`404`, `RouterName`) methodisch terugvinden -> notitie voor het incidentrapport.
 - Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/19-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
@@ -124,7 +124,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 - [x] `edge01/dns/Corefile` + CoreDNS-dienst in `edge01/compose.yml` (vaste tag), poort `10.20.27.131:53:53/udp` en `/tcp`.
 - [x] Zone `pixelpeak.test` met de namen uit §2 (eerst alleen view "lab"), `forward . 10.20.0.1`, `log`, `errors`.
-- [ ] *(DNS-vragen vanaf edge01 en beheer-pc OK 2026-12-08; browser via NRPT-regel i.p.v. DNS van de pc wijzigen volgt)* Testclient: `nslookup jellyfin.pixelpeak.test 10.20.27.131`, daarna DNS van de testclient op `10.20.27.131` zetten (of hosts-bestand) en surfen naar `http://join.pixelpeak.test`.
+- [x] *(OK 2026-12-08: DNS-vragen vanaf edge01 en beheer-pc; browser via NRPT-regel i.p.v. DNS van de pc wijzigen)* Testclient: `nslookup jellyfin.pixelpeak.test 10.20.27.131`, daarna DNS van de testclient op `10.20.27.131` zetten (of hosts-bestand) en surfen naar `http://join.pixelpeak.test`.
 - [x] *(beslist 2026-12-08: VM's blijven op `10.20.0.1`; Jellyfin vindt `auth.pixelpeak.test` via `extra_hosts`, Kyell)* Afspreken of de VM's zelf edge01 als resolver gebruiken (voordeel: Authentik/Jellyfin kunnen elkaar via naam vinden; nadeel: edge01 = single point of failure voor apt). Voorstel: VM's blijven op `10.20.0.1`, alleen clients gebruiken edge01.
 - Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/20-dns.md`. Extra: `acl` (geen open resolver), `log` alleen voor `pixelpeak.test`.
 - Controle: `DNS-01` (lokaal deel).

@@ -218,4 +218,5 @@
   - VM's blijven `10.20.0.1` gebruiken; Jellyfin vindt `auth.pixelpeak.test` via `extra_hosts` (Kyell).
 - Tests: webnamen -> `10.20.27.131`, `mc` -> `10.20.27.133`, flag `aa`, `NXDOMAIN` voor een onbestaande naam, TCP OK, `debian.org` doorgestuurd zonder logregel. Vanaf de beheer-pc OK (bron `10.21.2.100`). Negatief: vraag vanaf `172.18.0.1` (`dig -b`) -> `REFUSED`, ook voor internetnamen.
 - Listeners edge01 na Traefik en CoreDNS: alleen `22` (sshd), `10.20.27.131:80` en `10.20.27.131:53` UDP/TCP. Zie `docs/network/listeners.md`.
-- Nog te doen: browser via de naam (NRPT-regel op de beheer-pc), Split DNS via Tailscale (fase 5).
+- Browsertest via de naam (2026-12-08): op de beheer-pc een NRPT-regel `.pixelpeak.test` -> `10.20.27.131` (split DNS in Windows, geen hosts-bestand). `join` `200` met security headers en `Server: nginx` zonder versie, `auth` `302` naar de login, `jellyfin` `302`, `admin` `404` van Authentik (fail-closed); in de browser OK. CoreDNS-log: vragen van `10.21.2.100`; Traefik-log: `join@file`, `auth@file`, `admin@file`. WebSocket van Authentik (`/ws/client/`) gaat door Traefik.
+- Nog te doen: NRPT-regel weghalen vóór fase 5; Split DNS via Tailscale (fase 5); Jellyfin-WebSocket (`101`) na een Jellyfin-account.
