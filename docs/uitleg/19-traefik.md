@@ -1,4 +1,4 @@
-# 18 - Traefik op edge01 (reverse proxy)
+# 19 - Traefik op edge01 (reverse proxy)
 
 ## Wat
 

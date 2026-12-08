@@ -24,7 +24,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 15  | [Adminapp](15-adminapp.md)                                   | draait op media01 (2026-12-05); forward auth + TOTP volgen |
 | 16  | [game01: VM, Debian en baseline](16-game01-vm.md)            | klaar (2026-12-08) |
 | 17  | [Minecraft-server op game01](17-minecraft.md)                | draait, lokale join OK (2026-12-08); Tailscale volgt |
-| 18  | [Traefik op edge01](18-traefik.md)                           | draait (2026-12-08): alle routes actief, beveiligde routes fail-closed; browsertest, providers in Authentik (fase 8) en Tailscale volgen |
+| 19  | [Traefik op edge01](19-traefik.md)                           | draait (2026-12-08): alle routes actief, beveiligde routes fail-closed; browsertest, providers in Authentik (fase 8) en Tailscale volgen |
 
 Elk bestand heeft dezelfde opbouw: **Wat**, **Hoe**, **Waarom**, **Controle** en **Valkuilen**.
 

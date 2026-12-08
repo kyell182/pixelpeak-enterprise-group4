@@ -47,6 +47,7 @@ Blok 2 **wacht op Traefik + DNS**: Authentik-setup, Jellyfin-OIDC (redirect-URI'
           v                                                v
   media01 10.20.27.132                              game01 10.20.27.133
    :8081 join-page   (alleen vanaf .131)             :8080 wereldkaart (nginx, alleen vanaf .131)
+   :8082 adminapp    (alleen vanaf .131)
    :8096 Jellyfin    (alleen vanaf .131)             :25565 Minecraft  (lab: iedereen,
    :9000 Authentik + outpost (alleen vanaf .131)             tailnet: alleen group:minecraft)
    PostgreSQL: geen poort                            RCON 25575: uit, geen poort
@@ -116,7 +117,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 - [ ] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam. *(curl OK 2026-12-08; via naam: browsertest met hosts-bestand volgt)*
 - [ ] *(routes actief: auth 302, jellyfin 302 op 2026-12-08; WebSocket-test volgt)* Daarna routes `auth` -> `:9000` en `jellyfin` -> `:8096` zodra Kyell ze gestart heeft. Jellyfin: WebSockets werken standaard in Traefik; controleren met de browser-devtools (`101 Switching Protocols`).
 - [ ] *(echt geval gelogd: `502` op 2026-12-08, zie proceslog; oefening met valse backend nog te doen)* Foutroute oefenen: backend bewust fout zetten, in de logs (`docker compose logs traefik`, accesslog: `502`/`404`, `RouterName`) methodisch terugvinden -> notitie voor het incidentrapport.
-- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/18-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
+- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/19-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
 - Controle: `PRX-01` (deels), `WEB-01` (lokaal deel).
 
 ### Fase 3 - Interne DNS op edge01 (±2 u)

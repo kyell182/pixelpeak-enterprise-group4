@@ -39,7 +39,7 @@ Datum: 2026-12-03 - uitgevoerd door: Kyell
 
 ### Traefik (2026-12-08, Ewoud)
 
-Uitleg per stap: `docs/uitleg/18-traefik.md`; routes en status: `docs/access/reverse-proxy.md`.
+Uitleg per stap: `docs/uitleg/19-traefik.md`; routes en status: `docs/access/reverse-proxy.md`.
 
 - Repo in `/opt/pixelpeak-enterprise-group4` (groep `pixelpeak`, uitleg 10 stap 7); `git pull` zonder `sudo`, compose met `sudo` vanuit `edge01/`.
 - `edge01/compose.yml`: `traefik:v3.8.1`, poort alleen `10.20.27.131:80`, config read-only, geen Docker-socket, `read_only`, `cap_drop: ALL` + `NET_BIND_SERVICE`, 256 MB / 0,5 CPU, healthcheck `traefik healthcheck --ping`.

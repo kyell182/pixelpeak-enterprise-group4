@@ -266,7 +266,7 @@ sudo docker volume ls
 | VM | Datum | Resultaat |
 |---|---|---|
 | edge01 | 2026-12-08 | clone OK; rechten, ACL en `sharedRepository` OK; pull als kyell OK. Pull als Ewoud OK (2026-12-08, na opnieuw inloggen; eerst `FETCH_HEAD: Permission denied` omdat de sessie de groep nog niet kende). Persoonlijke sleutel Ewoud verwijderd |
-| media01 | 2026-12-08 | clone OK, rechten/ACL OK, `.env` gekopieerd (root, 600, identiek); containers overgezet: `down` in de oude map (zonder `-v`), `up -d` in `/opt/.../media01`; dezelfde 4 volumes `media01_*`; alle 6 containers `healthy`; join-page `200`; mount join-page wijst naar `/opt/.../media01/join-page/site` |
+| media01 | 2026-12-08 | clone OK, rechten/ACL OK, `.env` gekopieerd (root, 600, identiek); containers overgezet: `down` in de oude map (zonder `-v`), `up -d` in `/opt/.../media01`; dezelfde 4 volumes `media01_*`; alle 6 containers `healthy`; join-page `200`; mount join-page wijst naar `/opt/.../media01/join-page/site`. Pull als Ewoud OK (2026-12-08; eerste poging botste met een gelijktijdige pull van kyell: git stopte zonder iets te wijzigen) |
 | game01 | 2026-12-08 | clone OK (Ewoud); `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`; pull als Ewoud OK; `push --dry-run` geweigerd (read only). Oude clone + sleutel in /home/Ewoud: opruimen te bevestigen. Pull als kyell: te testen |
 
 Nog te doen na de verhuis (edge01 en media01): oude kopie `~/pixelpeak-enterprise-group4`, persoonlijke kopie van de deploy key (`~/.ssh/deploy_pixelpeak*`) en het `github.com`-blok in `~/.ssh/config` verwijderen; op media01 ook een eventuele database-back-up. Daarna `git -C /opt/pixelpeak-enterprise-group4 pull` opnieuw testen. Ewoud test pull met eigen account.

@@ -192,4 +192,4 @@
   - Les: bij een `502` eerst de backend rechtstreeks testen vanaf edge01; de accesslog zegt welke router en welke backend.
 - Fail-closed bewezen: `admin`, `map` en `traefik` geven `404` met `X-Powered-By: authentik` (er is nog geen provider in Authentik); ook met een valse `X-authentik-username`-header. Accesslog: router ingevuld, backend `"-"`: de backend kreeg niets.
 - Waarschuwing `maxResponseBodySize is set to -1` bij elke beveiligde aanvraag -> `maxResponseBodySize: 1048576` in `forward-auth.yml`; na `git pull` (live herladen) weg.
-- Uitleg: `docs/uitleg/18-traefik.md`. Nog te doen: browsertest via naam (hosts-bestand tot CoreDNS), Jellyfin WebSocket (`101`), in Authentik Base URL + Known proxies in Jellyfin (Kyell), providers voor forward auth (fase 8).
+- Uitleg: `docs/uitleg/19-traefik.md`. Nog te doen: browsertest via naam (hosts-bestand tot CoreDNS), Jellyfin WebSocket (`101`), in Authentik Base URL + Known proxies in Jellyfin (Kyell), providers voor forward auth (fase 8).
