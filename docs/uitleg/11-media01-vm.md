@@ -1,6 +1,6 @@
 # 11 - media01: VM, Debian en baseline
 
-> **In het kort:** de tweede VM, media01, met dezelfde basis als edge01. Je leert een baseline herhalen op een nieuwe VM, waarom media01 de meeste resources krijgt, en wat ballooning en geheugenovercommit betekenen.
+> **In het kort:** onze tweede VM, media01, met dezelfde basis als edge01. We herhaalden de baseline en geven media01 de meeste resources. Hier staat ook wat ballooning en geheugenovercommit betekenen, en wat er misliep.
 >
 > | | |
 > |---|---|

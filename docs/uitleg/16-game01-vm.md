@@ -1,6 +1,6 @@
 # 16 - game01: VM, Debian en baseline
 
-> **In het kort:** de derde VM, game01, met dezelfde baseline als edge01 en media01, en de verschillen in resources. Je leert ook een DNS-incident na een herstart oplossen en de deploy key met een negatieve test controleren.
+> **In het kort:** onze derde VM, game01, met dezelfde baseline als edge01 en media01. Hier staan ook de verschillen in resources, het DNS-probleem na de eerste herstart en de negatieve test van de deploy key.
 >
 > | | |
 > |---|---|

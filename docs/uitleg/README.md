@@ -39,54 +39,54 @@ flowchart TB
     U19 --> U15
 ```
 
-| Blok | Waar het over gaat | Uitleg |
-|---|---|---|
-| A. Basis | drie Debian-VM's met vast IP, DNS, tijd, SSH-sleutels, Docker en de repo in `/opt` | 01-06, 10, 11, 16 |
-| B. Identiteit | Authentik beslist wie wie is en wie waar binnen mag: groepen, uitnodigingen, offboarding | 09, 12, 13, 14 |
-| C. Ingang | Traefik is de enige deur voor webverkeer; CoreDNS maakt de namen `*.pixelpeak.test` | 19, 20 |
-| D. Diensten | wat gebruikers zien: uitnodigingspagina, Jellyfin, adminpagina, Minecraft | 07, 08, 15, 17 |
-| Verbetering | Docker zonder root op de drie VM's | 18 |
+| Blok          | Waar het over gaat                                                                       | Uitleg            |
+| ------------- | ---------------------------------------------------------------------------------------- | ----------------- |
+| A. Basis      | drie Debian-VM's met vast IP, DNS, tijd, SSH-sleutels, Docker en de repo in `/opt`       | 01-06, 10, 11, 16 |
+| B. Identiteit | Authentik beslist wie wie is en wie waar binnen mag: groepen, uitnodigingen, offboarding | 09, 12, 13, 14    |
+| C. Ingang     | Traefik is de enige deur voor webverkeer; CoreDNS maakt de namen `*.pixelpeak.test`      | 19, 20            |
+| D. Diensten   | wat gebruikers zien: uitnodigingspagina, Jellyfin, adminpagina, Minecraft                | 07, 08, 15, 17    |
+| Verbetering   | Docker zonder root op de drie VM's                                                       | 18                |
 
 ## Overzicht en status
 
-| Nr | Onderwerp | Van | Status |
-|---|---|---|---|
-| 01 | [Git-repository](01-repo.md) | Kyell | klaar |
-| 02 | [IP-plan](02-ip-plan.md) | Kyell | klaar |
-| 03 | [edge01: VM en Debian](03-edge01-vm-en-debian.md) | Kyell | klaar |
-| 04 | [edge01: netwerk, DNS en tijd](04-edge01-netwerk-dns-tijd.md) | Kyell | klaar |
-| 05 | [SSH met sleutels](05-ssh-sleutels.md) | Kyell | klaar op de drie VM's, ook voor de docent |
-| 06 | [Docker en Compose](06-docker.md) | Kyell | klaar op de drie VM's |
-| 07 | [Uitnodigingspagina](07-uitnodigingspagina.md) | Kyell | via Traefik (`join.pixelpeak.test`); contactsectie, `server_tokens off` |
-| 08 | [Jellyfin + login via Authentik](08-jellyfin.md) | Kyell | JEL-01 en JEL-02 PASS (2026-12-08) |
-| 09 | [Authentik opzetten](09-authentik.md) | Kyell | via Traefik; outpost op `auth.pixelpeak.test` |
-| 10 | [De repo op de VM's](10-repo-op-vm.md) | Kyell | gedeelde map `/opt` op de drie VM's |
-| 11 | [media01: VM, Debian en baseline](11-media01-vm.md) | Kyell | klaar |
-| 12 | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md) | Kyell | klaar |
-| 13 | [Authentik: registratie met uitnodiging](13-authentik-enrollment.md) | Kyell | IAM-03, IAM-04, IAM-05 (deel 1) PASS |
-| 14 | [Authentik: lifecycle](14-authentik-lifecycle.md) | Kyell | IAM-06 (Authentik-deel) PASS |
-| 15 | [Adminapp](15-adminapp.md) | Kyell | achter forward auth (dicht); provider + TOTP volgen |
-| 16 | [game01: VM, Debian en baseline](16-game01-vm.md) | Ewoud | klaar |
-| 17 | [Minecraft-server op game01](17-minecraft.md) | Ewoud | lokale join OK; Tailscale volgt |
-| 18 | [Rootless Docker](18-rootless-docker.md) | Kyell | media01, edge01 en game01 rootless; hardening per container volgt |
-| 19 | [Traefik op edge01](19-traefik.md) | Ewoud | alle routes actief, beveiligde routes fail-closed |
-| 20 | [Interne DNS op edge01 (CoreDNS)](20-dns.md) | Ewoud | zone `pixelpeak.test`, acl; Split DNS volgt |
+| Nr  | Onderwerp                                                            | Van   | Status                                                                  |
+| --- | -------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------- |
+| 01  | [Git-repository](01-repo.md)                                         | Kyell | klaar                                                                   |
+| 02  | [IP-plan](02-ip-plan.md)                                             | Kyell | klaar                                                                   |
+| 03  | [edge01: VM en Debian](03-edge01-vm-en-debian.md)                    | Kyell | klaar                                                                   |
+| 04  | [edge01: netwerk, DNS en tijd](04-edge01-netwerk-dns-tijd.md)        | Kyell | klaar                                                                   |
+| 05  | [SSH met sleutels](05-ssh-sleutels.md)                               | Kyell | klaar op de drie VM's, ook voor de docent                               |
+| 06  | [Docker en Compose](06-docker.md)                                    | Kyell | klaar op de drie VM's                                                   |
+| 07  | [Uitnodigingspagina](07-uitnodigingspagina.md)                       | Kyell | via Traefik (`join.pixelpeak.test`); contactsectie, `server_tokens off` |
+| 08  | [Jellyfin + login via Authentik](08-jellyfin.md)                     | Kyell | JEL-01 en JEL-02 PASS (2026-12-08)                                      |
+| 09  | [Authentik opzetten](09-authentik.md)                                | Kyell | via Traefik; outpost op `auth.pixelpeak.test`                           |
+| 10  | [De repo op de VM's](10-repo-op-vm.md)                               | Kyell | gedeelde map `/opt` op de drie VM's                                     |
+| 11  | [media01: VM, Debian en baseline](11-media01-vm.md)                  | Kyell | klaar                                                                   |
+| 12  | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md)   | Kyell | klaar                                                                   |
+| 13  | [Authentik: registratie met uitnodiging](13-authentik-enrollment.md) | Kyell | IAM-03, IAM-04, IAM-05 (deel 1) PASS                                    |
+| 14  | [Authentik: lifecycle](14-authentik-lifecycle.md)                    | Kyell | IAM-06 (Authentik-deel) PASS                                            |
+| 15  | [Adminapp](15-adminapp.md)                                           | Kyell | achter forward auth (dicht); provider + TOTP volgen                     |
+| 16  | [game01: VM, Debian en baseline](16-game01-vm.md)                    | Ewoud | klaar                                                                   |
+| 17  | [Minecraft-server op game01](17-minecraft.md)                        | Ewoud | lokale join OK; Tailscale volgt                                         |
+| 18  | [Rootless Docker](18-rootless-docker.md)                             | Kyell | media01, edge01 en game01 rootless; hardening per container volgt       |
+| 19  | [Traefik op edge01](19-traefik.md)                                   | Ewoud | alle routes actief, beveiligde routes fail-closed                       |
+| 20  | [Interne DNS op edge01 (CoreDNS)](20-dns.md)                         | Ewoud | zone `pixelpeak.test`, acl; Split DNS volgt                             |
 
 ## Hoe een uitleg is opgebouwd
 
-| Deel | Wat je er vindt |
-|---|---|
-| **In het kort** | wat je leert, voorkennis, kernbegrippen en bijhorende tests |
-| **Wat** | wat er gebouwd wordt, met een schema |
-| **Hoe** | de stappen in volgorde; bij elk commando een tabel *Onderdeel / Betekenis* |
-| **Waarom** | de reden of de eis uit de opdracht |
-| **Controle** | hoe je nagaat dat het werkt, met de resultaten en datum |
-| **Valkuilen** | wat misliep of kan mislopen, en hoe je het oplost |
+| Deel            | Wat je er vindt                                                            |
+| --------------- | -------------------------------------------------------------------------- |
+| **In het kort** | wat we bouwden en waarom, voorkennis, kernbegrippen en bijhorende tests                |
+| **Wat**         | wat er gebouwd wordt, met een schema                                       |
+| **Hoe**         | de stappen in volgorde; bij elk commando een tabel *Onderdeel / Betekenis* |
+| **Waarom**      | de reden of de eis uit de opdracht                                         |
+| **Controle**    | hoe je nagaat dat het werkt, met de resultaten en datum                    |
+| **Valkuilen**   | wat misliep of kan mislopen, en hoe je het oplost                          |
 
 ## Docker-commando's: let op welke VM
 
-| VM | Docker | Hoe je een Docker-commando uitvoert |
-|---|---|---|
+| VM                      | Docker                                     | Hoe je een Docker-commando uitvoert                                                                                                                                                                         |
+| ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | edge01, media01, game01 | **rootless** (sinds 2026-12-08, uitleg 18) | `sudo machinectl shell dockersvc@`, dan `docker compose ...` zonder sudo; of in één regel: `sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/<vm> && docker compose ps'` |
 
 Uitleg die vóór 2026-12-08 geschreven is, toont soms nog `sudo docker`; zo werd het toen uitgevoerd. Op alle drie de VM's gebruik je nu de rootless vorm.

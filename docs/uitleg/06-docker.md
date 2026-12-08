@@ -1,6 +1,6 @@
 # 06 - Docker en Compose
 
-> **In het kort:** Docker Engine en Compose v2 installeren uit de officiële, ondertekende Docker-repository, en waarom we gebruikers **niet** in de groep `docker` zetten.
+> **In het kort:** we installeerden Docker Engine en Compose v2 uit de officiële, ondertekende Docker-repository, en zetten onszelf bewust **niet** in de groep `docker`.
 >
 > | | |
 > |---|---|

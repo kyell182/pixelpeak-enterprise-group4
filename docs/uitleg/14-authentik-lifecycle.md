@@ -1,6 +1,6 @@
 # 14 - Authentik: lifecycle (goedkeuren en offboarden)
 
-> **In het kort:** de levensloop van een account (uitgenodigd -> pending -> goedgekeurd -> gedeactiveerd), met per overgang wie ze uitvoert, welk audit-event Authentik logt en welke toegang verandert.
+> **In het kort:** de levensloop van een account bij ons (uitgenodigd -> pending -> goedgekeurd -> gedeactiveerd), met per overgang wie ze uitvoert, welk audit-event Authentik logt en welke toegang verandert.
 >
 > | | |
 > |---|---|

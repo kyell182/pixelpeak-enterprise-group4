@@ -1,6 +1,6 @@
 # 10 - De repo op de VM's (deploy keys)
 
-> **In het kort:** hoe elke VM de private repo leest met een **read-only deploy key**, en waarom de repo in de gedeelde map `/opt` staat zodat elk teamlid met zijn eigen account kan bijwerken. Stap 1-3 (sleutel maken en in GitHub zetten) blijven geldig; stap 7 is de huidige werkwijze, stap 4-6 de eerste.
+> **In het kort:** elke VM leest onze private repo met een **read-only deploy key**. De repo staat in de gedeelde map `/opt`, zodat we allebei met ons eigen account kunnen bijwerken. Stap 1-3 (sleutel maken en in GitHub zetten) blijven geldig; stap 7 is onze huidige werkwijze, stap 4-6 de eerste.
 >
 > | | |
 > |---|---|

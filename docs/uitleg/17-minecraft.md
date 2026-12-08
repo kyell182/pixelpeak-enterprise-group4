@@ -1,6 +1,6 @@
 # 17 - Minecraft-server op game01
 
-> **In het kort:** een vanilla Minecraft Java-server als container op game01, met twee controles na elkaar: wie de poort mag bereiken (netwerk, later Tailscale) en wie op de whitelist staat (applicatie). Minecraft gaat bewust niet via Traefik of Authentik: het is geen HTTP.
+> **In het kort:** onze vanilla Minecraft Java-server draait als container op game01, met twee controles na elkaar: wie de poort mag bereiken (netwerk, later Tailscale) en wie op de whitelist staat (applicatie). Minecraft gaat bewust niet via Traefik of Authentik: het is geen HTTP.
 >
 > | | |
 > |---|---|

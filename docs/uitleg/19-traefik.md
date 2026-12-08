@@ -1,6 +1,6 @@
 # 19 - Traefik op edge01 (reverse proxy)
 
-> **In het kort:** Traefik is de enige normale ingang voor alle webapplicaties: het kijkt naar de naam in de aanvraag (`Host`) en stuurt door naar de juiste backend. Je leert entrypoints, routers, services en middlewares, centrale security headers, forward auth en waarom beveiligde routes fail-closed moeten zijn.
+> **In het kort:** Traefik is bij ons de enige normale ingang voor alle webapplicaties: het kijkt naar de naam in de aanvraag (`Host`) en stuurt door naar de juiste backend. We tonen entrypoints, routers, services en middlewares, de centrale security headers, forward auth en waarom beveiligde routes bij ons fail-closed zijn.
 >
 > | | |
 > |---|---|

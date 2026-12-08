@@ -1,6 +1,6 @@
 # 15 - Adminapp (admin.pixelpeak.test)
 
-> **In het kort:** een ongevaarlijke demo-"beheerpagina" (`traefik/whoami`) zonder eigen login, die straks door **forward auth** beschermd wordt: Traefik vraagt Authentik bij elke aanvraag of de gebruiker binnen mag. Je leert waarom identity-headers alleen van de proxy mogen komen (header-spoofing).
+> **In het kort:** onze adminapp is een ongevaarlijke demo-"beheerpagina" (`traefik/whoami`) zonder eigen login. We beschermen ze met **forward auth**: Traefik vraagt Authentik bij elke aanvraag of de gebruiker binnen mag. Met deze app tonen we ook waarom identity-headers alleen van de proxy mogen komen (header-spoofing).
 >
 > | | |
 > |---|---|

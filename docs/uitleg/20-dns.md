@@ -1,6 +1,6 @@
 # 20 - Interne DNS op edge01 (CoreDNS)
 
-> **In het kort:** een eigen DNS-server (CoreDNS) voor `pixelpeak.test` op edge01. Je leert een zonebestand, doorsturen (forward) naar de lab-DNS, toegangsbeperking (acl) en waarom de VM's zelf de lab-DNS blijven gebruiken.
+> **In het kort:** onze eigen DNS-server (CoreDNS) voor `pixelpeak.test` op edge01. We tonen het zonebestand, het doorsturen (forward) naar de lab-DNS, de toegangsbeperking (acl) en waarom onze VM's zelf de lab-DNS blijven gebruiken.
 >
 > | | |
 > |---|---|

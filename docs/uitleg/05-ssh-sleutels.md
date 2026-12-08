@@ -1,6 +1,6 @@
 # 05 - SSH met sleutels
 
-> **In het kort:** inloggen met een sleutelpaar in plaats van een wachtwoord, accounts voor teamleden aanmaken met een tijdelijk wachtwoord, en de publieke sleutel van iemand anders (de docent) correct plaatsen.
+> **In het kort:** we loggen in met een sleutelpaar in plaats van een wachtwoord. Hier staat ook hoe we accounts maakten voor elkaar (met een tijdelijk wachtwoord) en hoe we de publieke sleutel van de docent plaatsten.
 >
 > | | |
 > |---|---|

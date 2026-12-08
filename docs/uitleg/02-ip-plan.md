@@ -1,6 +1,6 @@
 # 02 - IP-plan
 
-> **In het kort:** welke IP-adressen onze drie VM's krijgen binnen het groepsblok `10.20.27.130-139`, waarom het masker `/16` is, en hoe je vooraf nagaat dat een adres vrij is.
+> **In het kort:** welke IP-adressen we onze drie VM's geven binnen ons groepsblok `10.20.27.130-139`, waarom we `/16` gebruiken, en hoe we vooraf controleerden dat een adres vrij was.
 >
 > | | |
 > |---|---|

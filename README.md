@@ -38,7 +38,7 @@ flowchart TB
 | Blok 2: identity & media | Docker, Authentik, Jellyfin, adminapp, uitnodigingspagina | Kyell |
 | Samen | Traefik + forward auth, testen, documentatie | beiden |
 
-edge01 en media01 zijn opgezet door Kyell, in afspraak met Ewoud (zie [proceslog](docs/process-log.md)).
+edge01 en media01 zijn opgezet door Kyell, game01 door Ewoud, in onderling overleg (zie [proceslog](docs/process-log.md)).
 
 ## Status
 

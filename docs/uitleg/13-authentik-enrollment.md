@@ -1,6 +1,6 @@
 # 13 - Authentik: registratie met uitnodiging (enrollment flow)
 
-> **In het kort:** registreren kan alleen met een persoonlijke, eenmalige uitnodiging, en een nieuw account krijgt geen rechten (groep `pp-pending-players`). Je leert hoe een Authentik-flow is opgebouwd uit stages en bindings, en hoe je een beveiliging test met negatieve tests (geen, ongeldige, hergebruikte, verlopen uitnodiging).
+> **In het kort:** bij ons kan je je alleen registreren met een persoonlijke, eenmalige uitnodiging, en een nieuw account krijgt geen rechten (groep `pp-pending-players`). We tonen hoe we de flow opbouwden uit stages en bindings, en hoe we ze testten met negatieve tests (geen, ongeldige, hergebruikte, verlopen uitnodiging).
 >
 > | | |
 > |---|---|

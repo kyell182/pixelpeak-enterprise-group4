@@ -1,6 +1,6 @@
 # 18 - Rootless Docker (media01, edge01, game01)
 
-> **In het kort:** de Docker-daemon draait niet meer als root maar als het dienstaccount `dockersvc`. Breekt iemand uit een container, dan is hij geen root op de VM. Je leert hoe user namespaces werken (UID-mapping), waarom het bron-IP standaard verloren gaat en hoe je dat oplost, en hoe je een stack verhuist zonder data te verliezen.
+> **In het kort:** onze Docker-daemon draait niet meer als root maar als het dienstaccount `dockersvc`. Breekt iemand uit een container, dan is hij geen root op de VM. We tonen hoe user namespaces werken (UID-mapping), waarom het bron-IP standaard verloren ging en hoe we dat oplosten, en hoe we onze stacks verhuisden zonder data te verliezen.
 >
 > | | |
 > |---|---|
@@ -361,7 +361,7 @@ for i in $(seq 20); do curl -s -o /dev/null -w "%{http_code} " --max-time 5 -H "
 
 ## game01 (2026-12-08)
 
-Zelfde aanpak als media01 (fase 1-4). Verschillen: poort 25565 ligt boven 1024 (geen sysctl nodig), geen `.env`, en één volume `game01_mc-data` met de wereld, `whitelist.json`, `ops.json` en de logs. Afgestemd met Ewoud (game01 is zijn VM); niemand aan het spelen.
+Zelfde aanpak als media01 (fase 1-4). Verschillen: poort 25565 ligt boven 1024 (geen sysctl nodig), geen `.env`, en één volume `game01_mc-data` met de wereld, `whitelist.json`, `ops.json` en de logs. We deden dit in afspraak met Ewoud (game01 is zijn VM), op een moment dat niemand speelde.
 
 ```bash
 # fase 2, als kyell

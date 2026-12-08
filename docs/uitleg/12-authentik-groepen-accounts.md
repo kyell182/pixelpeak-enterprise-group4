@@ -1,6 +1,6 @@
 # 12 - Authentik: groepen en accounts
 
-> **In het kort:** de vijf `pp-`groepen die bepalen wie waar binnen mag, persoonlijke beheeraccounts in plaats van één gedeeld account, en testgebruikers met precies één groep elk.
+> **In het kort:** we maakten vijf `pp-`groepen die bepalen wie waar binnen mag, elk een persoonlijk beheeraccount in plaats van één gedeeld account, en testgebruikers met precies één groep elk.
 >
 > | | |
 > |---|---|

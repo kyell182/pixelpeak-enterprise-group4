@@ -1,6 +1,6 @@
 # 07 - Uitnodigingspagina (join.pixelpeak.test)
 
-> **In het kort:** een statische webpagina in een nginx-container die uitlegt hoe een kandidaat-playtester toegang krijgt. Je leert een container veilig instellen (vaste versie, read-only, limieten, healthcheck), het verschil tussen een publieke **route** en een afgeschermde **backend**, en waarom een publieke pagina geen uitnodigingslink mag bevatten.
+> **In het kort:** een statische webpagina in een nginx-container die uitlegt hoe een kandidaat-playtester toegang krijgt. We stelden de container veilig in (vaste versie, read-only, limieten, healthcheck) en tonen het verschil tussen een publieke **route** en een afgeschermde **backend**. Een uitnodigingslink hoort niet op een publieke pagina.
 >
 > | | |
 > |---|---|

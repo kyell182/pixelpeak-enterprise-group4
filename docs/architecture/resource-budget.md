@@ -121,7 +121,7 @@ Daarnaast het tabblad **Summary** van de host in de Proxmox-webinterface (grafie
 | ---------- | --- | --------------------------------------------------- | ------------- | ------------ | ------------------------------------ |
 | 2026-12-08 | 5/5 | 10,5 GiB toegewezen, 5,5 GiB beschikbaar, geen swap | 45,3 GiB vrij | na te kijken | PASS (rust), meting onder last volgt |
 
-## Incident 2026-12-08 22:21: OOM-kill van media01 (toegevoegd door Kyell)
+## Incident 2026-12-08 22:21: OOM-kill van media01 (aangevuld door Kyell)
 
 Kernellog van de host:
 
@@ -148,7 +148,7 @@ Beoordeling: **PVE-01 FAIL** zolang dit zo blijft: de VM's krijgen samen meer RA
 
 Open: bij de docent nagaan of het RAM van de host bewust verlaagd is (13 -> 10 GiB). Daarna RAM per VM herzien (bv. edge01 1 GiB, media01 3,5-4 GiB, game01 2,5 GiB) zodat VM's + ARC + Proxmox zelf binnen het RAM blijven.
 
-### Meting game01 (2026-12-09 00:02, toegevoegd door Kyell)
+### Meting game01 (2026-12-09 00:02, Kyell)
 
 | Waar | Waarde | Betekenis |
 |---|---|---|
@@ -157,7 +157,7 @@ Open: bij de docent nagaan of het RAM van de host bewust verlaagd is (13 -> 10 G
 
 Conclusie: de VM's houden na verloop van tijd hun volledige toewijzing vast op de host. Samen 10,5 GiB + ZFS-ARC op een host van 10 GiB is niet houdbaar.
 
-Voorstel (te bespreken met Ewoud, na antwoord docent):
+Voorstel (te bespreken met Ewoud, na het antwoord van de docent):
 
 | VM | Nu | Voorstel | Opmerking |
 |---|---|---|---|

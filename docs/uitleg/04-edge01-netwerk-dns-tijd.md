@@ -1,6 +1,6 @@
 # 04 - edge01: netwerk, DNS en tijd
 
-> **In het kort:** een vast IP instellen in `/etc/network/interfaces`, DNS in `/etc/resolv.conf`, updates en tijdsynchronisatie. Je leert ook een netwerkprobleem methodisch oplossen: eerst IP, dan DNS.
+> **In het kort:** hoe we een vast IP instelden in `/etc/network/interfaces`, DNS in `/etc/resolv.conf`, updates en tijdsynchronisatie. Bij het eerste DNS-probleem leerden we methodisch zoeken: eerst IP, dan DNS.
 >
 > | | |
 > |---|---|

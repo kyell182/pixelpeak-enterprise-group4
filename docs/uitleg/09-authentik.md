@@ -1,6 +1,6 @@
 # 09 - Authentik opzetten
 
-> **In het kort:** Authentik is de identity provider: het beslist wie iemand is en tot welke groep hij hoort. Je leert hoe de drie containers (server, worker, PostgreSQL) samenwerken, waarom de database in een intern netwerk zonder poort zit, hoe secrets in `.env` blijven, en wat een trusted proxy is.
+> **In het kort:** Authentik is onze identity provider: het beslist wie iemand is en tot welke groep hij hoort. We tonen hoe de drie containers (server, worker, PostgreSQL) samenwerken, waarom de database in een intern netwerk zonder poort zit, hoe de secrets in `.env` blijven en wat een trusted proxy is.
 >
 > | | |
 > |---|---|

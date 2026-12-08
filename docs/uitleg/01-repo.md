@@ -1,6 +1,6 @@
 # 01 - Git-repository
 
-> **In het kort:** de repo volgt de mappenstructuur uit de opdracht (sectie 9). Je leert lege mappen bewaren met `.gitkeep`, secrets buiten Git houden met `.gitignore`, en de vaste werkwijze `add` -> `commit` -> `push`.
+> **In het kort:** we zetten de repo op volgens de mappenstructuur uit de opdracht (sectie 9). Lege mappen bewaren we met `.gitkeep`, secrets houden we buiten Git met `.gitignore`, en we werken altijd `add` -> `commit` -> `push`.
 >
 > | | |
 > |---|---|

@@ -1,6 +1,6 @@
 # 08 - Jellyfin met login via Authentik
 
-> **In het kort:** de mediaserver Jellyfin in een container op media01, eerst zonder login, daarna achter Traefik en ten slotte met login via Authentik (OpenID Connect). Je leert één laag tegelijk bouwen, wat een break-glassaccount is, hoe OIDC werkt (redirect, code, tokens, claims) en hoe je een hangende login methodisch onderzoekt.
+> **In het kort:** we bouwden Jellyfin op media01 in drie lagen: eerst zonder login, dan achter Traefik, ten slotte met login via Authentik (OpenID Connect). Hier staat ook ons break-glassaccount, hoe OIDC werkt (redirect, code, tokens, claims) en hoe we een hangende login methodisch onderzochten.
 >
 > | | |
 > |---|---|
