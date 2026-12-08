@@ -14,12 +14,12 @@ Regels uit sectie 4.1 die hier gecontroleerd worden:
 
 Bron: [`proxmox/vm-inventory.md`](../../proxmox/vm-inventory.md).
 
-| VM      | vCPU  | RAM          | Ballooning | Disk (virtueel) | Disk werkelijk gebruikt (2026-12-08) |
-| ------- | ----- | ------------ | ---------- | --------------- | ------------------------------------ |
-| edge01  | 1     | 1,5 GiB      | (na te kijken) | 10 GiB      | 4,97 GiB                             |
-| media01 | 2     | 5,5 GiB      | uit        | 28 GiB          | 8,40 GiB                             |
-| game01  | 2     | 3,5 GiB      | uit        | 12 GiB (Discard) | 2,83 GiB                            |
-| **Totaal** | **5** | **10,5 GiB** |        | **50 GiB**      | **16,2 GiB**                         |
+| VM         | vCPU  | RAM          | Ballooning | Disk (virtueel)  | Disk werkelijk gebruikt (2026-12-08) |
+| ---------- | ----- | ------------ | ---------- | ---------------- | ------------------------------------ |
+| edge01     | 1     | 1,5 GiB      | uit        | 10 GiB           | 4,97 GiB                             |
+| media01    | 2     | 5,5 GiB      | uit        | 28 GiB           | 8,40 GiB                             |
+| game01     | 2     | 3,5 GiB      | uit        | 12 GiB (Discard) | 2,83 GiB                             |
+| **Totaal** | **5** | **10,5 GiB** |            | **50 GiB**       | **16,2 GiB**                         |
 
 ## Meting op de host (2026-12-08, alle drie VM's actief)
 
@@ -32,24 +32,24 @@ zfs list -o name,used,avail,refer
 cat /sys/module/zfs/parameters/zfs_arc_max
 ```
 
-| Onderdeel                       | Betekenis                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------- |
-| `free -h`                       | RAM en swap van de host, in leesbare eenheden                                      |
-| `pvesm status`                  | opslag zoals Proxmox ze ziet (totaal, gebruikt, vrij per opslag)                   |
-| `zfs list -o name,used,avail,refer` | alle ZFS-datasets en VM-disks met hun **werkelijk** gebruikte ruimte           |
-| `zfs_arc_max`                   | maximale grootte (bytes) van de ZFS-leescache (ARC) in het RAM van de host         |
+| Onderdeel                           | Betekenis                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `free -h`                           | RAM en swap van de host, in leesbare eenheden                              |
+| `pvesm status`                      | opslag zoals Proxmox ze ziet (totaal, gebruikt, vrij per opslag)           |
+| `zfs list -o name,used,avail,refer` | alle ZFS-datasets en VM-disks met hun **werkelijk** gebruikte ruimte       |
+| `zfs_arc_max`                       | maximale grootte (bytes) van de ZFS-leescache (ARC) in het RAM van de host |
 
 Resultaat:
 
-| Meting                     | Waarde                                                            |
-| -------------------------- | ----------------------------------------------------------------- |
-| RAM host                   | 13 GiB totaal, 8,2 GiB gebruikt, **5,5 GiB beschikbaar**          |
-| Swap host                  | **0** (geen swap)                                                 |
-| ZFS-pool `rpool`           | 26,4 GiB gebruikt + 45,3 GiB vrij = **±71,7 GiB (±77 GB)**        |
-| waarvan Proxmox zelf (`rpool/ROOT`) | 9,42 GiB                                                 |
-| waarvan VM-disks (`rpool/data`)     | 16,2 GiB                                                 |
-| waarvan ISO's/templates (`local`)   | 0,76 GiB                                                 |
-| ZFS ARC maximum            | 1 421 869 056 bytes = **1,32 GiB** (±10 % van het RAM, Proxmox-standaard) |
+| Meting                              | Waarde                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| RAM host                            | 13 GiB totaal, 8,2 GiB gebruikt, **5,5 GiB beschikbaar**                  |
+| Swap host                           | **0** (geen swap)                                                         |
+| ZFS-pool `rpool`                    | 26,4 GiB gebruikt + 45,3 GiB vrij = **±71,7 GiB (±77 GB)**                |
+| waarvan Proxmox zelf (`rpool/ROOT`) | 9,42 GiB                                                                  |
+| waarvan VM-disks (`rpool/data`)     | 16,2 GiB                                                                  |
+| waarvan ISO's/templates (`local`)   | 0,76 GiB                                                                  |
+| ZFS ARC maximum                     | 1 421 869 056 bytes = **1,32 GiB** (±10 % van het RAM, Proxmox-standaard) |
 
 Let op: `pvesm status` toont voor `local-zfs` maar 61,5 GiB totaal, omdat die opslag alleen `rpool/data` telt (gebruikt + vrij), niet het besturingssysteem van Proxmox. De volledige pool is ±72 GiB, dus de 75 GB uit de opdracht klopt ongeveer.
 
@@ -61,13 +61,13 @@ Let op: `pvesm status` toont voor `local-zfs` maar 61,5 GiB totaal, omdat die op
 
 ### RAM: binnen budget, maar krap bij volledig gebruik
 
-| Post                                         | GiB         |
-| -------------------------------------------- | ----------- |
-| VM's samen (vast, ballooning uit)            | 10,5        |
-| ZFS ARC (maximum)                            | 1,3         |
-| Proxmox zelf + QEMU-overhead per VM (schatting) | ±1,0 - 1,5 |
-| **Totaal in het slechtste geval**            | **±12,8 - 13,3** |
-| Beschikbaar op de host                       | 13          |
+| Post                                            | GiB              |
+| ----------------------------------------------- | ---------------- |
+| VM's samen (vast, ballooning uit)               | 10,5             |
+| ZFS ARC (maximum)                               | 1,3              |
+| Proxmox zelf + QEMU-overhead per VM (schatting) | ±1,0 - 1,5       |
+| **Totaal in het slechtste geval**               | **±12,8 - 13,3** |
+| Beschikbaar op de host                          | 13               |
 
 - Nu is er 5,5 GiB beschikbaar, omdat een VM pas echt RAM van de host gebruikt als ze het aanraakt. Na verloop van tijd vult Linux in elke VM het geheugen met cache, en dan loopt het gebruik op de host op tot de volledige toewijzing.
 - Er is **geen swap**. Raakt het RAM van de host op, dan stopt de OOM-killer van de host een VM (meestal de grootste: media01). De regel "niet laten swappen" is dus nageleefd, maar de marge is klein.
@@ -82,10 +82,10 @@ Maatregelen:
 
 ### Opslag: nu ruim, theoretisch onder de grens
 
-| Scenario                                    | Vrij in de pool                         |
-| ------------------------------------------- | --------------------------------------- |
-| Nu (2026-12-08)                             | **45,3 GiB** (> 15 GB: OK)              |
-| Alle VM-disks helemaal vol (50 GiB)         | 45,3 - (50 - 16,2) = **±11,5 GiB** (< 15 GB) |
+| Scenario                            | Vrij in de pool                              |
+| ----------------------------------- | -------------------------------------------- |
+| Nu (2026-12-08)                     | **45,3 GiB** (> 15 GB: OK)                   |
+| Alle VM-disks helemaal vol (50 GiB) | 45,3 - (50 - 16,2) = **±11,5 GiB** (< 15 GB) |
 
 - De VM-disks zijn **thin provisioned**: een disk neemt pas ruimte in als de VM ze vult. Daarom past er meer virtuele disk dan er fysiek vrij is.
 - Het slechtste geval is onrealistisch: media01 bevat maximaal 1 GB testmedia, en edge01 en game01 hebben weinig data. Toch documenteren we het als **risico**: zonder Discard geeft een VM verwijderde blokken niet terug, zodat het gebruik alleen maar stijgt.
@@ -107,16 +107,43 @@ zfs list -o name,used,avail rpool
 qm list
 ```
 
-| Onderdeel   | Betekenis                                                  |
-| ----------- | ---------------------------------------------------------- |
-| `free -h`   | kolom `available` moet ruim boven 1 GiB blijven            |
-| `zfs list`  | `avail` van `rpool` moet boven 15 GB (en liefst 20 GiB) blijven |
-| `qm list`   | alle drie VM's `running`, niets onverwacht gestopt         |
+| Onderdeel  | Betekenis                                                       |
+| ---------- | --------------------------------------------------------------- |
+| `free -h`  | kolom `available` moet ruim boven 1 GiB blijven                 |
+| `zfs list` | `avail` van `rpool` moet boven 15 GB (en liefst 20 GiB) blijven |
+| `qm list`  | alle drie VM's `running`, niets onverwacht gestopt              |
 
 Daarnaast het tabblad **Summary** van de host in de Proxmox-webinterface (grafieken van CPU, RAM en IO) als schermafbeelding bij het bewijs.
 
 ## Resultaat PVE-01
 
-| Datum      | CPU | RAM                         | Opslag                     | Snapshots | Status |
-| ---------- | --- | --------------------------- | -------------------------- | --------- | ------ |
+| Datum      | CPU | RAM                                                 | Opslag        | Snapshots    | Status                               |
+| ---------- | --- | --------------------------------------------------- | ------------- | ------------ | ------------------------------------ |
 | 2026-12-08 | 5/5 | 10,5 GiB toegewezen, 5,5 GiB beschikbaar, geen swap | 45,3 GiB vrij | na te kijken | PASS (rust), meting onder last volgt |
+
+## Incident 2026-12-08 22:21: OOM-kill van media01 (toegevoegd door Kyell)
+
+Kernellog van de host:
+
+```text
+Dec 08 22:21:37 EnterpriseNetworking kernel: oom-kill:constraint=CONSTRAINT_NONE,...,global_oom,task_memcg=/qemu.slice/101.scope,task=kvm,pid=3101305,uid=0
+Dec 08 22:21:37 EnterpriseNetworking kernel: Out of memory: Killed process 3101305 (kvm) total-vm:6701028kB, anon-rss:5753912kB, ...
+```
+
+Meting op de host na herstart van media01 (22:31):
+
+| Meting                     | Waarde                                                   |
+| -------------------------- | -------------------------------------------------------- |
+| RAM host (`free -h`)       | **10 GiB totaal**, 9,3 GiB gebruikt, 1,6 GiB beschikbaar |
+| Swap                       | 0                                                        |
+| ZFS ARC (`size` / `c_max`) | 1 436 201 896 / 1 421 869 056 bytes (±1,34 / 1,32 GiB)   |
+
+|                                 | Eerdere meting (Ewoud)      | Nu           |
+| ------------------------------- | --------------------------- | ------------ |
+| RAM host totaal                 | 13 GiB                      | **10 GiB**   |
+| RAM VM's (vast, ballooning uit) | 10,5 GiB                    | 10,5 GiB     |
+| Marge                           | ±2,5 GiB min ARC en Proxmox | **negatief** |
+
+Beoordeling: **PVE-01 FAIL** zolang dit zo blijft: de VM's krijgen samen meer RAM dan de host heeft, de host heeft geen swap, dus de kernel doodt het grootste KVM-proces (media01, 5,5 GiB).
+
+Open: bij de docent nagaan of het RAM van de host bewust verlaagd is (13 -> 10 GiB). Daarna RAM per VM herzien (bv. edge01 1 GiB, media01 3,5-4 GiB, game01 2,5 GiB) zodat VM's + ARC + Proxmox zelf binnen het RAM blijven.

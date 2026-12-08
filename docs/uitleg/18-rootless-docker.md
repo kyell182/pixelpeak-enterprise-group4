@@ -1,4 +1,4 @@
-# 18 - Rootless Docker (media01)
+# 18 - Rootless Docker (media01 en edge01)
 
 ## Wat
 
@@ -253,6 +253,86 @@ Controle na de herstart (2026-12-08):
 
 **Waarom geen wachtwoord voor `dockersvc`:** een dienstaccount is geen persoon. Zonder wachtwoord (en zonder `authorized_keys`) kan niemand er rechtstreeks op inloggen; de enige weg is `sudo machinectl shell dockersvc@` vanaf een eigen account, dus met naam in de sudo-log.
 
+## edge01 (2026-12-08)
+
+Zelfde aanpak als media01, met twee verschillen: **geen data te migreren** (Traefik en CoreDNS hebben alleen config uit de repo, read-only, geen volumes, geen `.env`) en **poorten onder 1024** (80 voor Traefik, 53 voor CoreDNS).
+
+```mermaid
+flowchart LR
+    C["Laptop / tailnet"] -- ":80 HTTP<br/>:53 DNS" --> S["slirp4netns<br/>(proces van dockersvc)"]
+    S -- "bron-IP bewaard" --> T["Traefik / CoreDNS<br/>in rootless containers"]
+    T -- "X-Forwarded-For: echt IP" --> M["media01 / game01"]
+```
+
+### Fase 1 - zoals media01, plus poorten
+
+Fase 1a en 1b zoals hierboven, met `br_netfilter` en `{"userland-proxy": false}` meteen erbij en **expliciet** `systemctl --user restart docker` na de override (les van media01). Extra:
+
+```bash
+echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-rootless-poorten.conf
+sudo sysctl --system | grep unprivileged
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `net.ipv4.ip_unprivileged_port_start=53` | vanaf poort 53 mag een gewone gebruiker een poort openen (standaard pas vanaf 1024); nodig voor 53 en 80 |
+| `/etc/sysctl.d/99-rootless-poorten.conf` | blijft na herstart |
+| `sysctl --system` | alle sysctl-bestanden nu inlezen |
+
+**Afweging:** elke gebruiker op edge01 kan nu poorten 53-1023 openen (SSH 22 blijft beschermd). Op edge01 staan alleen teamaccounts, de docent en `dockersvc`; dat risico is kleiner dan een Docker-daemon als root.
+
+Controle fase 1 (2026-12-08): `port-driver=slirp4netns` meteen goed; `name=rootless`, cgroup v2; `limieten-ok`.
+
+### Fase 2 - Overschakelen
+
+```bash
+git -C /opt/pixelpeak-enterprise-group4 pull
+cd /opt/pixelpeak-enterprise-group4/edge01
+sudo docker compose down
+sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/edge01 && docker compose up -d && docker compose ps'
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `sudo docker compose down` | stopt Traefik en CoreDNS in de root-Docker (geen volumes: niets te verliezen) |
+| `machinectl shell ... docker compose up -d` | start dezelfde stack in de rootless Docker |
+
+Controle (2026-12-08):
+
+| Test | Resultaat |
+|---|---|
+| `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` | `200` |
+| `sudo ss -tulnp \| grep -E '10.20.27.131:(80\|53)'` | 80/tcp, 53/tcp en 53/udp door `slirp4netns` |
+| `Resolve-DnsName join.pixelpeak.test -Server 10.20.27.131` (laptop) | `10.20.27.131`: DNS over UDP werkt via slirp4netns |
+| `docker logs traefik --tail 5` na bezoek vanaf laptop | client `10.21.2.100` (laptop) in het toegangslog: Traefik ziet het echte IP |
+
+### Fase 4 - Root-Docker uitschakelen en herstarttest
+
+```bash
+sudo systemctl disable --now docker.service docker.socket containerd.service
+sudo reboot
+```
+
+Na de herstart (2026-12-08): `traefik` Up (healthy) en `coredns` Up, vanzelf gestart via linger en `restart: unless-stopped`.
+
+| Test na herstart | Resultaat |
+|---|---|
+| `systemctl is-enabled docker.service docker.socket containerd.service` | 3x `disabled` |
+| `sudo passwd -S dockersvc` | `dockersvc L ...` (vergrendeld) |
+| `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` | eerst `504`, ook edge01 -> media01:8081 rechtstreeks gaf geen antwoord; enkele minuten later `200` |
+
+**Oorzaak `504`:** media01 lag op dat moment af (oorzaak nog te achterhalen, zie proceslog). Niet veroorzaakt door rootless op edge01: ook rechtstreeks vanaf de host edge01 kwam er geen antwoord. Toen media01 terug was: `200`. Stabiliteit controleren met een herhaalde test:
+
+```bash
+for i in $(seq 20); do curl -s -o /dev/null -w "%{http_code} " --max-time 5 -H "Host: join.pixelpeak.test" http://10.20.27.131/; done; echo
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `for i in $(seq 20); do ...; done` | 20 keer na elkaar |
+| `-w "%{http_code} "` | alleen de statuscode, met een spatie ertussen |
+| `--max-time 5` | elke poging stopt na 5 seconden |
+
 ## Waarom
 
 - **Kleinste rechten**: de daemon heeft geen root meer; een uitbraak uit een container geeft alleen de rechten van `dockersvc`.
@@ -269,3 +349,4 @@ Controle na de herstart (2026-12-08):
 - Na `dockerd-rootless-setuptool.sh install` een override toevoegen: daarna **`systemctl --user restart docker`**, `enable --now` herstart niet. Controle: `ps -eo args | grep -o 'port-driver=[a-z0-9]*'`.
 - slirp4netns alleen is niet genoeg voor het bron-IP: ook `"userland-proxy": false` (+ `br_netfilter`).
 - Bron-IP testen vanaf een ander toestel, niet vanaf media01 zelf.
+- Tailscale op edge01 (fase 5 van blok 1): Traefik moet op het Tailscale-IP luisteren. De rootless Docker is een **gebruikersdienst** en kan niet zomaar `After=tailscaled.service` krijgen. Mogelijke oplossing: luisteren op `0.0.0.0` met firewallregels, of de rootless dienst laten wachten tot het Tailscale-IP bestaat. Uitwerken met Ewoud.

@@ -228,3 +228,28 @@
 - Listeners edge01 na Traefik en CoreDNS: alleen `22` (sshd), `10.20.27.131:80` en `10.20.27.131:53` UDP/TCP. Zie `docs/network/listeners.md`.
 - Browsertest via de naam (2026-12-08): op de beheer-pc een NRPT-regel `.pixelpeak.test` -> `10.20.27.131` (split DNS in Windows, geen hosts-bestand). `join` `200` met security headers en `Server: nginx` zonder versie, `auth` `302` naar de login, `jellyfin` `302`, `admin` `404` van Authentik (fail-closed); in de browser OK. CoreDNS-log: vragen van `10.21.2.100`; Traefik-log: `join@file`, `auth@file`, `admin@file`. WebSocket van Authentik (`/ws/client/`) gaat door Traefik.
 - Nog te doen: NRPT-regel weghalen vóór fase 5; Split DNS via Tailscale (fase 5); Jellyfin-WebSocket (`101`) na een Jellyfin-account.
+
+### 2026-12-08 - Rootless Docker op edge01
+
+- Zelfde aanpak als media01 (uitleg 18), afgestemd met Ewoud. Geen data te migreren (alleen config uit de repo).
+- Extra: `net.ipv4.ip_unprivileged_port_start=53` (poorten 53 en 80 als gewone gebruiker); `br_netfilter` en `userland-proxy: false` meteen ingesteld; daemon expliciet herstart na de override -> `port-driver=slirp4netns` meteen goed.
+- Overschakeling: rootful `down`, rootless `up -d`. Controle: join via Traefik `200`; 80/tcp, 53/tcp+udp door slirp4netns; DNS vanaf laptop OK; Traefik-toegangslog toont laptop-IP `10.21.2.100`.
+- Root-Docker uitgeschakeld (3x disabled), `dockersvc` vergrendeld, herstarttest: Traefik healthy, CoreDNS up.
+- Kort na de herstart `504`: media01 lag af (ook rechtstreeks edge01 -> media01:8081 geen antwoord). Toen media01 terug was: `200`. Oorzaak van de uitval van media01 nog na te gaan.
+- Nog voor Ewoud: Traefik op het Tailscale-IP met rootless (startvolgorde t.o.v. `tailscaled`).
+
+### 2026-12-08 - Incident: media01 harde stop (±22:20)
+
+- Symptoom: Traefik gaf `504` voor `join.pixelpeak.test`; ook edge01 rechtstreeks naar media01:8081 kreeg geen antwoord.
+- `last -x`: opstart van 17:14 eindigt met **`crash`** (geen shutdown); nieuwe opstart om 22:25.
+- `sudo journalctl -b -1`: laatste regel 22:17:01 (cron), daarna niets: geen shutdown, geen kernelfout, geen OOM **in** de VM. Om 22:19 draaide media01 nog (Traefik-log: join `200`).
+- Conclusie: de VM is **van buitenaf** gestopt (Proxmox: Stop/Reset, of de host doodde het KVM-proces). Te controleren: Proxmox Task History van VM 101 en het kernellog van de host (`oom`). Vermoeden: geheugentekort op de host (14 GiB, geen swap, ZFS-ARC; media01 is de grootste VM met 5,5 GB).
+- Herstel: media01 opnieuw gestart; rootless stack kwam vanzelf op; join via Traefik weer `200`.
+- Bijvangst (positief bewijs): `dockersvc : user NOT in sudoers` om 17:31: het dienstaccount kan geen sudo gebruiken.
+- **Oorzaak bevestigd** (kernellog van de Proxmox-host): `22:21:37 Out of memory: Killed process 3101305 (kvm)`, cgroup `/qemu.slice/101.scope` (= media01), anon-rss 5 753 912 kB. De OOM-killer van de **host** heeft media01 gedood.
+  - Proxmox Task History: geen Stop/Reset van VM 101 tussen 18:02 en 22:25; om 22:25:21 `VM 101 - Start` (handmatig herstart). Bewijs: `2026-12-08-proxmox-task-history-media01.png`.
+  - Host na herstart: `free -h` -> **10 GiB totaal**, 9,3 GiB gebruikt, 1,6 GiB beschikbaar, **geen swap**; ZFS ARC 1,34 GiB (max 1,32 GiB).
+  - Let op: Ewoud mat eerder vandaag **13 GiB** totaal (`docs/architecture/resource-budget.md`). Het RAM van de host is dus verkleind (Proxmox-host zelf is van de docent).
+  - Gevolg: 10,5 GiB toegewezen aan de VM's (ballooning uit) + ZFS ARC + Proxmox zelf > 10 GiB -> geheugenovercommit; de grootste VM (media01) wordt gedood.
+  - Actie: docent vragen of het RAM van de host bewust verlaagd is; met Ewoud het resourcebudget herzien (PVE-01). Niets aangepast op de host.
+  - 22:35: melding met bewijs en vraag verstuurd naar de docent (bewust verlaagd? anders RAM van de VM's verkleinen). Wacht op antwoord.

@@ -6,5 +6,8 @@ http:
     security-headers:
       headers:
         contentTypeNosniff: true                         # X-Content-Type-Options: nosniff
-        frameDeny: true                                  # X-Frame-Options: DENY (geen clickjacking)
+        # X-Frame-Options: SAMEORIGIN i.p.v. DENY (2026-12-08, Kyell): de SSO-plugin van Jellyfin laadt na
+        # de login Jellyfin zelf in een iframe van hetzelfde domein om de sessie op te slaan. Met DENY bleef
+        # de login hangen op "Logging in...". SAMEORIGIN blokkeert nog steeds elke andere site (clickjacking).
+        customFrameOptionsValue: "SAMEORIGIN"
         referrerPolicy: "strict-origin-when-cross-origin"

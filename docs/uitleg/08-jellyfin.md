@@ -293,3 +293,53 @@ sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-gro
 ```
 
 Resultaat Known proxies (2026-12-08): `10.20.27.131` ingesteld via `http://jellyfin.pixelpeak.test` (eerste toegang via Traefik, met tijdelijke hosts-regel op de laptop). Bewijs: `2026-12-08-jellyfin-known-proxies.png`. LAN-netwerken leeg gelaten: Jellyfin behandelt dan alle RFC1918-adressen als lokaal.
+
+### OIDC via Authentik instellen (2026-12-08)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant J as Jellyfin + SSO-plugin
+    participant A as Authentik (pp-jellyfin-oidc)
+    B->>J: /sso/OID/start/authentik
+    J-->>B: doorsturen naar Authentik (authorize)
+    B->>A: inloggen (+ TOTP indien ingesteld)
+    A->>A: binding: lid van pp-media-users?
+    A-->>B: redirect naar /sso/OID/redirect/authentik met code
+    B->>J: code
+    J->>A: code + client secret -> tokens (via extra_hosts naar Traefik)
+    J->>J: claim groups bevat pp-media-users? -> account + map Films
+    J-->>B: ingelogd
+```
+
+**Authentik** (Applications -> New Application):
+
+| Veld | Waarde | Waarom |
+|---|---|---|
+| Application | `jellyfin`, slug `jellyfin`, Launch URL `http://jellyfin.pixelpeak.test` | slug komt in de OIDC-adressen |
+| Provider | OAuth2/OpenID, `pp-jellyfin-oidc` | |
+| Authorization flow | `default-provider-authorization-implicit-consent` | interne app, geen toestemmingsscherm |
+| Client type | Confidential | Jellyfin is een server en kan een secret bewaren |
+| Redirect URI | **strict** `http://jellyfin.pixelpeak.test/sso/OID/redirect/authentik` (één keer) | geen wildcard |
+| Signing key | authentik Self-signed Certificate | ondertekende tokens |
+| Binding | alleen groep `pp-media-users` | eerste controle: wie mag de app gebruiken |
+
+**Jellyfin** (Plug-ins -> SSO Authentication -> provider `authentik`):
+
+| Veld | Waarde | Waarom |
+|---|---|---|
+| Name | `authentik` | moet gelijk zijn aan het einde van de redirect URI |
+| OpenID Endpoint | `http://auth.pixelpeak.test/application/o/jellyfin/` | plugin haalt daar `.well-known/openid-configuration` |
+| Client ID / secret | uit Authentik | **secret nooit in Git/docs/screenshots** |
+| Enabled, Enable Authorization by Plugin | aan | |
+| Enabled Folders | alleen **Films** (niet All Folders) | kleinste rechten |
+| Roles | `pp-media-users` | tweede controle, in Jellyfin zelf |
+| Admin Roles | leeg | niemand wordt beheerder via SSO; beheer via break-glass |
+| Role Claim | `groups` | daarin zet Authentik de groepen |
+| Disable OpenID HTTPS Discovery | **aan** | labo draait op http; zonder dit weigert de plugin |
+| Do Not Validate OpenID Endpoints | **uit** | niet nodig (alles op `auth.pixelpeak.test`); minder uitzonderingen = veiliger |
+| Scheme Override | `http` | terug-URL met http, gelijk aan de redirect URI |
+
+Daarna Jellyfin herstarten (de plugin leest de instellingen bij het opstarten). Bewijs: `2026-12-08-authentik-jellyfin-binding.png`, `2026-12-08-jellyfin-sso-config.png`.
+
+**Waarom twee controles (Authentik-binding én Roles in Jellyfin):** defense in depth. Wordt de binding in Authentik per ongeluk verwijderd, dan houdt Jellyfin nog steeds iedereen zonder `pp-media-users` buiten.
