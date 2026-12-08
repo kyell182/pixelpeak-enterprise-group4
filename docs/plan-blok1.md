@@ -255,6 +255,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 | Risico | Maatregel |
 |---|---|
 | Jezelf buitensluiten met de firewall | Proxmox-console open, automatische rollback bij eerste test |
+| Beheer-pc en testers komen via de school-VPN binnen als `10.21.2.100` (NAT, gedeeld door alle VPN-gebruikers; gemeten 2026-12-08) | firewall: beheer-SSH ook vanaf `10.21.2.100` toelaten (lockout voorkomen), maar niet als identiteit gebruiken (sleutels doen dat); CoreDNS-view: `100.64.0.0/10` blijft uniek voor Tailscale; overlap Tailscale/school-VPN (beide `100.x`) op de pc testen in fase 5 |
 | `flush ruleset` wist Docker- en Tailscale-regels | alleen eigen tabel `inet pixelpeak` beheren |
 | Docker-poorten omzeilen de `input`-keten | prerouting-keten of DOCKER-USER, en altijd negatief testen vanaf een client |
 | Traefik/CoreDNS starten vóór Tailscale-IP bestaat | systemd-afhankelijkheid Docker na tailscaled; testen na reboot |

@@ -1,0 +1,24 @@
+# Jellyfin: media, login later via Authentik OIDC (opdracht 6.8).
+# Backend: Jellyfin op media01, alleen bereikbaar vanaf edge01 (firewall, fase 4).
+# WebSockets werken standaard in Traefik (Upgrade-header wordt doorgegeven).
+# In Jellyfin: Known proxies = 10.20.27.131 (Kyell), zodat Jellyfin X-Forwarded-For vertrouwt.
+
+http:
+  routers:
+    jellyfin:
+      rule: "Host(`jellyfin.pixelpeak.test`)"
+      entryPoints:
+        - web-lan
+      service: jellyfin
+      # Opdracht 6.5: geen gevoelige Jellyfin-URL's of tokens onnodig bewaren.
+      # Jellyfin zet tokens in de URL (bv. ?api_key=...); de accesslog bewaart het volledige pad.
+      # Daarom geen accesslog voor deze router. Fouten blijven zichtbaar in de Traefik-log
+      # (level INFO/ERROR) en in de eigen log van Jellyfin.
+      observability:
+        accessLogs: false
+
+  services:
+    jellyfin:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.132:8096"

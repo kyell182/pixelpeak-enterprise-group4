@@ -150,7 +150,7 @@ Wie mag dit? Alleen wie `sudo` heeft op game01 (Ewoud, kyell, docent). Er zijn g
 | `whitelist remove` + speler online | speler verwijderd van de server | OK: `Removed … from the whitelist`, meteen gevolgd door `… lost connection: You are not white-listed on this server!` (door `enforce-whitelist`, zonder herstart); `kick` daarna: `No player was found` (2026-12-08) |
 | Wereld blijft na `docker compose restart` | bouwwerk op dezelfde coördinaten, `whitelist.json` ongewijzigd | OK (2026-12-08) |
 | Echte join met gelicentieerde client (MC-01) | binnen | OK lokaal via `10.20.27.133` (2026-12-08, Ewoud, eigen Java-licentie) |
-| Naam niet op whitelist (echt Java-account, ander labsubnet `10.21.x`) | `You are not white-listed on this server!` | OK: `Disconnecting … : You are not white-listed on this server!` in de log (2026-12-08) |
+| Naam niet op whitelist (echt Java-account, via de school-VPN: bron `10.21.2.100`) | `You are not white-listed on this server!` | OK: `Disconnecting … : You are not white-listed on this server!` in de log (2026-12-08) |
 | Via Tailscale (VPN-02, VPN-03) | playtester binnen, media-only geen verbinding | fase 5 |
 
 ## Valkuilen
