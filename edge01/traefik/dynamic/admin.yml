@@ -1,0 +1,19 @@
+# Adminapp: alleen IT met TOTP (opdracht 6.9).
+# Toegang: forward auth via Authentik; groep pp-it-admins + MFA worden in Authentik afgedwongen (Kyell).
+# Backend: whoami op media01, alleen bereikbaar vanaf edge01 (firewall, fase 4).
+
+http:
+  routers:
+    admin:
+      rule: "Host(`admin.pixelpeak.test`)"
+      entryPoints:
+        - web-lan
+      service: admin
+      middlewares:
+        - protected
+
+  services:
+    admin:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.132:8082"

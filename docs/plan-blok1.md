@@ -110,13 +110,13 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 - [ ] Na de `auth`-route: Kyell zet de Base URL van Authentik van `http://10.20.27.132:9000` naar `http://auth.pixelpeak.test` (nodig voor OIDC en forward auth).
 
-- [ ] `edge01/compose.yml` met `traefik:v3.x` (vaste tag), poort `10.20.27.131:80:80`, config read-only gemount, geen Docker-socket (file provider volstaat), `mem_limit`, healthcheck (`traefik healthcheck --ping`).
-- [ ] `edge01/traefik/traefik.yml`: entrypoint `web-lan`, file provider op `/etc/traefik/dynamic/`, `log.level: INFO`, `accessLog` aan (headers `Authorization`/`Cookie` droppen), `api.dashboard: true`, **`api.insecure: false`**, `ping`.
-- [ ] `edge01/traefik/dynamic/join.yml`: router ``Host(`join.pixelpeak.test`)`` -> `http://10.20.27.132:8081`, middleware `security-headers` (nosniff, frameDeny, referrer-policy).
-- [ ] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam.
-- [ ] Daarna routes `auth` -> `:9000` en `jellyfin` -> `:8096` zodra Kyell ze gestart heeft. Jellyfin: WebSockets werken standaard in Traefik; controleren met de browser-devtools (`101 Switching Protocols`).
-- [ ] Foutroute oefenen: backend bewust fout zetten, in de logs (`docker compose logs traefik`, accesslog: `502`/`404`, `RouterName`) methodisch terugvinden -> notitie voor het incidentrapport.
-- Bestanden: `docs/uitleg/NN-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
+- [x] `edge01/compose.yml` met `traefik:v3.x` (vaste tag), poort `10.20.27.131:80:80`, config read-only gemount, geen Docker-socket (file provider volstaat), `mem_limit`, healthcheck (`traefik healthcheck --ping`).
+- [x] `edge01/traefik/traefik.yml`: entrypoint `web-lan`, file provider op `/etc/traefik/dynamic/`, `log.level: INFO`, `accessLog` aan (headers `Authorization`/`Cookie` droppen), `api.dashboard: true`, **`api.insecure: false`**, `ping`.
+- [x] `edge01/traefik/dynamic/join.yml`: router ``Host(`join.pixelpeak.test`)`` -> `http://10.20.27.132:8081`, middleware `security-headers` (nosniff, frameDeny, referrer-policy).
+- [ ] Test eerst met `curl -H "Host: join.pixelpeak.test" http://10.20.27.131/` (geen DNS nodig), daarna via naam. *(curl OK 2026-12-08; via naam: browsertest met hosts-bestand volgt)*
+- [ ] *(routes actief: auth 302, jellyfin 302 op 2026-12-08; WebSocket-test volgt)* Daarna routes `auth` -> `:9000` en `jellyfin` -> `:8096` zodra Kyell ze gestart heeft. Jellyfin: WebSockets werken standaard in Traefik; controleren met de browser-devtools (`101 Switching Protocols`).
+- [ ] *(echt geval gelogd: `502` op 2026-12-08, zie proceslog; oefening met valse backend nog te doen)* Foutroute oefenen: backend bewust fout zetten, in de logs (`docker compose logs traefik`, accesslog: `502`/`404`, `RouterName`) methodisch terugvinden -> notitie voor het incidentrapport.
+- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/18-traefik.md`, `docs/access/reverse-proxy.md` (routes, entrypoints, middlewares, waarom static/dynamic gescheiden).
 - Controle: `PRX-01` (deels), `WEB-01` (lokaal deel).
 
 ### Fase 3 - Interne DNS op edge01 (±2 u)
@@ -255,6 +255,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 | Risico | Maatregel |
 |---|---|
 | Jezelf buitensluiten met de firewall | Proxmox-console open, automatische rollback bij eerste test |
+| Beheer-pc en testers komen via de school-VPN binnen als `10.21.2.100` (NAT, gedeeld door alle VPN-gebruikers; gemeten 2026-12-08) | firewall: beheer-SSH ook vanaf `10.21.2.100` toelaten (lockout voorkomen), maar niet als identiteit gebruiken (sleutels doen dat); CoreDNS-view: `100.64.0.0/10` blijft uniek voor Tailscale; overlap Tailscale/school-VPN (beide `100.x`) op de pc testen in fase 5 |
 | `flush ruleset` wist Docker- en Tailscale-regels | alleen eigen tabel `inet pixelpeak` beheren |
 | Docker-poorten omzeilen de `input`-keten | prerouting-keten of DOCKER-USER, en altijd negatief testen vanaf een client |
 | Traefik/CoreDNS starten vóór Tailscale-IP bestaat | systemd-afhankelijkheid Docker na tailscaled; testen na reboot |

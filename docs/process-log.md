@@ -172,7 +172,7 @@
 
 - Beslissing (2026-12-08): whitelist niet meer via `WHITELIST` in `.env` + `SYNCHRONIZE`, maar live in `/data/whitelist.json` via de serverconsole (`mc-send-to-console whitelist add|remove`). Reden: toevoegen zonder herstart, en een ongeldige naam (bv. een Bedrock-/Xbox-gamertag met spaties) liet de server met de oude werkwijze in een herstartlus gaan. `.env` is op game01 niet meer nodig.
 
-- Tests fase 6 (lokaal, 2026-12-08): eigen join OK; tweede speler (echt Java-account, vanaf ander labsubnet `10.21.x`) geweigerd met `You are not white-listed`; live `whitelist add` -> meteen binnen zonder herstart; live `whitelist remove` -> meteen gekickt door `enforce-whitelist`; wereld en `whitelist.json` blijven na `docker compose restart`. Fout onderweg: `mc-send-to-console` werkt alleen met `docker exec --user 1000` (anders `Exec needs to be run with user ID 1000` en gebeurt er niets). Tailscale-deel (VPN-02, VPN-03, MC-02) volgt in fase 5.
+- Tests fase 6 (lokaal, 2026-12-08): eigen join OK; tweede speler (echt Java-account, via de school-VPN, in het lab gezien als `10.21.2.100`) geweigerd met `You are not white-listed`; live `whitelist add` -> meteen binnen zonder herstart; live `whitelist remove` -> meteen gekickt door `enforce-whitelist`; wereld en `whitelist.json` blijven na `docker compose restart`. Fout onderweg: `mc-send-to-console` werkt alleen met `docker exec --user 1000` (anders `Exec needs to be run with user ID 1000` en gebeurt er niets). Tailscale-deel (VPN-02, VPN-03, MC-02) volgt in fase 5.
 
 ### 2026-12-08 - Rootless Docker op media01
 
@@ -185,3 +185,23 @@
   - Fix: `br_netfilter` laden (persistent), `{"userland-proxy": false}` in `~dockersvc/.config/docker/daemon.json`, daemon herstart, containers opnieuw aangemaakt.
   - Postcheck: `port-driver=slirp4netns`, vanaf edge01 `RemoteAddr 10.20.27.131` -> OK.
 - Nog te doen: browsercontrole data, `ss -tlnp`, fase 4 (rootful uitschakelen), fase 5 (hardening per container), back-ups in `/var/tmp/pp-migratie` verwijderen.
+
+### 2026-12-08 - Traefik op edge01 en bronadres via de school-VPN (Ewoud)
+
+- Traefik `v3.8.1` gestart vanuit `/opt/pixelpeak-enterprise-group4/edge01`: `(healthy)`, alleen `10.20.27.131:80`. Tests via IP met `curl -H "Host: ..."`: `join.pixelpeak.test` -> `200` met de drie security headers (centraal op het entrypoint), onbekende host -> `404`, intern entrypoint `:8080` niet bereikbaar (`exit 7`). Accesslog toont router `join@file` en backend `http://10.20.27.132:8081`.
+- Pull als Ewoud op edge01 faalde eerst (`.git/FETCH_HEAD: Permission denied`): Ewoud zat al in de groep `pixelpeak`, maar de sessie was ouder. Opgelost door opnieuw in te loggen. Persoonlijke deploy key in `~/.ssh` verwijderd.
+- Bevinding: de beheer-pc bereikt het lab via de VPN van school (interface `wt0`, adres `100.78.180.75`), maar komt in het lab binnen als **`10.21.2.100`** (NAT door de VPN-server). Ook de tweede Minecraft-tester kwam van dat adres: alle gebruikers van de school-VPN delen het. Docker bewaart het echte bronadres (Traefik ziet `10.21.2.100`, geen `172.x`).
+  - Gevolgen: firewallregels op bronadres onderscheiden geen gebruikers achter de school-VPN; beheer-SSH moet `10.21.2.100` toelaten (anders lockout), de bescherming komt van de SSH-sleutels. De CoreDNS-view op `100.64.0.0/10` ziet school-VPN-gebruikers niet als tailnet. Overlap van Tailscale en de school-VPN (allebei `100.x`) op dezelfde pc nog te testen (fase 5).
+
+### 2026-12-08 - Traefik: alle routes en forward auth (Ewoud)
+
+- Routes toegevoegd in `edge01/traefik/dynamic/`: `auth` (-> `:9000`), `jellyfin` (-> `:8096`, `observability.accessLogs: false` omdat Jellyfin tokens in de URL zet), `admin` (-> `:8082`), `map` (-> game01 `:8080`), `dashboard` (`api@internal`). De laatste drie achter de middleware-ketting `protected`: eerst `X-authentik-*` van de client wissen (tegen spoofing), dan `forwardAuth` naar de embedded outpost van Authentik. Router `protected-outpost` (prioriteit 100) voor het pad `/outpost.goauthentik.io/`. Gebaseerd op workshop Ch10.
+- Incident: `auth` en `jellyfin` gaven `502 Bad Gateway`.
+  - Symptoom: `502` via Traefik; `join` werkte wel. Rechtstreeks vanaf edge01 naar `10.20.27.132:9000` en `:8096`: geen verbinding (`exit 7`).
+  - Oorzaak: de containers op media01 waren aan het herstarten (werk van Kyell). Geen fout in Traefik: de accesslog toonde de juiste router en backend-URL.
+  - Oplossing: wachten tot de containers `healthy` waren; geen wijziging aan Traefik.
+  - Postcheck: `auth` -> `302` naar de login, `jellyfin` -> `302` naar `/web/` (en geen regel in de accesslog, zoals bedoeld).
+  - Les: bij een `502` eerst de backend rechtstreeks testen vanaf edge01; de accesslog zegt welke router en welke backend.
+- Fail-closed bewezen: `admin`, `map` en `traefik` geven `404` met `X-Powered-By: authentik` (er is nog geen provider in Authentik); ook met een valse `X-authentik-username`-header. Accesslog: router ingevuld, backend `"-"`: de backend kreeg niets.
+- Waarschuwing `maxResponseBodySize is set to -1` bij elke beveiligde aanvraag -> `maxResponseBodySize: 1048576` in `forward-auth.yml`; na `git pull` (live herladen) weg.
+- Uitleg: `docs/uitleg/18-traefik.md`. Nog te doen: browsertest via naam (hosts-bestand tot CoreDNS), Jellyfin WebSocket (`101`), in Authentik Base URL + Known proxies in Jellyfin (Kyell), providers voor forward auth (fase 8).

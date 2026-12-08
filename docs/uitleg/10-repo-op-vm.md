@@ -265,7 +265,7 @@ sudo docker volume ls
 
 | VM | Datum | Resultaat |
 |---|---|---|
-| edge01 | 2026-12-08 | clone OK; rechten, ACL en `sharedRepository` OK; pull als kyell OK. Pull als Ewoud: te testen |
+| edge01 | 2026-12-08 | clone OK; rechten, ACL en `sharedRepository` OK; pull als kyell OK. Pull als Ewoud OK (2026-12-08, na opnieuw inloggen; eerst `FETCH_HEAD: Permission denied` omdat de sessie de groep nog niet kende). Persoonlijke sleutel Ewoud verwijderd |
 | media01 | 2026-12-08 | clone OK, rechten/ACL OK, `.env` gekopieerd (root, 600, identiek); containers overgezet: `down` in de oude map (zonder `-v`), `up -d` in `/opt/.../media01`; dezelfde 4 volumes `media01_*`; alle 6 containers `healthy`; join-page `200`; mount join-page wijst naar `/opt/.../media01/join-page/site` |
 | game01 | 2026-12-08 | clone OK (Ewoud); `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`; pull als Ewoud OK; `push --dry-run` geweigerd (read only). Oude clone + sleutel in /home/Ewoud: opruimen te bevestigen. Pull als kyell: te testen |
 

@@ -1,0 +1,67 @@
+# Forward auth via de ingebouwde (embedded) outpost van Authentik op media01 (opdracht 6.9, 6.10).
+# Gebaseerd op workshop Ch10 (modeloplossing, authentik-forward + protected-outpost), aangepast:
+#  - backends op andere VM's (labadressen i.p.v. Docker-namen);
+#  - extra middleware die X-authentik-* van de client wist (tegen header-spoofing).
+#
+# Werking: Traefik vraagt voor elke aanvraag aan Authentik "mag dit?".
+#  - geen sessie       -> Authentik stuurt door naar de login op auth.pixelpeak.test
+#  - verkeerde groep   -> geweigerd
+#  - toegelaten        -> 200 + X-authentik-*-headers, Traefik stuurt door naar de backend
+#  - Authentik onbereikbaar of niet ingesteld -> geen 2xx -> Traefik weigert (fail-closed)
+
+http:
+  routers:
+    # Het outpostpad (login-callback, sign-out) moet NAAR Authentik, niet naar de backend.
+    # Hogere prioriteit dan de gewone routers, en zelf GEEN forward auth (anders lus).
+    protected-outpost:
+      rule: "(Host(`admin.pixelpeak.test`) || Host(`map.pixelpeak.test`) || Host(`traefik.pixelpeak.test`)) && PathPrefix(`/outpost.goauthentik.io/`)"
+      entryPoints:
+        - web-lan
+      priority: 100
+      service: authentik-outpost
+
+  services:
+    authentik-outpost:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.132:9000/outpost.goauthentik.io"
+
+  middlewares:
+    # 1. Wis identiteitsheaders die de client zelf meestuurt (spoofing).
+    #    Een lege waarde in customRequestHeaders verwijdert de header.
+    strip-authentik-headers:
+      headers:
+        customRequestHeaders:
+          X-authentik-username: ""
+          X-authentik-groups: ""
+          X-authentik-email: ""
+          X-authentik-name: ""
+          X-authentik-uid: ""
+          X-authentik-meta-app: ""
+          X-authentik-meta-provider: ""
+
+    # 2. Vraag Authentik of de aanvraag mag.
+    authentik-forward:
+      forwardAuth:
+        address: "http://10.20.27.132:9000/outpost.goauthentik.io/auth/traefik"
+        # Veilig hier: entrypoint web-lan vertrouwt geen X-Forwarded-* van clients
+        # (geen forwardedHeaders.trustedIPs), dus die headers komen van Traefik zelf.
+        trustForwardHeader: true
+        # Max. grootte van het antwoord van Authentik dat Traefik inleest (standaard onbeperkt -> waarschuwing).
+        # Een weigerpagina van Authentik is ±6 KB; 1 MiB is ruim en beschermt het geheugen van edge01.
+        maxResponseBodySize: 1048576
+        authResponseHeaders:
+          - X-authentik-username
+          - X-authentik-groups
+          - X-authentik-email
+          - X-authentik-name
+          - X-authentik-uid
+          - X-authentik-meta-app
+          - X-authentik-meta-provider
+
+    # Ketting voor elke beveiligde route: eerst wissen, dan controleren.
+    protected:
+      chain:
+        middlewares:
+          - strip-authentik-headers
+          - authentik-forward

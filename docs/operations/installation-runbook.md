@@ -37,6 +37,23 @@ Datum: 2026-12-03 - uitgevoerd door: Kyell
 - Docker Engine 29.10.1, Compose v5.8.1.
 - Test: `docker run --rm hello-world` OK.
 
+### Traefik (2026-12-08, Ewoud)
+
+Uitleg per stap: `docs/uitleg/18-traefik.md`; routes en status: `docs/access/reverse-proxy.md`.
+
+- Repo in `/opt/pixelpeak-enterprise-group4` (groep `pixelpeak`, uitleg 10 stap 7); `git pull` zonder `sudo`, compose met `sudo` vanuit `edge01/`.
+- `edge01/compose.yml`: `traefik:v3.8.1`, poort alleen `10.20.27.131:80`, config read-only, geen Docker-socket, `read_only`, `cap_drop: ALL` + `NET_BIND_SERVICE`, 256 MB / 0,5 CPU, healthcheck `traefik healthcheck --ping`.
+- Static config `edge01/traefik/traefik.yml` (entrypoint `web-lan`, file provider met `watch`, dashboard niet `insecure`, accesslog zonder headers).
+- Dynamic config `edge01/traefik/dynamic/`: routes join, auth, jellyfin (geen accesslog), admin, map, dashboard; forward auth naar Authentik op media01.
+- Starten: `cd /opt/pixelpeak-enterprise-group4/edge01 && sudo docker compose up -d`.
+- Route wijzigen: `git pull` volstaat (live herladen). Wijziging in `traefik.yml`: `sudo docker compose up -d --force-recreate traefik`.
+
+Controle (2026-12-08):
+
+- `sudo docker compose ps`: `traefik` `(healthy)`; `ss -tlnp`: alleen `10.20.27.131:80`.
+- `curl -sI -H "Host: join.pixelpeak.test" http://10.20.27.131/`: `200` + security headers; onbekende host `404`; `:8080` niet bereikbaar.
+- auth `302`, jellyfin `302`; admin/map/traefik geweigerd door Authentik zolang er geen provider is (fail-closed).
+
 ## media01
 
 Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.md`.
