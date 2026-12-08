@@ -47,8 +47,8 @@
 ## Nog te doen
 
 - SSH-login met wachtwoord uitschakelen (alle teamleden werken nu met een sleutel; wacht nog op de docent).
-- Docent: vragen of hij een SSH-sleutel bezorgt of de Proxmox-console gebruikt.
-- game01, Traefik, DNS, firewall en Tailscale (Ewoud, zie `docs/plan-blok1.md`).
+- ~~Docent: vragen of hij een SSH-sleutel bezorgt of de Proxmox-console gebruikt.~~ Opgelost 2026-12-07: ed25519-sleutel ontvangen en geplaatst.
+- game01 (VM + netwerk klaar op 2026-12-07; baseline, accounts, Docker en repo nog te doen), Traefik, DNS, firewall en Tailscale (Ewoud, zie `docs/plan-blok1.md`).
 
 ## 2026-12-05
 

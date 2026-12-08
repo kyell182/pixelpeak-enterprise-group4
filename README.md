@@ -42,16 +42,17 @@ edge01 en media01 zijn opgezet door Kyell, in afspraak met Ewoud (zie [proceslog
 
 ## Status
 
-Laatst bijgewerkt: 2026-12-05.
+Laatst bijgewerkt: 2026-12-08.
 
 | Onderdeel | Status |
 |---|---|
 | edge01, media01 (VM, baseline, Docker, repo) | ✅ klaar |
-| game01 | ⏳ te doen (blok 1) |
-| Uitnodigingspagina | ✅ draait op media01; Traefik-route volgt |
+| game01 | 🔧 VM 102, Debian en vast IP klaar (2026-12-07); baseline, Docker en repo bezig (blok 1) |
+| Uitnodigingspagina | ✅ draait op media01, met contactsectie; Traefik-route volgt |
 | Jellyfin | ✅ draait, direct play OK; Traefik + OIDC volgen |
 | Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05 (deel 1), IAM-06 (Authentik-deel) PASS |
 | Adminapp | ✅ container draait; forward auth + TOTP volgen |
+| Docenttoegang | ✅ SSH-sleutel op edge01 + media01, Authentik-account, GitHub; game01 volgt |
 | Tailscale, DNS, Traefik, firewall | ⏳ te doen (blok 1) |
 | Minecraft, wereldkaart | ⏳ te doen (blok 1) |
 

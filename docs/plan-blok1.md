@@ -89,16 +89,16 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 0 - Toegang en voorbereiding (±1 u)
 
-- [ ] Eerste login op edge01 en media01 met het tijdelijke wachtwoord, eigen wachtwoord kiezen, **eigen SSH-sleutel** plaatsen (uitleg 05). Daarna kan Kyell `PasswordAuthentication no` zetten.
+- [x] Eerste login op edge01 en media01 met het tijdelijke wachtwoord, eigen wachtwoord kiezen, **eigen SSH-sleutel** plaatsen (uitleg 05). Daarna kan Kyell `PasswordAuthentication no` zetten.
 - [ ] Opgave + Ch5-Ch10 workshops doorlezen voor de onderdelen van blok 1 (Ch6 Split DNS/policy, Ch7 padanalyse, Ch8 Traefik, Ch10 forward auth).
 - [ ] Takenbord (GitHub Projects of issues) met één issue per stap hieronder; ADR's als issue of bestand.
 - [ ] Afspraken met Kyell (zie §6): wie is Tailscale-beheerder, wie maakt de deploy key voor game01 (Kyell is repo-eigenaar).
 
 ### Fase 1 - game01: VM en baseline (±2 u)
 
-- [ ] Proxmox: VM 102 `game01`, 2 vCPU, 3,5 GB RAM (ballooning uit, zoals media01), 12 GB disk, 1x VirtIO op `vmbr0`.
+- [x] Proxmox: VM 102 `game01`, 2 vCPU, 3,5 GB RAM (ballooning uit, zoals media01), 12 GB disk, 1x VirtIO op `vmbr0`.
 - [ ] Debian 13 zoals uitleg 03/11: hostname `game01`, domein `pixelpeak.test`, geen root-wachtwoord, eigen account met sudo, alleen SSH + standard utilities.
-- [ ] Vast IP `10.20.27.133/16`, gateway en **meteen** `/etc/resolv.conf` -> `nameserver 10.20.0.1` (les uit het edge01-incident).
+- [x] Vast IP `10.20.27.133/16`, gateway en **meteen** `/etc/resolv.conf` -> `nameserver 10.20.0.1` (les uit het edge01-incident).
 - [ ] Updates, tijdsync, SSH-sleutels (eigen + Kyell), accounts `kyell` en `docent` aanmaken zoals op de andere VM's, docentsleutel erbij (uitleg 05 stap 7).
 - [ ] Docker + Compose via de officiële repo (uitleg 06), `hello-world`-test.
 - [ ] Repo clonen met eigen deploy key (uitleg 10).

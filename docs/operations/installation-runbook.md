@@ -36,3 +36,48 @@ Datum: 2026-12-03 - uitgevoerd door: Kyell
 - Installatie via officiële Docker-repo, zie `docs/uitleg/06-docker.md`.
 - Docker Engine 29.10.1, Compose v5.8.1.
 - Test: `docker run --rm hello-world` OK.
+
+## media01
+
+Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.md`.
+
+### Proxmox-VM
+
+- VM-ID 101, naam media01
+- 2 vCPU, 5,5 GB RAM (ballooning uit), 28 GB disk
+- 1 netwerkkaart: VirtIO, bridge vmbr0
+
+### Debian-installatie en netwerk
+
+- Zoals edge01: Debian 13, hostname media01, domein pixelpeak.test, alleen SSH server + standard system utilities
+- `address 10.20.27.132/16`, `gateway 10.20.0.1`, `nameserver 10.20.0.1` in `/etc/resolv.conf`
+
+### Diensten
+
+- Docker Engine + Compose via officiële repo (uitleg 06), repo met eigen deploy key (uitleg 10)
+- `media01/compose.yml`: join-page, Jellyfin 10.11.11, Authentik 2026.8.3 + PostgreSQL 17, adminapp; `.env` alleen op de VM
+
+### Controle
+
+- `ip -br a`: ens18 10.20.27.132/16; SSH werkt (kyell, Ewoud, docent met sleutel)
+- `sudo docker compose ps`: alle diensten up, Authentik healthy (2026-12-05)
+
+## game01
+
+Datum: 2026-12-07 - uitgevoerd door: Ewoud. Details: `docs/process-log.md` en `docs/plan-blok1.md`.
+
+### Proxmox-VM
+
+- VM-ID 102, naam game01
+- 2 vCPU, 3584 MB RAM (ballooning uit), 12 GB disk op local-zfs, **Discard aan**
+- 1 netwerkkaart: VirtIO, bridge vmbr0
+
+### Debian-installatie en netwerk
+
+- Debian 13.8 (netinst 13.7), alleen SSH server + standard system utilities (desktop uitgevinkt, gecontroleerd)
+- Tijdelijk installeraccount `admintmp` (wordt verwijderd zodra `Ewoud` werkt)
+- `address 10.20.27.133/16`, `gateway 10.20.0.1` (`auto ens18`), `nameserver 10.20.0.1` opnieuw gezet na reboot (incident in proceslog)
+
+### Nog te doen
+
+- Accounts `Ewoud`, `kyell`, `docent` + sleutels, updates, tijdsync, Docker, repo met deploy key

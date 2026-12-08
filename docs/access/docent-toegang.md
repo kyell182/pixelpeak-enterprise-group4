@@ -4,24 +4,24 @@ Dit document beschrijft **waar** de docent kan inloggen, **met welk account** en
 
 > Er staan bewust **geen wachtwoorden, sleutels, tokens of uitnodigingslinks** in dit bestand. Volgens sectie 10 van de opdracht horen die niet in Git of in het dossier. Inloggegevens worden apart en eenmalig bezorgd (zie onderaan).
 
-Laatst bijgewerkt: 2026-12-04
+Laatst bijgewerkt: 2026-12-08
 
 ## Overzicht
 
 | Onderdeel              | Adres                                                   | Account voor docent                                     | Gegevens via                                      | Status                  |
 | ---------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- | ----------------------- |
-| GitHub-repo            | https://github.com/kyell182/pixelpeak-enterprise-group4 | eigen GitHub-account docent (collaborator, leesrechten) | uitnodiging via GitHub                            | nog te doen             |
+| GitHub-repo            | https://github.com/kyell182/pixelpeak-enterprise-group4 | eigen GitHub-account docent (collaborator, leesrechten) | uitnodiging via GitHub                            | gedaan            |
 | Proxmox                | https://10.20.27.5:8006                                 | bestaand docentaccount                                  | -                                                 | door docent beheerd     |
 | edge01 (SSH)           | `ssh <gebruiker>@10.20.27.131`                          | `docent` (sudo)                                         | publieke ed25519-sleutel docent (of wachtwoord via Toledo) | aangemaakt (2026-12-04) |
 | media01 (SSH)          | `ssh <gebruiker>@10.20.27.132`                          | `docent` (sudo)                                         | idem                                              | aangemaakt (2026-12-05) |
-| game01 (SSH)           | `ssh <gebruiker>@10.20.27.133`                          | `docent` (sudo)                                         | idem                                              | VM nog te maken (Ewoud, blok 1) |
+| game01 (SSH)           | `ssh <gebruiker>@10.20.27.133`                          | `docent` (sudo)                                         | idem                                              | VM aangemaakt (2026-12-07); account `docent` + sleutel nog te doen (Ewoud) |
 | Authentik (beheer) | http://auth.pixelpeak.test (voorlopig http://10.20.27.132:9000) | `docent`, lid van `pp-it-admins` | wachtwoord apart via Toledo, eigen TOTP bij eerste login | aangemaakt (2026-12-05) |
 | Jellyfin (break-glass) | http://jellyfin.pixelpeak.test                          | lokaal noodaccount                                      | alleen op vraag                                   | nog te doen             |
 | Traefik-dashboard      | (beveiligd, zie `docs/access/reverse-proxy.md`)         | via Authentik, `pp-it-admins`                           | -                                                 | nog te doen             |
 | Tailscale (tailnet)    | https://login.tailscale.com                             | uitnodiging voor eigen Tailscale-account                | uitnodiging via Tailscale                         | nog te doen             |
 | Jellyfin (gebruiker) | http://jellyfin.pixelpeak.test | login via Authentik (OIDC); docent tijdelijk ook in `pp-media-users` of via `test-media` | - | wacht op Traefik + OIDC |
-| Wereldkaart | http://map.pixelpeak.test | via Authentik; `pp-it-admins` mag de kaart zien (zie matrix) | - | wacht op game01 + Traefik |
-| Minecraft (game01) | `game01` via Tailscale, TCP/25565 | eigen Minecraft-account (Java) op de whitelist **en** Tailscale-toestel in de Minecraft-groep | docent bezorgt Minecraft-gebruikersnaam | wacht op game01 + Tailscale (blok 1) |
+| Wereldkaart | http://map.pixelpeak.test | via Authentik; `pp-it-admins` mag de kaart zien (zie matrix) | - | wacht op wereldkaart + Traefik |
+| Minecraft (game01) | `game01` via Tailscale, TCP/25565 | eigen Minecraft-account (Java) op de whitelist **en** Tailscale-toestel in de Minecraft-groep | docent bezorgt Minecraft-gebruikersnaam | wacht op Minecraft + Tailscale (blok 1) |
 
 ## Testidentiteiten in Authentik
 
