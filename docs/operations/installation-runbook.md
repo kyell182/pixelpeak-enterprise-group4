@@ -109,5 +109,5 @@ DNS: `/etc/resolv.conf` met `nameserver 10.20.0.1`, pas ingesteld nadat de inter
 
 ### Repo (2026-12-07)
 
-- Deploy key `game01` (read-only), clone in `~/pixelpeak-enterprise-group4`.
+- Deploy key `game01` (read-only), eerst clone in `~/pixelpeak-enterprise-group4`; op 2026-12-08 verhuisd naar de gedeelde map `/opt/pixelpeak-enterprise-group4` (sleutel `/etc/pixelpeak/deploy_key`, groep `pixelpeak`, uitleg 10 stap 7).
 - `git push --dry-run` geweigerd: "marked as read only" (negatieve test OK).

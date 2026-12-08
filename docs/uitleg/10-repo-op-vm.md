@@ -239,13 +239,13 @@ cd /opt/pixelpeak-enterprise-group4/<vm> && sudo docker compose up -d
 |---|---|---|
 | edge01 | 2026-12-08 | clone OK; rechten, ACL en `sharedRepository` OK; pull als kyell OK. Pull als Ewoud: te testen |
 | media01 | | te doen (+ `.env` en containers overzetten) |
-| game01 | | Ewoud |
+| game01 | 2026-12-08 | clone OK (Ewoud); `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`; pull als Ewoud OK; `push --dry-run` geweigerd (read only). Oude clone + sleutel in /home/Ewoud: opruimen te bevestigen. Pull als kyell: te testen |
 
 ## Waarom
 
 - **Hele repo, eigen map**: eenvoudig en overzichtelijk; elke VM heeft dezelfde versie van alles, maar start alleen zijn eigen `compose.yml`.
 - **Deploy key met alleen leesrechten**: wordt een VM gehackt, dan kan de aanvaller de repo niet aanpassen.
-- **Eén sleutel per VM per beheerder**: de toegang van één VM (of één beheerder op een VM) kan ingetrokken worden zonder de andere te storen. GitHub laat een deploy key ook maar voor één repo toe. Op edge01 hebben Kyell (`edge01`) en Ewoud (`edge01-Ewoud`, 2026-12-08) elk een eigen clone met een eigen sleutel: een privésleutel wordt nooit gedeeld. Afspraak: de stack van edge01 start alleen vanuit de clone van Ewoud (zelfde Compose-projectnaam `edge01` in beide clones).
+- **Eén sleutel per VM**: de toegang van één VM kan ingetrokken worden zonder de andere te storen. GitHub laat een deploy key ook maar voor één repo toe. Sinds stap 7 hoort de sleutel bij de VM (`/etc/pixelpeak/deploy_key`), niet bij een persoon: geen tweede sleutel per teamlid nodig.
 - **Geen persoonlijke sleutel of token op de VM**: de VM heeft geen toegang tot onze andere repo's of ons GitHub-account.
 - **Secrets niet in Git**: `.env` wordt op de VM zelf gemaakt. Een clone bevat dus nooit wachtwoorden.
 - **Alles via Git**: precies zichtbaar welke config op een VM staat; goed voor reproduceerbaarheid en het procesdossier.
@@ -260,7 +260,7 @@ cd /opt/pixelpeak-enterprise-group4/<vm> && sudo docker compose up -d
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | `ssh -T git@github.com` op de VM              | sleutel succesvol aangemeld                                              |
 | `git -C ~/pixelpeak-enterprise-group4 status` | "working tree clean": niets lokaal gewijzigd (behalve genegeerde `.env`) |
-| GitHub -> Settings -> Deploy keys             | één read-only sleutel per VM per beheerder (titel = VM, eventueel `-naam`) |
+| GitHub -> Settings -> Deploy keys             | één read-only sleutel per VM (titel = naam van de VM)                    |
 | Status | edge01: clone werkt (2026-12-04); game01: clone werkt, push geweigerd (2026-12-07) |
 | `ls -ld /opt/pixelpeak-enterprise-group4` | `drwxrwsr-x+ ... root pixelpeak` (`s` = setgid, `+` = ACL) |
 | `getfacl -p /opt/pixelpeak-enterprise-group4 \| grep default` | `default:group:pixelpeak:rwx` |

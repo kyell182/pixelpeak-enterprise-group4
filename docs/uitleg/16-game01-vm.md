@@ -215,7 +215,7 @@ Exact dezelfde stappen als [06 - Docker en Compose](06-docker.md). Resultaat: En
 
 ### 10. Repo op game01
 
-Exact dezelfde stappen als [10 - De repo op de VM's](10-repo-op-vm.md), met `-C "deploy game01"` en titel `game01` op GitHub (Allow write access **uit**).
+Exact dezelfde stappen als [10 - De repo op de VM's](10-repo-op-vm.md), met `-C "deploy game01"` en titel `game01` op GitHub (Allow write access **uit**). Sinds 2026-12-08 staat de repo, zoals op de andere VM's, in de gedeelde map `/opt/pixelpeak-enterprise-group4` met de sleutel in `/etc/pixelpeak/deploy_key` en de groep `pixelpeak` (Ewoud en kyell): zie uitleg 10, stap 7. Compose starten vanuit `/opt/pixelpeak-enterprise-group4/game01`.
 
 Negatieve test (de sleutel mag niet kunnen schrijven):
 

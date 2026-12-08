@@ -160,7 +160,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 6 - Minecraft op game01 (±3 u)
 
-- [ ] `game01/compose.yml`, dienst `minecraft`:
+- [x] `game01/compose.yml`, dienst `minecraft`:
   - `EULA=TRUE`, vaste `VERSION`, `TYPE=VANILLA`, `MAX_PLAYERS=5`
   - `MAX_MEMORY=2G` (heap), `mem_limit: 2560m`, `cpus: 1.5`
   - `VIEW_DISTANCE=6`, `SIMULATION_DISTANCE=4`
@@ -168,7 +168,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
   - **`ENABLE_RCON=false`** (de itzg-image zet RCON standaard **aan**!), geen poort 25575
   - whitelistnamen via `.env` (niet in Git), named volume `mc-data` voor de wereld
   - poorten `10.20.27.133:25565:25565` en `<GAME_TS_IP>:25565:25565`
-- [ ] De gedeelde `.env.example` (root) aanvullen met een sectie game01 (lege `WHITELIST=`, `GAME_TS_IP=`) en een sectie edge01 (`EDGE_TS_IP=`); op de VM kopiëren naar `game01/.env` resp. `edge01/.env`.
+- [x] De gedeelde `.env.example` (root) aanvullen met een sectie game01 (lege `WHITELIST=`, `GAME_TS_IP=`) en een sectie edge01 (`EDGE_TS_IP=`); op de VM kopiëren naar `game01/.env` resp. `edge01/.env`.
 - [ ] Testen: lokaal joinen op `10.20.27.133`, extern via `mc.pixelpeak.test` over Tailscale; niet-gewhiteliste speler geweigerd; media-only Tailscale-gebruiker krijgt geen verbinding; `nc -zv 25575` dicht; `docker compose restart` -> wereld blijft.
 - [ ] Open vraag: wie heeft een **gelicentieerde Minecraft Java-client**? Zo niet: vooraf met docent een alternatief afspreken (sectie 6.11).
 - Bestanden: `game01/README.md` (naar model van `media01/README.md`), `docs/uitleg/NN-minecraft.md`.
