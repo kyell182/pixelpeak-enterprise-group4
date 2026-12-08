@@ -165,3 +165,5 @@
   - Les: whitelistnamen vooraf controleren (`api.mojang.com/users/profiles/minecraft/<naam>`). Namen zelf staan niet in Git of in deze log.
 
 - Beslissing (2026-12-08): whitelist niet meer via `WHITELIST` in `.env` + `SYNCHRONIZE`, maar live in `/data/whitelist.json` via de serverconsole (`mc-send-to-console whitelist add|remove`). Reden: toevoegen zonder herstart, en een ongeldige naam (bv. een Bedrock-/Xbox-gamertag met spaties) liet de server met de oude werkwijze in een herstartlus gaan. `.env` is op game01 niet meer nodig.
+
+- Tests fase 6 (lokaal, 2026-12-08): eigen join OK; tweede speler (echt Java-account, vanaf ander labsubnet `10.21.x`) geweigerd met `You are not white-listed`; live `whitelist add` -> meteen binnen zonder herstart; live `whitelist remove` -> meteen gekickt door `enforce-whitelist`; wereld en `whitelist.json` blijven na `docker compose restart`. Fout onderweg: `mc-send-to-console` werkt alleen met `docker exec --user 1000` (anders `Exec needs to be run with user ID 1000` en gebeurt er niets). Tailscale-deel (VPN-02, VPN-03, MC-02) volgt in fase 5.

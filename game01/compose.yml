@@ -28,7 +28,7 @@ services:
       ENABLE_WHITELIST: "TRUE"
       ENFORCE_WHITELIST: "TRUE"     # wie van de whitelist verdwijnt, wordt gekickt
       # Geen WHITELIST/OPS hier: de server beheert zelf /data/whitelist.json (in het volume, niet in Git).
-      # Live beheer via de console:  sudo docker exec minecraft mc-send-to-console whitelist add JavaNaam
+      # Live beheer via de console:  sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
       ENABLE_RCON: "false"          # het image zet RCON standaard AAN; opdracht: RCON uit
       CREATE_CONSOLE_IN_PIPE: "true"  # serverconsole zonder RCON: mc-send-to-console (whitelist add/remove)
       TZ: "Europe/Brussels"

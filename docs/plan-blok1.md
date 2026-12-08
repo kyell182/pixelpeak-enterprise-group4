@@ -169,8 +169,8 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
   - whitelistnamen via `.env` (niet in Git), named volume `mc-data` voor de wereld
   - poorten `10.20.27.133:25565:25565` en `<GAME_TS_IP>:25565:25565`
 - [x] De gedeelde `.env.example` (root) aanvullen met een sectie game01 (lege `WHITELIST=`, `GAME_TS_IP=`) en een sectie edge01 (`EDGE_TS_IP=`); op de VM kopiëren naar `game01/.env` resp. `edge01/.env`.
-- [ ] Testen: lokaal joinen op `10.20.27.133`, extern via `mc.pixelpeak.test` over Tailscale; niet-gewhiteliste speler geweigerd; media-only Tailscale-gebruiker krijgt geen verbinding; `nc -zv 25575` dicht; `docker compose restart` -> wereld blijft.
-- [ ] Open vraag: wie heeft een **gelicentieerde Minecraft Java-client**? Zo niet: vooraf met docent een alternatief afspreken (sectie 6.11).
+- [~] (lokaal deel OK 2026-12-08: join, whitelist negatief, live add/remove, herstart; Tailscale-deel volgt in fase 5) Testen: lokaal joinen op `10.20.27.133`, extern via `mc.pixelpeak.test` over Tailscale; niet-gewhiteliste speler geweigerd; media-only Tailscale-gebruiker krijgt geen verbinding; `nc -zv 25575` dicht; `docker compose restart` -> wereld blijft.
+- [x] Open vraag: wie heeft een **gelicentieerde Minecraft Java-client**? -> Ewoud (2026-12-08). Zo niet: vooraf met docent een alternatief afspreken (sectie 6.11).
 - Bestanden: `game01/README.md` (naar model van `media01/README.md`), `docs/uitleg/NN-minecraft.md`.
 - Controle: `VPN-02`, `VPN-03`, `MC-01`, `MC-02`.
 

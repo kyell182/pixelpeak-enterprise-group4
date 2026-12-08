@@ -47,15 +47,15 @@ cd /opt/pixelpeak-enterprise-group4/game01
 sudo docker compose up -d                             # wijzigingen toepassen
 sudo docker compose ps                                # status (healthy?)
 sudo docker compose logs --tail 50 minecraft          # laatste logregels
-sudo docker exec minecraft mc-send-to-console list    # console zonder RCON
+sudo docker exec --user 1000 minecraft mc-send-to-console list    # console zonder RCON
 ```
 
 Whitelist live beheren (zonder herstart):
 
 ```bash
-sudo docker exec minecraft mc-send-to-console whitelist add JavaNaam
-sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam
-sudo docker exec minecraft mc-send-to-console whitelist list
+sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
+sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam
+sudo docker exec --user 1000 minecraft mc-send-to-console whitelist list
 sudo docker compose logs --tail 3 minecraft                # antwoord van de server
 ```
 

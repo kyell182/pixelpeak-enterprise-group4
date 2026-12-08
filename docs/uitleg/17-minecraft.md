@@ -98,14 +98,15 @@ sudo docker stats --no-stream minecraft
 ### 4. Serverconsole zonder RCON: whitelist live beheren
 
 ```bash
-sudo docker exec minecraft mc-send-to-console whitelist add JavaNaam
-sudo docker exec minecraft mc-send-to-console whitelist list
+sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
+sudo docker exec --user 1000 minecraft mc-send-to-console whitelist list
 sudo docker compose logs --tail 3 minecraft
 ```
 
 | Onderdeel | Betekenis |
 | --- | --- |
 | `docker exec minecraft` | voer een commando uit in de draaiende container |
+| `--user 1000` | als gebruiker `1000`, de gebruiker waaronder de server in de container draait; zonder dit: `[ERROR] Exec needs to be run with user ID 1000` |
 | `mc-send-to-console <commando>` | stuurt een commando naar de server via een named pipe in de container (`CREATE_CONSOLE_IN_PIPE`), zonder netwerkpoort en zonder RCON |
 | `whitelist add JavaNaam` | de server zoekt de naam op bij Mojang en zet naam + UUID in `/data/whitelist.json`; meteen actief |
 | `whitelist list` | toont wie op de whitelist staat |
@@ -114,8 +115,8 @@ sudo docker compose logs --tail 3 minecraft
 Offboarding van een speler (sectie 6.6):
 
 ```bash
-sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam
-sudo docker exec minecraft mc-send-to-console kick JavaNaam
+sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam
+sudo docker exec --user 1000 minecraft mc-send-to-console kick JavaNaam
 ```
 
 | Onderdeel | Betekenis |
@@ -145,11 +146,11 @@ Wie mag dit? Alleen wie `sudo` heeft op game01 (Ewoud, kyell, docent). Er zijn g
 | `docker stats` | onder 2,5 GiB | 680 MiB / 2,5 GiB (in rust) |
 | `Test-NetConnection 10.20.27.133 -Port 25565` (beheer-pc) | `True` | OK (via VPN-interface `wt0` van de pc) |
 | `Test-NetConnection 10.20.27.133 -Port 25575` (beheer-pc) | `False` | OK |
-| Console zonder RCON: `whitelist add` live | `Added … to the whitelist` in de log, zonder herstart | te doen |
-| `whitelist remove` + speler online | speler verwijderd van de server | te doen |
-| Wereld blijft na `docker compose restart` (zelfde seed) | zelfde `Seed: [...]` voor en na | te doen |
+| Console zonder RCON: `whitelist add` live | `Added … to the whitelist` in de log, zonder herstart | OK: tweede speler toegevoegd en meteen gejoind, zonder herstart (2026-12-08) |
+| `whitelist remove` + speler online | speler verwijderd van de server | OK: `Removed … from the whitelist`, meteen gevolgd door `… lost connection: You are not white-listed on this server!` (door `enforce-whitelist`, zonder herstart); `kick` daarna: `No player was found` (2026-12-08) |
+| Wereld blijft na `docker compose restart` | bouwwerk op dezelfde coördinaten, `whitelist.json` ongewijzigd | OK (2026-12-08) |
 | Echte join met gelicentieerde client (MC-01) | binnen | OK lokaal via `10.20.27.133` (2026-12-08, Ewoud, eigen Java-licentie) |
-| Naam niet op whitelist | `You are not white-listed on this server!` | te doen |
+| Naam niet op whitelist (echt Java-account, ander labsubnet `10.21.x`) | `You are not white-listed on this server!` | OK: `Disconnecting … : You are not white-listed on this server!` in de log (2026-12-08) |
 | Via Tailscale (VPN-02, VPN-03) | playtester binnen, media-only geen verbinding | fase 5 |
 
 ## Valkuilen
@@ -157,5 +158,8 @@ Wie mag dit? Alleen wie `sudo` heeft op game01 (Ewoud, kyell, docent). Er zijn g
 - **Ongeldige naam op de whitelist (2026-12-08, met de vroegere `WHITELIST` in `.env`)**: `Could not resolve user from Playerdb` en `exited with code 2 (restarting)`. Het image zoekt bij elke start de UUID van elke naam op; een onbestaande naam (typfout, of een Bedrock-/Xbox-naam in plaats van de Java-profielnaam) stopt de start. Door `restart: unless-stopped` start de container in een lus. Oplossing toen: eerst `sudo docker compose stop`, naam nakijken met `curl -s https://api.mojang.com/users/profiles/minecraft/<naam>`, juiste naam in `.env`, opnieuw `up -d`. Daarna overgestapt op live beheer via de console, waar een foute naam de server niet meer stopt.
 - **Bedrock is geen Java**: een Bedrock-account (Windows-, console- of mobiele versie) kan niet verbinden met een Java-server in `online-mode`. Herkenbaar: een Java-naam is 3-16 tekens (letters, cijfers, `_`), **zonder spaties**; een naam met spaties is een Bedrock-/Xbox-gamertag (2026-12-08 opnieuw tegengekomen: zelfde herstartlus). Ook geen spatie na de komma in `WHITELIST`.
 - **RCON vergeten**: zonder `ENABLE_RCON=false` luistert er een RCON-poort in de container (niet gepubliceerd, maar wel aanwezig). Controle: `enable-rcon=false` in `server.properties`.
+- **`WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml...`** in de logs is **normaal**: Java 25 waarschuwt dat een interne functie later verdwijnt, en de bibliotheek `joml` die Minecraft meelevert gebruikt die nog. Geen fout; de server werkt. Filteren: `logs | grep -v WARNING`.
+- **`[ERROR] Exec needs to be run with user ID 1000`** (2026-12-08): `docker exec` draait standaard als root, maar de console-pipe hoort bij de servergebruiker `1000`. Altijd `docker exec --user 1000 minecraft mc-send-to-console ...`. Het commando deed dan **niets**: controleer daarom altijd het antwoord in de log.
+- **`Can't keep up! ... ticks behind`** vlak na `Server empty for 60 seconds, pausing`: een lege server pauzeert; bij de eerste join meldt hij de pauze als achterstand. Geen overbelasting. Alleen bij herhaling tijdens het spelen nakijken met `docker stats`.
 - **`docker compose down -v`** verwijdert ook het volume = de wereld. Nooit `-v` gebruiken.
 - Compose alleen starten in `/opt/pixelpeak-enterprise-group4/game01` (prompt nakijken).

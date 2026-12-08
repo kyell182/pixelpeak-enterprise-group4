@@ -33,7 +33,7 @@ Authentik-groepen geven **geen** Minecraft-netwerktoegang. Bij goedkeuring en of
 | Recht | Waar | Bij goedkeuring | Bij offboarding |
 |---|---|---|---|
 | Netwerk naar TCP/25565 | Tailscale-gebruikersgroep | toevoegen | verwijderen |
-| Spelen op de server | Minecraft-whitelist (game01) | `sudo docker exec minecraft mc-send-to-console whitelist add JavaNaam` | `sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam` + `... kick JavaNaam` |
+| Spelen op de server | Minecraft-whitelist (game01) | `sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam` | `sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam` + `... kick JavaNaam` |
 | VPN-toestel | Tailscale | - | toestel/gebruiker verwijderen |
 
 Whitelist live, zonder herstart (uitleg 17, stap 4). `JavaNaam` = de Java-profielnaam (3-16 tekens, geen spaties), geen Xbox-/Bedrock-gamertag. Antwoord in `sudo docker compose logs --tail 3 minecraft` (in `/opt/pixelpeak-enterprise-group4/game01`): `Added ... to the whitelist` of `That player does not exist`.
