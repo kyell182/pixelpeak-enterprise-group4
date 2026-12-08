@@ -122,11 +122,11 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 3 - Interne DNS op edge01 (±2 u)
 
-- [ ] `edge01/dns/Corefile` + CoreDNS-dienst in `edge01/compose.yml` (vaste tag), poort `10.20.27.131:53:53/udp` en `/tcp`.
-- [ ] Zone `pixelpeak.test` met de namen uit §2 (eerst alleen view "lab"), `forward . 10.20.0.1`, `log`, `errors`.
-- [ ] Testclient: `nslookup jellyfin.pixelpeak.test 10.20.27.131`, daarna DNS van de testclient op `10.20.27.131` zetten (of hosts-bestand) en surfen naar `http://join.pixelpeak.test`.
-- [ ] Afspreken of de VM's zelf edge01 als resolver gebruiken (voordeel: Authentik/Jellyfin kunnen elkaar via naam vinden; nadeel: edge01 = single point of failure voor apt). Voorstel: VM's blijven op `10.20.0.1`, alleen clients gebruiken edge01.
-- Bestanden: `docs/uitleg/NN-dns.md`.
+- [x] `edge01/dns/Corefile` + CoreDNS-dienst in `edge01/compose.yml` (vaste tag), poort `10.20.27.131:53:53/udp` en `/tcp`.
+- [x] Zone `pixelpeak.test` met de namen uit §2 (eerst alleen view "lab"), `forward . 10.20.0.1`, `log`, `errors`.
+- [ ] *(DNS-vragen vanaf edge01 en beheer-pc OK 2026-12-08; browser via NRPT-regel i.p.v. DNS van de pc wijzigen volgt)* Testclient: `nslookup jellyfin.pixelpeak.test 10.20.27.131`, daarna DNS van de testclient op `10.20.27.131` zetten (of hosts-bestand) en surfen naar `http://join.pixelpeak.test`.
+- [x] *(beslist 2026-12-08: VM's blijven op `10.20.0.1`; Jellyfin vindt `auth.pixelpeak.test` via `extra_hosts`, Kyell)* Afspreken of de VM's zelf edge01 als resolver gebruiken (voordeel: Authentik/Jellyfin kunnen elkaar via naam vinden; nadeel: edge01 = single point of failure voor apt). Voorstel: VM's blijven op `10.20.0.1`, alleen clients gebruiken edge01.
+- Bestanden *(geschreven 2026-12-08)*: `docs/uitleg/20-dns.md`. Extra: `acl` (geen open resolver), `log` alleen voor `pixelpeak.test`.
 - Controle: `DNS-01` (lokaal deel).
 
 ### Fase 4 - Firewall op alle drie VM's (±4 u)

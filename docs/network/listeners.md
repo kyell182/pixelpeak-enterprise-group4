@@ -71,6 +71,17 @@ Postcheck na herstart: `ens18` heeft alleen `10.20.27.132/16` (+ link-local `fe8
 
 Controle DHCP-client (Kyell, 2026-12-08): `pgrep -a dhcpcd` leeg, `ens18` alleen `10.20.27.131/16`, `resolv.conf` alleen `nameserver 10.20.0.1` -> OK.
 
+**Tussenmeting na Traefik en CoreDNS** (Ewoud, 2026-12-08, `sudo ss -tulpn`):
+
+| Proto | Adres:poort          | Proces       | Dienst                   | Beoordeling                                       |
+| ----- | -------------------- | ------------ | ------------------------ | ------------------------------------------------- |
+| TCP   | `0.0.0.0:22`, `[::]:22` | sshd      | SSH-beheer               | verwacht; beperken met firewall (fase 4)          |
+| TCP   | `10.20.27.131:80`    | docker-proxy | Traefik `web-lan`        | verwacht; alleen labadres                         |
+| UDP   | `10.20.27.131:53`    | docker-proxy | CoreDNS                  | verwacht; alleen labadres; `acl` in CoreDNS       |
+| TCP   | `10.20.27.131:53`    | docker-proxy | CoreDNS                  | verwacht; idem                                    |
+
+Niet aanwezig, zoals bedoeld: het interne entrypoint van Traefik (`8080`, alleen in de container), het dashboard op een eigen poort, `systemd-resolved` op 53.
+
 ### game01 (10.20.27.133) - Ewoud, 2026-12-08
 
 | Proto | Adres:poort  | Proces | Beoordeling                          |

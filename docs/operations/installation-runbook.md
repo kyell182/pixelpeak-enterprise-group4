@@ -54,6 +54,24 @@ Controle (2026-12-08):
 - `curl -sI -H "Host: join.pixelpeak.test" http://10.20.27.131/`: `200` + security headers; onbekende host `404`; `:8080` niet bereikbaar.
 - auth `302`, jellyfin `302`; admin/map/traefik geweigerd door Authentik zolang er geen provider is (fail-closed).
 
+### CoreDNS (2026-12-08, Ewoud)
+
+Uitleg per stap: `docs/uitleg/20-dns.md`.
+
+- `bind9-dnsutils` geïnstalleerd (`dig`, `nslookup`).
+- `edge01/compose.yml`, dienst `coredns`: `coredns/coredns:1.15.0` (gebruiker 65532), poort alleen `10.20.27.131:53` UDP + TCP, map `edge01/dns` read-only gemount, `read_only`, `cap_drop: ALL` + `NET_BIND_SERVICE`, 128 MB / 0,25 CPU, eigen netwerk `dns`, geen healthcheck (image zonder tools).
+- `edge01/dns/Corefile`: zone `pixelpeak.test` uit `db.pixelpeak.test` (met `log`), andere namen naar `10.20.0.1` (zonder `log`, `cache 300`); `acl` alleen `10.20.0.0/16` en `10.21.0.0/16`.
+- Starten: `cd /opt/pixelpeak-enterprise-group4/edge01 && sudo docker compose up -d coredns`.
+- Naam wijzigen: zonebestand aanpassen + serienummer verhogen, `git pull`; CoreDNS herlaadt zelf.
+- De VM's zelf blijven `10.20.0.1` als DNS gebruiken.
+
+Controle (2026-12-08):
+
+- `ss -tulpn`: `10.20.27.131:53` UDP en TCP (docker-proxy), naast `:80` en `:22`.
+- `dig @10.20.27.131`: webnamen -> `10.20.27.131`, `mc` -> `10.20.27.133`, flag `aa`, onbestaande naam `NXDOMAIN`, TCP OK, `debian.org` doorgestuurd.
+- Vanaf de beheer-pc (`Resolve-DnsName -Server 10.20.27.131 -DnsOnly`): OK, bron `10.21.2.100` in de log.
+- Vanaf een niet-toegelaten bron (`dig -b 172.18.0.1`): `REFUSED`.
+
 ## media01
 
 Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.md`.

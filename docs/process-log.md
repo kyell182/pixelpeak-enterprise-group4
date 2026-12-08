@@ -205,3 +205,17 @@
 - Fail-closed bewezen: `admin`, `map` en `traefik` geven `404` met `X-Powered-By: authentik` (er is nog geen provider in Authentik); ook met een valse `X-authentik-username`-header. Accesslog: router ingevuld, backend `"-"`: de backend kreeg niets.
 - Waarschuwing `maxResponseBodySize is set to -1` bij elke beveiligde aanvraag -> `maxResponseBodySize: 1048576` in `forward-auth.yml`; na `git pull` (live herladen) weg.
 - Uitleg: `docs/uitleg/19-traefik.md`. Nog te doen: browsertest via naam (hosts-bestand tot CoreDNS), Jellyfin WebSocket (`101`), in Authentik Base URL + Known proxies in Jellyfin (Kyell), providers voor forward auth (fase 8).
+
+### 2026-12-08 - Interne DNS met CoreDNS op edge01 (Ewoud)
+
+- Voorcontrole: poort 53 vrij, `systemd-resolved` inactive, 1,0 GiB RAM beschikbaar. Image `coredns/coredns:1.15.0` (nieuwste, draait als gebruiker 65532, geen shell).
+- Gebouwd: `edge01/dns/Corefile` en `edge01/dns/db.pixelpeak.test`, dienst `coredns` in `edge01/compose.yml` (poort alleen `10.20.27.131:53` UDP/TCP). Uitleg 20.
+- Beslissingen:
+  - Zonebestand (`file`) i.p.v. `hosts`-plugin: echte zone met SOA/NS, antwoorden *authoritative*, correct `NXDOMAIN`.
+  - `acl`: alleen `10.20.0.0/16` (lab) en `10.21.0.0/16` (school-VPN); geen open resolver. Tailscale-reeks volgt in fase 5.
+  - `log` alleen voor `pixelpeak.test`; internetnamen niet loggen (surfgedrag van clients is privacygevoelig).
+  - De map `edge01/dns` mounten, niet de losse bestanden: na `git pull` ziet CoreDNS de nieuwe versie (`reload`).
+  - VM's blijven `10.20.0.1` gebruiken; Jellyfin vindt `auth.pixelpeak.test` via `extra_hosts` (Kyell).
+- Tests: webnamen -> `10.20.27.131`, `mc` -> `10.20.27.133`, flag `aa`, `NXDOMAIN` voor een onbestaande naam, TCP OK, `debian.org` doorgestuurd zonder logregel. Vanaf de beheer-pc OK (bron `10.21.2.100`). Negatief: vraag vanaf `172.18.0.1` (`dig -b`) -> `REFUSED`, ook voor internetnamen.
+- Listeners edge01 na Traefik en CoreDNS: alleen `22` (sshd), `10.20.27.131:80` en `10.20.27.131:53` UDP/TCP. Zie `docs/network/listeners.md`.
+- Nog te doen: browser via de naam (NRPT-regel op de beheer-pc), Split DNS via Tailscale (fase 5).

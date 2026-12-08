@@ -228,6 +228,8 @@ Surf dan naar `http://join.pixelpeak.test` (met `http://` erbij, anders zoekt de
 
 **Regel weer verwijderen zodra CoreDNS draait**, anders test je in fase 3 het hosts-bestand in plaats van de DNS.
 
+Sinds CoreDNS draait (2026-12-08) is het hosts-bestand niet meer nodig: gebruik de NRPT-regel uit [uitleg 20](20-dns.md), stap 8.
+
 ### 8. Een route toevoegen of wijzigen
 
 1. Bestand in `edge01/traefik/dynamic/` aanpassen op de pc, committen, pushen.
