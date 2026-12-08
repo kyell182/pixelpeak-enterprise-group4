@@ -272,9 +272,87 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 ## 8. Open vragen
 
 1. Docent: welke testclient/labbereik geldt als "publieke buitenzijde" (ADR-B1-06)?
-2. Docent: Minecraft-client met licentie beschikbaar, of alternatief?
+2. ~~Docent: Minecraft-client met licentie beschikbaar, of alternatief?~~ -> Ewoud heeft een Java-licentie (2026-12-08).
 3. Kyell: wie is Tailscale-beheerder / reservebeheerder?
-4. Kyell: deploy key voor game01 toevoegen (repo-eigenaar).
-5. Kyell: Docker op game01 door wie? (staat in blok 2, maar valt samen met de baseline van fase 1; voorstel: Ewoud volgens uitleg 06)
+4. ~~Kyell: deploy key voor game01 toevoegen (repo-eigenaar).~~ -> gedaan (2026-12-08).
+5. ~~Kyell: Docker op game01 door wie?~~ -> Ewoud, volgens uitleg 06 (2026-12-07).
 6. ~~Kyell: poort adminapp~~ -> beantwoord in de repo: media01:8082 (whoami).
-7. Samen: gebruiken de VM's zelf de interne DNS op edge01 of blijven ze op 10.20.0.1?
+7. ~~Samen: gebruiken de VM's zelf de interne DNS op edge01 of blijven ze op 10.20.0.1?~~ -> blijven op `10.20.0.1`; Jellyfin via `extra_hosts` (2026-12-08).
+8. Kyell: schakelt hij rootful Docker op media01 uit (fase 4-5 van uitleg 18)?
+9. Ewoud: edge01 en game01 ook naar rootless Docker? Bepaalt de firewall van fase 4 (prerouting-keten of gewone `input`-keten).
+
+---
+
+## 9. Checklist (stand 2026-12-08)
+
+Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afronding.
+
+### Kleine restpunten
+
+- [ ] Deploy key `edge01-Ewoud` verwijderen op GitHub (Settings -> Deploy keys), als die ooit toegevoegd is; niet meer nodig sinds de gedeelde repo in `/opt`.
+- [ ] edge01: `sudo apt update && sudo apt upgrade` (3 updates klaar).
+- [ ] Jellyfin-WebSocket: `/socket` -> `101` (Jellyfin-account van Kyell nodig).
+- [ ] Optioneel: foutroute bewust oefenen (tijdelijke route naar een dode poort, `502` in de accesslog terugvinden). Het echte `502`-incident staat al in de proceslog.
+- [ ] Authentik-account `ewoud`: inloggen, eigen wachtwoord en TOTP instellen (nodig om admin te testen in fase 8).
+- [ ] Proxmox: `qm config 100` / `qm config 101` (ballooning, Discard) en `zfs list -t snapshot` -> resourcebudget aanvullen.
+- [ ] Kyell laten testen: pull als `kyell` op game01.
+
+### Fase 4 - firewall (volgende)
+
+- [ ] game01 eerst: `game01/firewall/nftables.conf`; SSH vanaf labnet en `10.21.2.100`, 25565 voor iedereen, 8080 alleen vanaf edge01.
+- [ ] Testen met vangnet (Proxmox-console open + automatisch weghalen na 2 minuten), dan persistent maken.
+- [ ] edge01 (22, 80, 53).
+- [ ] media01: regels schrijven, Kyell keurt goed en past toe (rootless -> gewone `input`-keten).
+- [ ] Negatieve tests: backends (8081/8082/8096/9000/8080) niet bereikbaar vanaf de pc, wel vanaf edge01; 5432 en 25575 dicht.
+- [ ] Listeners opnieuw meten op alle drie VM's.
+- [ ] Docs: `docs/uitleg/21-firewall.md`, `docs/network/zones-access-matrix.md` (minstens 12 stromen).
+- [ ] Samen: SSH-hardening (`PasswordAuthentication no`, `PermitRootLogin no`) zodra iedereen, ook de docent, een sleutel heeft.
+
+### Fase 5 - Tailscale
+
+- [ ] Met Kyell: beheerder + reservebeheerder tailnet; aantal gebruikers in het gratis plan nagaan.
+- [ ] Policy eerst: tags, `group:minecraft`, grants (members -> edge:80,53; minecraft -> game:25565; IT -> 22), `tests`-blok; geen subnet routes of exit nodes.
+- [ ] Tailscale op de 3 VM's met een getagde, eenmalige auth key (nooit in Git).
+- [ ] edge01: Traefik-entrypoint `web-ts` op het Tailscale-IP, CoreDNS op het Tailscale-IP, view `tailnet` + `100.64.0.0/10` in de `acl`, Docker pas na `tailscaled` starten.
+- [ ] game01: Minecraft-poort ook op het Tailscale-IP.
+- [ ] Split DNS in de Tailscale-admin: `pixelpeak.test` -> edge01.
+- [ ] NRPT-regel `.pixelpeak.test` op de beheer-pc **weghalen** vóór de tests.
+- [ ] Test-identiteiten: playtester + media-only.
+- [ ] Tests: VPN-01..04, DNS-01 (tailnet), WEB-01 (tailnet), MC-02 extern.
+- [ ] Docs: `docs/access/tailscale-policy.md` (zonder e-mailadressen), uitleg Tailscale, offboardingprocedure.
+
+### Fase 7 - wereldkaart
+
+- [ ] Stuk wereld verkennen.
+- [ ] Renderer kiezen die Minecraft 26.3 aankan (BlueMap-CLI / uNmINeD), ADR-B1-09.
+- [ ] Render-dienst met `profiles: [render]`, wereld read-only, Minecraft gestopt tijdens het renderen.
+- [ ] Dienst `world-map` (nginx) op `10.20.27.133:8080`.
+- [ ] Uitvoer < 1 GB en niet in Git (`.gitignore`).
+- [ ] Bewijs: coördinaten van een herkenbaar bouwwerk op de kaart.
+
+### Fase 8 - forward auth (samen)
+
+- [ ] Kyell: 3 Proxy Providers (admin, map, traefik) + embedded outpost, groepen `pp-it-admins` (+ TOTP) en `pp-map-viewers`.
+- [ ] Positief: admin alleen IT met TOTP, map alleen map-viewers, dashboard alleen IT.
+- [ ] Negatief: andere groep geweigerd, valse header werkt niet.
+- [ ] Fail-closed: Authentik stoppen -> map/admin dicht, join werkt nog.
+- [ ] Tests: MAP-01..03, IAM-02, FAIL-01, PRX-03.
+
+### Fase 9 - VPN-analyse
+
+- [ ] `tailscale status`, `ping`, `netcheck` vanaf een extern toestel: direct, peer relay of DERP (niets forceren).
+- [ ] Zichtbaarheidstabel: lokaal netwerk, ISP, Tailscale, relay, dienst.
+
+### Fase 10 - dossier en verdediging
+
+- [ ] ADR's uitschrijven in `docs/architecture/decisions/` (ADR-B1-01..09 staan nu alleen in §3).
+- [ ] `docs/testing/acceptance-tests.md`: centrale testmatrix, ook enkele blok-2-tests als kruiscontrole.
+- [ ] Incidentrapport over meerdere lagen (bv. DNS -> Traefik -> Authentik -> kaart).
+- [ ] `docs/testing/risk-register.md`, `docs/architecture/overview.md`, `proxmox/network-plan.md`, `.env.example` (`EDGE_TS_IP`, `GAME_TS_IP`).
+- [ ] Listeners: laatste meting op alle VM's.
+- [ ] Bijdrage- en reflectienota.
+- [ ] Demo oefenen, ook het deel van Kyell kunnen uitleggen.
+
+### Open vragen
+
+Zie §8: vraag 1 (docent: publieke testclient), 3 (tailnetbeheerder), 8 (rootful Docker op media01 uit), 9 (rootless op edge01/game01).
