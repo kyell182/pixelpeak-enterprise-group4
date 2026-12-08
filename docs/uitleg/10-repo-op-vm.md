@@ -12,6 +12,8 @@ beheer-pc  --git push-->  GitHub  --git pull-->  media01 (gebruikt media01/)
 
 Bestanden worden alleen op de beheer-pc bewerkt. Op de VM wordt niets gewijzigd behalve `.env`.
 
+**Sinds 2026-12-08** staat de repo op elke VM in de gedeelde map `/opt/pixelpeak-enterprise-group4`, zodat elk teamlid met zijn eigen account kan bijwerken: zie [stap 7](#7-gedeelde-map-voor-het-team-opt---vanaf-2026-12-08). Stap 4-6 beschrijven de eerste werkwijze (repo in de thuismap).
+
 ### Schema
 
 ```mermaid
@@ -146,6 +148,99 @@ sudo docker compose up -d
 | `git pull`             | haal de nieuwste versie van GitHub binnen                             |
 | `docker compose up -d` | pas de containers aan; alleen wat veranderd is, wordt opnieuw gemaakt |
 
+### 7. Gedeelde map voor het team (`/opt`) - vanaf 2026-12-08
+
+Stap 4-6 zetten de repo en de deploy key in de thuismap van één persoon. Dan kan alleen die persoon bijwerken: Ewoud kreeg op edge01 `Permission denied (publickey)`. Daarom staat de repo nu op elke VM in **`/opt/pixelpeak-enterprise-group4`**. Elk teamlid werkt met zijn **eigen account** via de groep `pixelpeak`; de deploy key hoort bij de **VM** en staat in `/etc/pixelpeak/deploy_key` (zelfde sleutel als in stap 2-3, in GitHub verandert niets).
+
+```mermaid
+flowchart LR
+    K[kyell] --> G
+    E[Ewoud] --> G
+    G["groep pixelpeak"] -- "lezen + schrijven" --> R["/opt/pixelpeak-enterprise-group4"]
+    G -- "mag sleutel lezen" --> S["/etc/pixelpeak/deploy_key<br/>(1 per VM)"]
+    S -- "read-only deploy key" --> GH[(GitHub)]
+```
+
+| | Vroeger (uitleg 10) | Nu |
+|---|---|---|
+| Repo | `/home/kyell/pixelpeak-enterprise-group4` | `/opt/pixelpeak-enterprise-group4` |
+| Deploy key | `/home/kyell/.ssh/deploy_pixelpeak` | `/etc/pixelpeak/deploy_key` |
+| Wie kan pullen | alleen kyell | elk lid van `pixelpeak`, met eigen account |
+| Sleutel in GitHub | read-only, per VM | ongewijzigd (zelfde sleutel) |
+
+#### 7a. Groep en ACL-hulpmiddel
+
+```bash
+sudo apt install -y acl
+sudo groupadd pixelpeak
+sudo usermod -aG pixelpeak kyell
+sudo usermod -aG pixelpeak Ewoud
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `apt install -y acl` | tools voor uitgebreide rechten (`setfacl`, `getfacl`) |
+| `groupadd pixelpeak` | maakt de teamgroep |
+| `usermod -aG pixelpeak ...` | voegt een teamlid toe (`-a` = erbij, `-G` = groep) |
+
+Daarna **uitloggen en opnieuw inloggen**: een nieuwe groep geldt pas in een nieuwe sessie. Controle: `id` toont `pixelpeak`.
+
+#### 7b. Gedeelde sleutel en map
+
+```bash
+sudo install -d -m 750 -o root -g pixelpeak /etc/pixelpeak
+sudo install -m 640 -o root -g pixelpeak ~/.ssh/deploy_pixelpeak /etc/pixelpeak/deploy_key
+sudo install -d -m 2775 -o root -g pixelpeak /opt/pixelpeak-enterprise-group4
+sudo setfacl -d -m g:pixelpeak:rwX /opt/pixelpeak-enterprise-group4
+sudo git config --system --add safe.directory /opt/pixelpeak-enterprise-group4
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `install -d -m 750 ... /etc/pixelpeak` | map voor de sleutel: root en de groep mogen erin, anderen niet |
+| `install -m 640 ... deploy_key` | kopie van de deploy key: root schrijft, de groep leest |
+| `-m 2775` | `2` = setgid (nieuwe bestanden krijgen groep `pixelpeak`), `775` = eigenaar en groep schrijven |
+| `setfacl -d -m g:pixelpeak:rwX` | standaard-ACL: nieuwe bestanden en mappen blijven groep-schrijfbaar, ongeacht de umask van wie pullt (`X` = uitvoeren alleen op mappen) |
+| `git config --system --add safe.directory` | Git weigert anders een repo die niet van de gebruiker is ("dubious ownership") |
+
+SSH aanvaardt de sleutel ondanks rechten `640`: de controle op "te open" rechten geldt alleen voor sleutels die van de gebruiker zelf zijn; deze is van root.
+
+#### 7c. Clonen (eigen account, zonder sudo)
+
+```bash
+git clone -c core.sharedRepository=group \
+  -c core.sshCommand="ssh -i /etc/pixelpeak/deploy_key -o IdentitiesOnly=yes" \
+  git@github.com:kyell182/pixelpeak-enterprise-group4.git /opt/pixelpeak-enterprise-group4
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `-c core.sharedRepository=group` | Git maakt zijn interne bestanden (`.git`) groep-schrijfbaar |
+| `-c core.sshCommand="ssh -i ..."` | deze repo gebruikt altijd de sleutel van de VM, voor wie er ook pullt |
+| `-o IdentitiesOnly=yes` | probeer alleen die sleutel |
+| `\` | het commando loopt door op de volgende regel |
+
+Op media01 komt de `.env` erbij (alleen root, Compose draait met sudo):
+
+```bash
+sudo install -m 600 -o root -g root ~/pixelpeak-enterprise-group4/media01/.env /opt/pixelpeak-enterprise-group4/media01/.env
+```
+
+#### 7d. Dagelijks gebruik
+
+```bash
+git -C /opt/pixelpeak-enterprise-group4 pull
+cd /opt/pixelpeak-enterprise-group4/<vm> && sudo docker compose up -d
+```
+
+#### Resultaten gedeelde map
+
+| VM | Datum | Resultaat |
+|---|---|---|
+| edge01 | 2026-12-08 | clone OK; rechten, ACL en `sharedRepository` OK; pull als kyell OK. Pull als Ewoud: te testen |
+| media01 | | te doen (+ `.env` en containers overzetten) |
+| game01 | | Ewoud |
+
 ## Waarom
 
 - **Hele repo, eigen map**: eenvoudig en overzichtelijk; elke VM heeft dezelfde versie van alles, maar start alleen zijn eigen `compose.yml`.
@@ -154,6 +249,10 @@ sudo docker compose up -d
 - **Geen persoonlijke sleutel of token op de VM**: de VM heeft geen toegang tot onze andere repo's of ons GitHub-account.
 - **Secrets niet in Git**: `.env` wordt op de VM zelf gemaakt. Een clone bevat dus nooit wachtwoorden.
 - **Alles via Git**: precies zichtbaar welke config op een VM staat; goed voor reproduceerbaarheid en het procesdossier.
+- **Gedeelde map `/opt` (stap 7)**: met de repo in één thuismap kan het andere teamlid niet bijwerken. In `/opt` hoort ze bij geen enkele persoon.
+- **Eigen accounts + groep**: elke actie gebeurt onder de eigen naam (sudo-log); geen gedeeld account.
+- **Sleutel hoort bij de VM**: de deploy key geeft de VM leesrechten, niet een persoon; ze blijft werken als iemand vertrekt.
+- **setgid + standaard-ACL**: zonder deze twee maakt een `git pull` van de ene persoon bestanden die de andere niet kan overschrijven.
 
 ## Controle
 
@@ -163,6 +262,9 @@ sudo docker compose up -d
 | `git -C ~/pixelpeak-enterprise-group4 status` | "working tree clean": niets lokaal gewijzigd (behalve genegeerde `.env`) |
 | GitHub -> Settings -> Deploy keys             | één read-only sleutel per VM                                             |
 | Status | edge01: clone werkt (2026-12-04); game01: clone werkt, push geweigerd (2026-12-07) |
+| `ls -ld /opt/pixelpeak-enterprise-group4` | `drwxrwsr-x+ ... root pixelpeak` (`s` = setgid, `+` = ACL) |
+| `getfacl -p /opt/pixelpeak-enterprise-group4 \| grep default` | `default:group:pixelpeak:rwx` |
+| `git -C /opt/pixelpeak-enterprise-group4 pull` (elk teamlid, zonder sudo) | `Already up to date.` |
 
 ## Valkuilen
 
@@ -171,3 +273,6 @@ sudo docker compose up -d
 - Een deploy key **zonder** "Allow write access" kan niet pushen; dat is de bedoeling.
 - Bij het opruimen na de opdracht: de deploy keys op GitHub verwijderen.
 - Alleen een deel van de repo op een VM is mogelijk met `git sparse-checkout`, maar voor deze opdracht niet nodig.
+- Stap 7: na `usermod -aG` niet opnieuw ingelogd -> `Permission denied` op `/etc/pixelpeak/deploy_key`.
+- Stap 7: `git pull` met `sudo` -> bestanden worden van root. Altijd **zonder** sudo pullen.
+- Stap 7: het `.env`-commando geldt alleen voor media01; op edge01 bestaat `media01/.env` niet.

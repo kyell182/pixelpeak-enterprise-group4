@@ -16,7 +16,7 @@ Het is bedoeld om elkaars werk te begrijpen, om stappen te herhalen op andere VM
 | 07  | [Uitnodigingspagina](07-uitnodigingspagina.md)               | draait op media01 (2026-12-04), contactsectie (2026-12-05); Traefik + firewall volgen |
 | 08  | [Jellyfin (zonder login)](08-jellyfin.md)                    | draait op media01, direct play OK (2026-12-05); Traefik + OIDC volgen |
 | 09  | [Authentik opzetten](09-authentik.md)                        | draait op media01, ingesteld (2026-12-05); Base URL naar `auth.pixelpeak.test` na Traefik |
-| 10  | [De repo op de VM's (deploy keys)](10-repo-op-vm.md)        | edge01, media01 en game01 klaar (game01: 2026-12-07) |
+| 10  | [De repo op de VM's (deploy keys)](10-repo-op-vm.md)        | edge01, media01 en game01 klaar (game01: 2026-12-07); stap 7 gedeelde map `/opt`: edge01 klaar (2026-12-08), media01 en game01 volgen |
 | 11  | [media01: VM, Debian en baseline](11-media01-vm.md)          | klaar (2026-12-04) |
 | 12  | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md) | groepen, beheeraccounts en testgebruikers klaar (2026-12-05) |
 | 13  | [Authentik: registratie met uitnodiging](13-authentik-enrollment.md) | IAM-03, IAM-04, IAM-05 (deel 1) PASS (2026-12-05) |

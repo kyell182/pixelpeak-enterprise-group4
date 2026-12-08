@@ -225,7 +225,7 @@ De opdracht vraagt een SSO-plugin die door de docent is goedgekeurd, zonder een 
 | | |
 |---|---|
 | Plugin | `K0lin/jellyfin-plugin-sso` (fork van de gearchiveerde `9p4/jellyfin-plugin-sso`) |
-| Versie | vast te leggen bij de installatie: de nieuwste stabiele release met `targetAbi 10.11.x` (v5.0.0.0 of nieuwer, bv. v5.1.x); daarna vast, geen automatische updates |
+| Versie | vast te leggen bij de installatie: de nieuwste **5.0.x**-release (5.1 en hoger vereist Jellyfin 12.0, past dus niet bij 10.11.11); daarna vast, geen automatische updates |
 | Vereist | Jellyfin 10.11.x (`targetAbi 10.11.11.0`), past bij onze `jellyfin/jellyfin:10.11.11` |
 | Goedgekeurd | docent, 2026-12-08: vrije keuze van plugin, zolang het werkt |
 | Bron | https://github.com/K0lin/jellyfin-plugin-sso |

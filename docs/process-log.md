@@ -132,7 +132,7 @@
 - Opdracht noemt geen plugin of versie, alleen "goedgekeurd door de docent".
 - Onderzoek: 9p4/jellyfin-plugin-sso is gearchiveerd; meerdere forks voor Jellyfin 10.11.
 - Voorstel per mail aan de docent: `K0lin/jellyfin-plugin-sso` (gebouwd voor Jellyfin 10.11.11). Antwoord docent: vrije keuze, zolang het werkt.
-- Beslissing: `K0lin/jellyfin-plugin-sso`, nieuwste stabiele versie voor Jellyfin 10.11.x, vastgezet bij de installatie (fase 5). Uitleg 08.
+- Beslissing: `K0lin/jellyfin-plugin-sso`, nieuwste 5.0.x-versie (5.1+ vereist Jellyfin 12.0), vastgezet bij de installatie (fase 5). Uitleg 08.
 
 ### 2026-12-08 - game01 afgewerkt, listeners en resourcebudget (Ewoud)
 
@@ -141,3 +141,9 @@
 - Resourcebudget (PVE-01) gemeten op de host: 13 GiB RAM, 5,5 GiB beschikbaar met alle VM's actief, geen swap; ZFS ARC max 1,32 GiB; pool 45,3 GiB vrij. Zie `docs/architecture/resource-budget.md`.
   - **Correctie** op 2026-12-07: de ZFS-pool is niet ±65 GB maar ±72 GiB (±77 GB). `pvesm status` toont voor `local-zfs` alleen `rpool/data` (61,5 GiB); het besturingssysteem van Proxmox (`rpool/ROOT`, 9,4 GiB) zit er niet in. Gevonden met `zfs list`.
   - Risico's gedocumenteerd: RAM krap als alle VM's hun geheugen volledig gebruiken (geen swap -> OOM-killer op de host); opslag onder 15 GB vrij als alle virtuele disks vol zouden lopen (thin provisioning). Maatregelen en drempels in het budgetdocument; meting onder last volgt bij de Jellyfin- en Minecrafttests.
+
+### 2026-12-08 - Repo naar gedeelde map op de VM's
+
+- Probleem: Ewoud kon op edge01 niet pullen (`Permission denied (publickey)`); de repo en de deploy key stonden in `/home/kyell`, dus alleen kyell kon bijwerken.
+- Beslissing: repo in `/opt/pixelpeak-enterprise-group4`, groep `pixelpeak` (kyell, Ewoud), eigen accounts; deploy key van de VM in `/etc/pixelpeak/deploy_key` (root:pixelpeak, 640); setgid + standaard-ACL; `core.sharedRepository=group`. Uitleg 10, stap 7.
+- edge01: clone OK, rechten/ACL OK, pull als kyell OK.
