@@ -233,13 +233,43 @@ git -C /opt/pixelpeak-enterprise-group4 pull
 cd /opt/pixelpeak-enterprise-group4/<vm> && sudo docker compose up -d
 ```
 
+#### 7e. Containers overzetten (alleen media01)
+
+Compose noemt het project naar de **map**: zowel de oude als de nieuwe map heet `media01`, dus de volumes (`media01_authentik-db`, `media01_jellyfin-config`, ...) blijven dezelfde.
+
+```mermaid
+flowchart LR
+    O["oude map<br/>~/pixelpeak-enterprise-group4/media01"] -- "1. back-up + down (zonder -v)" --> V[("volumes media01_*<br/>blijven bestaan")]
+    V -- "2. up -d" --> N["nieuwe map<br/>/opt/pixelpeak-enterprise-group4/media01"]
+```
+
+```bash
+cd ~/pixelpeak-enterprise-group4/media01
+sudo docker compose exec -T postgresql pg_dump -U authentik authentik | gzip > ~/authentik-backup-2026-12-08.sql.gz
+sudo docker compose down
+cd /opt/pixelpeak-enterprise-group4/media01
+sudo docker compose up -d
+sudo docker volume ls
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `compose exec -T postgresql pg_dump ...` | back-up van de Authentik-database vooraf (`-T` = geen terminal, nodig om door te sturen) |
+| `\| gzip > ~/...sql.gz` | gecomprimeerd in de thuismap; bevat wachtwoord-hashes, **nooit in Git**, na controle verwijderen |
+| `docker compose down` | stopt en verwijdert de containers, **niet** de volumes |
+| `down -v` | zou ook de volumes wissen: **nooit** gebruiken bij een verhuis |
+| `docker compose up -d` | start dezelfde diensten vanuit de nieuwe map |
+| `docker volume ls` | moet dezelfde volumenamen tonen, geen nieuwe |
+
 #### Resultaten gedeelde map
 
 | VM | Datum | Resultaat |
 |---|---|---|
 | edge01 | 2026-12-08 | clone OK; rechten, ACL en `sharedRepository` OK; pull als kyell OK. Pull als Ewoud: te testen |
-| media01 | | te doen (+ `.env` en containers overzetten) |
+| media01 | 2026-12-08 | clone OK, rechten/ACL OK, `.env` gekopieerd (root, 600, identiek); containers overgezet: `down` in de oude map (zonder `-v`), `up -d` in `/opt/.../media01`; dezelfde 4 volumes `media01_*`; alle 6 containers `healthy`; join-page `200`; mount join-page wijst naar `/opt/.../media01/join-page/site` |
 | game01 | 2026-12-08 | clone OK (Ewoud); `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`; pull als Ewoud OK; `push --dry-run` geweigerd (read only). Oude clone + sleutel in /home/Ewoud: opruimen te bevestigen. Pull als kyell: te testen |
+
+Nog te doen na de verhuis (edge01 en media01): oude kopie `~/pixelpeak-enterprise-group4`, persoonlijke kopie van de deploy key (`~/.ssh/deploy_pixelpeak*`) en het `github.com`-blok in `~/.ssh/config` verwijderen; op media01 ook een eventuele database-back-up. Daarna `git -C /opt/pixelpeak-enterprise-group4 pull` opnieuw testen. Ewoud test pull met eigen account.
 
 ## Waarom
 

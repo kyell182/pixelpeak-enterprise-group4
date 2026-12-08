@@ -45,7 +45,7 @@ flowchart LR
 ### Opstarten (zodra media01 bestaat)
 
 ```bash
-cd ~/pixelpeak-enterprise-group4/media01
+cd /opt/pixelpeak-enterprise-group4/media01
 sudo docker compose up -d join-page
 sudo docker compose ps
 ```
@@ -120,12 +120,12 @@ flowchart LR
 **Uitrollen op media01:**
 
 ```bash
-cd ~/pixelpeak-enterprise-group4 && git pull
+cd /opt/pixelpeak-enterprise-group4 && git pull
 ```
 
 | Onderdeel | Betekenis |
 |---|---|
-| `cd ~/pixelpeak-enterprise-group4` | ga naar de repo op de VM |
+| `cd /opt/pixelpeak-enterprise-group4` | ga naar de repo op de VM |
 | `&&` | voer het volgende commando alleen uit als het vorige gelukt is |
 | `git pull` | haal de nieuwste versie van GitHub op |
 

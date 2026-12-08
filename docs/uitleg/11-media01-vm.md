@@ -136,7 +136,7 @@ Exact dezelfde stappen als [10 - De repo op de VM's](10-repo-op-vm.md), met:
 - **niet vergeten**: `~/.ssh/config` aanmaken.
 
 ```bash
-cd ~/pixelpeak-enterprise-group4/media01
+cd /opt/pixelpeak-enterprise-group4/media01
 ```
 
 Vanaf hier werk je alleen in deze map. Wat erin staat en hoe je de diensten start: [`media01/README.md`](../../media01/README.md).

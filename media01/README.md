@@ -2,7 +2,7 @@
 
 VM voor de **mediadiensten en centrale identiteit**: Jellyfin, Authentik, de adminapp en de uitnodigingspagina. Alle diensten draaien als containers via `compose.yml` in deze map.
 
-> Deze map alleen gebruiken **op media01**. Controleer je prompt: `kyell@media01:~/pixelpeak-enterprise-group4/media01$`
+> Deze map alleen gebruiken **op media01**. Controleer je prompt: `kyell@media01:/opt/pixelpeak-enterprise-group4/media01$`
 
 ## De VM
 
@@ -51,16 +51,15 @@ Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen alti
 
 1. VM-baseline: vast IP, DNS, updates, tijd, SSH-sleutels ([04](../docs/uitleg/04-edge01-netwerk-dns-tijd.md), [05](../docs/uitleg/05-ssh-sleutels.md))
 2. Docker installeren ([06](../docs/uitleg/06-docker.md))
-3. Repo clonen met een deploy key ([10](../docs/uitleg/10-repo-op-vm.md))
+3. Repo clonen naar de gedeelde map `/opt/pixelpeak-enterprise-group4` met de deploy key van de VM ([10, stap 7](../docs/uitleg/10-repo-op-vm.md))
 4. Secrets aanmaken:
 
    ```bash
-   cd ~/pixelpeak-enterprise-group4/media01
-   cp ../.env.example .env
-   chmod 600 .env
+   cd /opt/pixelpeak-enterprise-group4/media01
+   sudo install -m 600 -o root -g root ../.env.example .env
    openssl rand -base64 36 | tr -d '\n'   # -> PG_PASS
    openssl rand -base64 60 | tr -d '\n'   # -> AUTHENTIK_SECRET_KEY
-   nano .env
+   sudo nano .env
    ```
 
 5. Testmedia klaarzetten ([08](../docs/uitleg/08-jellyfin.md)):
@@ -82,7 +81,7 @@ Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen alti
 
 | Commando | Wat |
 |---|---|
-| `git -C ~/pixelpeak-enterprise-group4 pull` | nieuwste config ophalen |
+| `git -C /opt/pixelpeak-enterprise-group4 pull` | nieuwste config ophalen |
 | `sudo docker compose up -d` | starten / wijzigingen toepassen |
 | `sudo docker compose ps` | status van alle diensten |
 | `sudo docker compose logs -f <dienst>` | logs volgen (Ctrl+C om te stoppen) |

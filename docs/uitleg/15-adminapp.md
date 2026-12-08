@@ -36,7 +36,7 @@ Stap 1 en 2 komen pas als Traefik op edge01 draait. In deze stap zetten we allee
 ### 2. Starten (op media01)
 
 ```bash
-cd ~/pixelpeak-enterprise-group4
+cd /opt/pixelpeak-enterprise-group4
 git pull
 cd media01
 sudo docker compose up -d adminapp

@@ -147,6 +147,12 @@
 - Probleem: Ewoud kon op edge01 niet pullen (`Permission denied (publickey)`); de repo en de deploy key stonden in `/home/kyell`, dus alleen kyell kon bijwerken.
 - Beslissing: repo in `/opt/pixelpeak-enterprise-group4`, groep `pixelpeak` (kyell, Ewoud), eigen accounts; deploy key van de VM in `/etc/pixelpeak/deploy_key` (root:pixelpeak, 640); setgid + standaard-ACL; `core.sharedRepository=group`. Uitleg 10, stap 7.
 - edge01: clone OK, rechten/ACL OK, pull als kyell OK.
+- media01: groep `pixelpeak`, sleutel in `/etc/pixelpeak/`, clone in `/opt`, `.env` gekopieerd (root, 600, identiek met `diff`).
+  - Containers overgezet: `docker compose down` in de oude map (zonder `-v`), `up -d` vanuit `/opt/pixelpeak-enterprise-group4/media01`. Compose-project blijft `media01` (naam van de map), dus dezelfde 4 volumes.
+  - Postcheck: 6 containers `healthy`, join-page `200`, mount wijst naar `/opt`, geen nieuwe volumes.
+- Commando's in de uitleg (07, 08, 09, 11, 15), `media01/README.md` en de hoofd-README aangepast naar `/opt/pixelpeak-enterprise-group4`; `.env` voortaan met `sudo` (root, 600).
+- edge01: geen containers van ons (Traefik/DNS volgen door Ewoud, meteen vanuit `/opt`).
+- Nog te doen: oude kopieën en persoonlijke kopie van de deploy key opruimen (edge01, media01); Ewoud: pull testen met eigen account; game01 verhuizen naar `/opt`.
 
 ### 2026-12-08 - Minecraft op game01 (Ewoud)
 
