@@ -343,3 +343,70 @@ sequenceDiagram
 Daarna Jellyfin herstarten (de plugin leest de instellingen bij het opstarten). Bewijs: `2026-12-08-authentik-jellyfin-binding.png`, `2026-12-08-jellyfin-sso-config.png`.
 
 **Waarom twee controles (Authentik-binding én Roles in Jellyfin):** defense in depth. Wordt de binding in Authentik per ongeluk verwijderd, dan houdt Jellyfin nog steeds iedereen zonder `pp-media-users` buiten.
+
+### Probleem: login bleef hangen op "Logging in..." (opgelost 2026-12-08)
+
+**Symptoom:** na de login in Authentik kwam de browser terug op `/sso/OID/redirect/authentik?code=...` met de tekst "Logging in...", en daar bleef het. In Jellyfin werd geen gebruiker aangemaakt. Na F5: `invalid_grant` (dezelfde eenmalige code een tweede keer gebruikt; dat Authentik dat weigert is correct).
+
+**Diagnose:**
+
+| Stap | Resultaat |
+|---|---|
+| Jellyfin-logs | `OidcClient: Processing response`, `Is request linking: False`, geen fout: code ingewisseld |
+| Dashboard -> Gebruikers | `test-media` niet aangemaakt: de laatste stap (in de browser) liep mis |
+| Browser F12 -> Console (filter leeg, Preserve log aan) | `Refused to display 'http://jellyfin.pixelpeak.test/' in a frame because it set 'X-Frame-Options' to 'deny'.` |
+
+**Oorzaak:** de pagina "Logging in..." van de SSO-plugin laadt Jellyfin in een **iframe van hetzelfde domein** om de sessie op te slaan. Traefik zette op elke route `X-Frame-Options: DENY` (middleware `security-headers`, centraal op entrypoint `web-lan`). `DENY` verbiedt alle iframes, ook van de eigen site.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant J as Jellyfin (via Traefik)
+    B->>J: /sso/OID/redirect/authentik?code=...
+    J-->>B: "Logging in..." met iframe naar jellyfin.pixelpeak.test
+    B->>J: iframe laden
+    J-->>B: X-Frame-Options: DENY (Traefik)
+    B->>B: iframe geweigerd -> sessie niet opgeslagen
+```
+
+**Oplossing:** in `edge01/traefik/dynamic/middlewares.yml` `frameDeny: true` vervangen door `customFrameOptionsValue: "SAMEORIGIN"`.
+
+| | `DENY` | `SAMEORIGIN` |
+|---|---|---|
+| andere site laadt onze pagina in een iframe (clickjacking) | geblokkeerd | geblokkeerd |
+| eigen site laadt zichzelf in een iframe (SSO-plugin) | geblokkeerd | toegelaten |
+
+Uitrollen: `git -C /opt/pixelpeak-enterprise-group4 pull` op edge01; Traefik laadt `dynamic/` live (`watch: true`), geen herstart. Controle: `curl -sI -H "Host: jellyfin.pixelpeak.test" http://10.20.27.131/ | grep -i x-frame` -> `X-Frame-Options: SAMEORIGIN` (na enkele seconden).
+
+**Resultaat:** login via `http://jellyfin.pixelpeak.test/sso/OID/start/authentik` als `test-media` werkt; gebruiker aangemaakt door de plugin.
+
+### Knop op het loginscherm (2026-12-08)
+
+Dashboard -> **Huisstijl** -> **Aanmeldingsdisclaimer** (in Jellyfin 10.11 niet meer onder Algemeen):
+
+```html
+<form action="/sso/OID/start/authentik">
+  <button class="raised block emby-button button-submit">
+    Inloggen met PixelPeak-account
+  </button>
+</form>
+<p>Geen account? Vraag een uitnodiging via <a href="http://join.pixelpeak.test">join.pixelpeak.test</a>.</p>
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `<form action="/sso/OID/start/authentik">` | klik = naar het startadres van de SSO-plugin, provider `authentik` |
+| `class="raised block emby-button button-submit"` | zelfde stijl en breedte als de gewone knop van Jellyfin |
+| link naar `join.pixelpeak.test` | wie geen account heeft, weet waar een uitnodiging te vragen |
+
+Het gewone loginformulier blijft bewust: dat is de weg voor de **break-glass**-account als Authentik uitvalt. SSO-gebruikers hebben geen lokaal wachtwoord, dus voor hen werkt dat formulier niet.
+
+Resultaat: knop zichtbaar, login via de knop als `test-media` werkt. Bewijs: `2026-12-08-jellyfin-login-knop.png`.
+
+| Test | Resultaat (2026-12-08) |
+|---|---|
+| JEL-01 mediagebruiker via OIDC, alleen Films, afspelen | PASS |
+| JEL-02 playtester geweigerd door Authentik | PASS |
+| Gebruikers in Jellyfin na de tests | alleen `breakglass-admin` en `test-media` |
+
+Mogelijke verbetering: **Quick Connect** uitzetten (Dashboard -> Algemeen) als het niet gebruikt wordt; minder manieren om in te loggen.

@@ -253,3 +253,14 @@
   - Gevolg: 10,5 GiB toegewezen aan de VM's (ballooning uit) + ZFS ARC + Proxmox zelf > 10 GiB -> geheugenovercommit; de grootste VM (media01) wordt gedood.
   - Actie: docent vragen of het RAM van de host bewust verlaagd is; met Ewoud het resourcebudget herzien (PVE-01). Niets aangepast op de host.
   - 22:35: melding met bewijs en vraag verstuurd naar de docent (bewust verlaagd? anders RAM van de VM's verkleinen). Wacht op antwoord.
+
+### 2026-12-08 - Jellyfin OIDC via Authentik
+
+- Authentik: application `jellyfin` + provider `pp-jellyfin-oidc` (confidential, strict redirect URI, binding alleen `pp-media-users`).
+- Jellyfin SSO-plugin: provider `authentik`, Roles `pp-media-users`, Admin Roles leeg, alleen map Films, HTTPS-discovery uit (labo op http), endpoints wél gevalideerd. Uitleg 08.
+- Probleem: login bleef op "Logging in..."; F5 gaf `invalid_grant` (code hergebruikt, terecht geweigerd).
+  - Diagnose: logs Jellyfin zonder fout, gebruiker niet aangemaakt; browserconsole: `X-Frame-Options: deny` blokkeert het iframe van de plugin.
+  - Oorzaak: `frameDeny: true` in de centrale `security-headers` van Traefik (entrypoint `web-lan`).
+  - Oplossing: `customFrameOptionsValue: "SAMEORIGIN"` (clickjacking door andere sites blijft geblokkeerd). Live herladen door Traefik. Bestand van Ewoud: gemeld.
+  - Postcheck: header `SAMEORIGIN`; login als `test-media` werkt.
+- JEL-01 PASS: `test-media` via OIDC ingelogd, alleen Films, afspelen OK. JEL-02 PASS: `test-playtester` door Authentik geweigerd ("Toestemming geweigerd"). Bewijs in `docs/testing/bewijs/`.
