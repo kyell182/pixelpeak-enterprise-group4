@@ -162,7 +162,7 @@ sudo docker compose up -d
 | `ssh -T git@github.com` op de VM              | sleutel succesvol aangemeld                                              |
 | `git -C ~/pixelpeak-enterprise-group4 status` | "working tree clean": niets lokaal gewijzigd (behalve genegeerde `.env`) |
 | GitHub -> Settings -> Deploy keys             | één read-only sleutel per VM                                             |
-| Status                                        | edge01: clone werkt (2026-12-04)                                         |
+| Status | edge01: clone werkt (2026-12-04); game01: clone werkt, push geweigerd (2026-12-07) |
 
 ## Valkuilen
 

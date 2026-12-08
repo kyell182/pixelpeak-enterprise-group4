@@ -133,3 +133,11 @@
 - Onderzoek: 9p4/jellyfin-plugin-sso is gearchiveerd; meerdere forks voor Jellyfin 10.11.
 - Voorstel per mail aan de docent: `K0lin/jellyfin-plugin-sso` (gebouwd voor Jellyfin 10.11.11). Antwoord docent: vrije keuze, zolang het werkt.
 - Beslissing: `K0lin/jellyfin-plugin-sso`, nieuwste stabiele versie voor Jellyfin 10.11.x, vastgezet bij de installatie (fase 5). Uitleg 08.
+
+### 2026-12-08 - game01 afgewerkt, listeners en resourcebudget (Ewoud)
+
+- game01: deploy key (read-only) + clone OK; negatieve test `git push --dry-run` geweigerd ("marked as read only"). Account `docent` met de publieke sleutel van de docent: sudo, wachtwoord volgens afspraak (niet in Git), vingerafdruk gecontroleerd.
+- Listenerinventaris meting 1 (`sudo ss -tulpn`, alle drie VM's): edge01 en game01 alleen `sshd`; media01 daarnaast 8081/8082/8096/9000 via `docker-proxy`, alleen op `10.20.27.132` (gemeten na de herstart van media01: geen `dhcpcd` meer, zie incident hierboven). Zie `docs/network/listeners.md`.
+- Resourcebudget (PVE-01) gemeten op de host: 13 GiB RAM, 5,5 GiB beschikbaar met alle VM's actief, geen swap; ZFS ARC max 1,32 GiB; pool 45,3 GiB vrij. Zie `docs/architecture/resource-budget.md`.
+  - **Correctie** op 2026-12-07: de ZFS-pool is niet ±65 GB maar ±72 GiB (±77 GB). `pvesm status` toont voor `local-zfs` alleen `rpool/data` (61,5 GiB); het besturingssysteem van Proxmox (`rpool/ROOT`, 9,4 GiB) zit er niet in. Gevonden met `zfs list`.
+  - Risico's gedocumenteerd: RAM krap als alle VM's hun geheugen volledig gebruiken (geen swap -> OOM-killer op de host); opslag onder 15 GB vrij als alle virtuele disks vol zouden lopen (thin provisioning). Maatregelen en drempels in het budgetdocument; meting onder last volgt bij de Jellyfin- en Minecrafttests.

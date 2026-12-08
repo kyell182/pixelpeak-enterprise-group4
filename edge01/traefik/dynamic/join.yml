@@ -1,0 +1,16 @@
+# Publieke uitnodigingspagina: geen login, wel via Traefik (opdracht 6.7).
+# Backend: nginx op media01, alleen bereikbaar vanaf edge01 (firewall, fase 4).
+
+http:
+  routers:
+    join:
+      rule: "Host(`join.pixelpeak.test`)"
+      entryPoints:
+        - web-lan
+      service: join
+
+  services:
+    join:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.132:8081"

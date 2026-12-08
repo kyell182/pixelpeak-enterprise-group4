@@ -1,0 +1,36 @@
+# Static config van Traefik op edge01.
+# Wordt alleen gelezen bij het starten: na een wijziging `sudo docker compose up -d --force-recreate traefik`.
+# Routers, services en middlewares staan in dynamic/ (file provider, wordt live herladen).
+
+global:
+  checkNewVersion: false      # geen verbinding naar buiten bij het starten
+  sendAnonymousUsage: false   # geen telemetrie
+
+entryPoints:
+  # Labnet: http://<naam>.pixelpeak.test via 10.20.27.131:80
+  web-lan:
+    address: ":80"
+    http:
+      # Centraal op elke route van dit entrypoint (opdracht 6.5: security headers centraal).
+      middlewares:
+        - security-headers@file
+  # web-ts (Tailscale-IP van edge01) volgt in fase 5.
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true               # wijzigingen in dynamic/ zonder herstart
+
+api:
+  dashboard: true
+  insecure: false             # dashboard NIET open op :8080; later alleen via een router met forward auth
+
+ping: {}                      # /ping op het interne entrypoint :8080, alleen voor de healthcheck
+
+log:
+  level: INFO
+
+accessLog:
+  fields:
+    headers:
+      defaultMode: drop       # geen headers in de log (dus geen cookies of Authorization)
