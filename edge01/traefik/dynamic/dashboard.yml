@@ -1,0 +1,14 @@
+# Traefik-dashboard: niet onbeveiligd bereikbaar (opdracht 6.5).
+# api.insecure staat uit (traefik.yml): het dashboard is alleen bereikbaar via deze router,
+# en die zit achter forward auth (alleen pp-it-admins, ingesteld in Authentik).
+# api@internal = de ingebouwde dienst van Traefik voor /dashboard/ en /api.
+
+http:
+  routers:
+    dashboard:
+      rule: "Host(`traefik.pixelpeak.test`)"
+      entryPoints:
+        - web-lan
+      service: api@internal
+      middlewares:
+        - protected

@@ -1,0 +1,20 @@
+# Wereldkaart: alleen pp-map-viewers (en pp-it-admins) (opdracht 6.10).
+# Toegang: forward auth via Authentik; groepsbinding in Authentik (Kyell).
+# Backend: nginx op game01:8080 (fase 7), alleen bereikbaar vanaf edge01 (firewall, fase 4).
+# Zolang de backend nog niet bestaat: na een geslaagde login 502 (verwacht).
+
+http:
+  routers:
+    map:
+      rule: "Host(`map.pixelpeak.test`)"
+      entryPoints:
+        - web-lan
+      service: map
+      middlewares:
+        - protected
+
+  services:
+    map:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.133:8080"
