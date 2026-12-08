@@ -1,0 +1,49 @@
+# Compose-bestand voor game01 (blok 1, Ewoud).
+# Starten op game01, in de map game01/:  sudo docker compose up -d
+# Vooraf: game01/.env aanmaken met WHITELIST= (zie sectie game01 in ../.env.example); namen NOOIT in Git.
+# Wereldkaart (fase 7) volgt later in dit bestand.
+
+services:
+  minecraft:
+    image: itzg/minecraft-server:2026.12.0-java25   # vaste image-tag (2026-12-08)
+    container_name: minecraft
+    restart: unless-stopped
+    ports:
+      # Alleen op het labadres van game01. Het Tailscale-adres volgt in fase 5.
+      # Geen 25575 (RCON) en geen 25565/udp (query): die staan uit.
+      - "10.20.27.133:25565:25565"
+    environment:
+      EULA: "TRUE"                  # expliciete aanvaarding van de Minecraft-EULA (opdracht 6.11)
+      TYPE: "VANILLA"               # geen mods of plugins
+      VERSION: "26.3"               # vaste, geteste serverversie
+      MOTD: "PixelPeak Studios - playtest"
+      MODE: "survival"
+      DIFFICULTY: "normal"
+      MAX_PLAYERS: "5"              # max. 5 spelers
+      INIT_MEMORY: "1G"
+      MAX_MEMORY: "2G"              # Java-heap max. 2 GB
+      VIEW_DISTANCE: "6"            # beperkt: minder RAM en CPU
+      SIMULATION_DISTANCE: "4"
+      ONLINE_MODE: "TRUE"           # spelers moeten een echt Minecraft-account hebben
+      ENABLE_WHITELIST: "TRUE"
+      ENFORCE_WHITELIST: "TRUE"     # wie van de whitelist verdwijnt, wordt gekickt
+      WHITELIST: "${WHITELIST:?WHITELIST ontbreekt in .env}"
+      EXISTING_WHITELIST_FILE: "SYNCHRONIZE"  # whitelist.json volgt bij elke start exact WHITELIST uit .env
+      OPS: "${OPS:-}"               # operators (beheer in het spel); mag leeg blijven
+      ENABLE_RCON: "false"          # het image zet RCON standaard AAN; opdracht: RCON uit
+      CREATE_CONSOLE_IN_PIPE: "true"  # serverconsole zonder RCON: mc-send-to-console (bv. whitelist remove)
+      TZ: "Europe/Brussels"
+    volumes:
+      - mc-data:/data               # wereld, whitelist.json, logs: blijft bij herstart
+    mem_limit: 2560m                # containerlimiet max. 2,5 GB
+    cpus: 1.5
+    stop_grace_period: 60s          # tijd om de wereld op te slaan bij stoppen
+    healthcheck:
+      test: ["CMD", "mc-health"]    # server list ping op 25565 (werkt zonder RCON)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 3m              # eerste start: server downloaden + wereld genereren
+
+volumes:
+  mc-data:
