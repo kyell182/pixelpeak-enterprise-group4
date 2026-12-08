@@ -107,3 +107,11 @@
   - Oplossing: `nameserver 10.20.0.1` opnieuw in `/etc/resolv.conf`.
   - Postcheck: tweede reboot -> bestand ongewijzigd, `ping debian.org` OK.
   - Les (aanvulling op het edge01-incident): eerst de interface statisch maken en herstarten, **daarna** `resolv.conf` instellen, en altijd controleren na een reboot.
+
+### 2026-12-08 - game01 afgewerkt, listeners en resourcebudget (Ewoud)
+
+- game01: deploy key (read-only) + clone OK; negatieve test `git push --dry-run` geweigerd ("marked as read only"). Account `docent` met de publieke sleutel van de docent: sudo, wachtwoord volgens afspraak (niet in Git), vingerafdruk gecontroleerd.
+- Listenerinventaris meting 1 (`sudo ss -tulpn`, alle drie VM's): edge01 en game01 alleen `sshd`; media01 daarnaast 8081/8082/8096/9000 via `docker-proxy`, alleen op `10.20.27.132`. Zie `docs/network/listeners.md`.
+- Resourcebudget (PVE-01) gemeten op de host: 13 GiB RAM, 5,5 GiB beschikbaar met alle VM's actief, geen swap; ZFS ARC max 1,32 GiB; pool 45,3 GiB vrij. Zie `docs/architecture/resource-budget.md`.
+  - **Correctie** op 2026-12-07: de ZFS-pool is niet ±65 GB maar ±72 GiB (±77 GB). `pvesm status` toont voor `local-zfs` alleen `rpool/data` (61,5 GiB); het besturingssysteem van Proxmox (`rpool/ROOT`, 9,4 GiB) zit er niet in. Gevonden met `zfs list`.
+  - Risico's gedocumenteerd: RAM krap als alle VM's hun geheugen volledig gebruiken (geen swap -> OOM-killer op de host); opslag onder 15 GB vrij als alle virtuele disks vol zouden lopen (thin provisioning). Maatregelen en drempels in het budgetdocument; meting onder last volgt bij de Jellyfin- en Minecrafttests.

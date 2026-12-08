@@ -1,0 +1,122 @@
+# Resourcebudget (PVE-01)
+
+Test `PVE-01`: de drie VM's blijven samen binnen het CPU-, RAM- en diskbudget van de Proxmox-machine (sectie 4.1 van de opdracht).
+
+Regels uit sectie 4.1 die hier gecontroleerd worden:
+
+- maximaal **5 processorkernen**, **15 GB RAM**, **75 GB opslag**;
+- geen geheugenovercommit die de Proxmox-machine laat swappen;
+- minstens **15 GB vrije opslag** voor Proxmox, tijdelijke bestanden en logs;
+- maximaal één tijdelijke snapshot per VM;
+- CPU, RAM en opslag monitoren tijdens de Jellyfin- en Minecrafttests.
+
+## Toewijzing per VM
+
+Bron: [`proxmox/vm-inventory.md`](../../proxmox/vm-inventory.md).
+
+| VM      | vCPU  | RAM          | Ballooning | Disk (virtueel) | Disk werkelijk gebruikt (2026-12-08) |
+| ------- | ----- | ------------ | ---------- | --------------- | ------------------------------------ |
+| edge01  | 1     | 1,5 GiB      | (na te kijken) | 10 GiB      | 4,97 GiB                             |
+| media01 | 2     | 5,5 GiB      | uit        | 28 GiB          | 8,40 GiB                             |
+| game01  | 2     | 3,5 GiB      | uit        | 12 GiB (Discard) | 2,83 GiB                            |
+| **Totaal** | **5** | **10,5 GiB** |        | **50 GiB**      | **16,2 GiB**                         |
+
+## Meting op de host (2026-12-08, alle drie VM's actief)
+
+Uitgevoerd door Ewoud als root op de Proxmox-host:
+
+```bash
+free -h
+pvesm status
+zfs list -o name,used,avail,refer
+cat /sys/module/zfs/parameters/zfs_arc_max
+```
+
+| Onderdeel                       | Betekenis                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| `free -h`                       | RAM en swap van de host, in leesbare eenheden                                      |
+| `pvesm status`                  | opslag zoals Proxmox ze ziet (totaal, gebruikt, vrij per opslag)                   |
+| `zfs list -o name,used,avail,refer` | alle ZFS-datasets en VM-disks met hun **werkelijk** gebruikte ruimte           |
+| `zfs_arc_max`                   | maximale grootte (bytes) van de ZFS-leescache (ARC) in het RAM van de host         |
+
+Resultaat:
+
+| Meting                     | Waarde                                                            |
+| -------------------------- | ----------------------------------------------------------------- |
+| RAM host                   | 13 GiB totaal, 8,2 GiB gebruikt, **5,5 GiB beschikbaar**          |
+| Swap host                  | **0** (geen swap)                                                 |
+| ZFS-pool `rpool`           | 26,4 GiB gebruikt + 45,3 GiB vrij = **±71,7 GiB (±77 GB)**        |
+| waarvan Proxmox zelf (`rpool/ROOT`) | 9,42 GiB                                                 |
+| waarvan VM-disks (`rpool/data`)     | 16,2 GiB                                                 |
+| waarvan ISO's/templates (`local`)   | 0,76 GiB                                                 |
+| ZFS ARC maximum            | 1 421 869 056 bytes = **1,32 GiB** (±10 % van het RAM, Proxmox-standaard) |
+
+Let op: `pvesm status` toont voor `local-zfs` maar 61,5 GiB totaal, omdat die opslag alleen `rpool/data` telt (gebruikt + vrij), niet het besturingssysteem van Proxmox. De volledige pool is ±72 GiB, dus de 75 GB uit de opdracht klopt ongeveer.
+
+## Beoordeling
+
+### CPU: OK
+
+5 vCPU voor 5 kernen. Er is geen overcommit van CPU. De host deelt dezelfde kernen, maar Proxmox zelf gebruikt weinig CPU.
+
+### RAM: binnen budget, maar krap bij volledig gebruik
+
+| Post                                         | GiB         |
+| -------------------------------------------- | ----------- |
+| VM's samen (vast, ballooning uit)            | 10,5        |
+| ZFS ARC (maximum)                            | 1,3         |
+| Proxmox zelf + QEMU-overhead per VM (schatting) | ±1,0 - 1,5 |
+| **Totaal in het slechtste geval**            | **±12,8 - 13,3** |
+| Beschikbaar op de host                       | 13          |
+
+- Nu is er 5,5 GiB beschikbaar, omdat een VM pas echt RAM van de host gebruikt als ze het aanraakt. Na verloop van tijd vult Linux in elke VM het geheugen met cache, en dan loopt het gebruik op de host op tot de volledige toewijzing.
+- Er is **geen swap**. Raakt het RAM van de host op, dan stopt de OOM-killer van de host een VM (meestal de grootste: media01). De regel "niet laten swappen" is dus nageleefd, maar de marge is klein.
+- De ARC geeft geheugen terug als de host het nodig heeft; dat buffert een deel.
+
+Maatregelen:
+
+1. **Ballooning uit** op media01 en game01: geen overcommit (regel 4.1).
+2. **`mem_limit` op elke container** (Jellyfin, Authentik, Minecraft, kaart), zodat één dienst de VM niet volledig opslorpt.
+3. **Minecraft-heap vast** (±2 GiB) binnen de 3,5 GiB van game01.
+4. **Monitoren tijdens de Jellyfin- en Minecrafttests** (zie onder). Zakt `available` op de host onder **1 GiB**, dan verlagen we eerst de ARC (`zfs_arc_max`) en anders het RAM van game01 naar 3 GiB.
+
+### Opslag: nu ruim, theoretisch onder de grens
+
+| Scenario                                    | Vrij in de pool                         |
+| ------------------------------------------- | --------------------------------------- |
+| Nu (2026-12-08)                             | **45,3 GiB** (> 15 GB: OK)              |
+| Alle VM-disks helemaal vol (50 GiB)         | 45,3 - (50 - 16,2) = **±11,5 GiB** (< 15 GB) |
+
+- De VM-disks zijn **thin provisioned**: een disk neemt pas ruimte in als de VM ze vult. Daarom past er meer virtuele disk dan er fysiek vrij is.
+- Het slechtste geval is onrealistisch: media01 bevat maximaal 1 GB testmedia, en edge01 en game01 hebben weinig data. Toch documenteren we het als **risico**: zonder Discard geeft een VM verwijderde blokken niet terug, zodat het gebruik alleen maar stijgt.
+
+Maatregelen:
+
+1. **Discard aan** op game01. Op edge01 en media01 nakijken (`qm config 100` en `qm config 101`); dat zijn VM's van Kyell, dus wijzigen in overleg.
+2. Docker-images en oude containers opruimen na upgrades (`sudo docker image prune`).
+3. Geen snapshots behalve één tijdelijke per VM, verwijderen na de test.
+4. **Drempel:** daalt `avail` van `rpool` onder **20 GiB**, dan eerst opruimen voor er iets bijkomt.
+
+## Monitoring tijdens de tests
+
+Op de Proxmox-host, tijdens het afspelen in Jellyfin en met een speler op Minecraft:
+
+```bash
+free -h
+zfs list -o name,used,avail rpool
+qm list
+```
+
+| Onderdeel   | Betekenis                                                  |
+| ----------- | ---------------------------------------------------------- |
+| `free -h`   | kolom `available` moet ruim boven 1 GiB blijven            |
+| `zfs list`  | `avail` van `rpool` moet boven 15 GB (en liefst 20 GiB) blijven |
+| `qm list`   | alle drie VM's `running`, niets onverwacht gestopt         |
+
+Daarnaast het tabblad **Summary** van de host in de Proxmox-webinterface (grafieken van CPU, RAM en IO) als schermafbeelding bij het bewijs.
+
+## Resultaat PVE-01
+
+| Datum      | CPU | RAM                         | Opslag                     | Snapshots | Status |
+| ---------- | --- | --------------------------- | -------------------------- | --------- | ------ |
+| 2026-12-08 | 5/5 | 10,5 GiB toegewezen, 5,5 GiB beschikbaar, geen swap | 45,3 GiB vrij | na te kijken | PASS (rust), meting onder last volgt |
