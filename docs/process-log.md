@@ -154,6 +154,12 @@
 - edge01: geen containers van ons (Traefik/DNS volgen door Ewoud, meteen vanuit `/opt`).
 - Nog te doen: oude kopieën en persoonlijke kopie van de deploy key opruimen (edge01, media01); Ewoud: pull testen met eigen account; game01 verhuizen naar `/opt`.
 
+### 2026-12-08 - SSO-plugin in Jellyfin geïnstalleerd
+
+- Repository `SSO-Auth (K0lin)` toegevoegd, `SSO Authentication` **5.0.0.0** geïnstalleerd (5.1+ vereist Jellyfin 12), Jellyfin herstart.
+- Controle: My Plugins -> status Active, versie 5.0.0.0. Bewijs: `2026-12-08-jellyfin-sso-plugin.png`.
+- Configuratie (OIDC) volgt na Traefik + DNS. Uitleg 08.
+
 ### 2026-12-08 - Minecraft op game01 (Ewoud)
 
 - Repo op game01 verhuisd naar de gedeelde map `/opt/pixelpeak-enterprise-group4` volgens uitleg 10 stap 7 (groep `pixelpeak`, sleutel `/etc/pixelpeak/deploy_key`). Controle: `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`, pull als Ewoud OK, push geweigerd.
