@@ -82,9 +82,11 @@ flowchart LR
 ```
 
 - Wijzigingen altijd op de beheer-pc, nooit op de VM (behalve `.env`).
-- Op een VM alleen de `compose.yml` van die VM starten: `cd ~/pixelpeak-enterprise-group4/<vm>` en de prompt nakijken.
+- Op elke VM staat de repo in de gedeelde map `/opt/pixelpeak-enterprise-group4` (groep `pixelpeak`, elk teamlid met eigen account; deploy key van de VM in `/etc/pixelpeak/`).
+- Op een VM alleen de `compose.yml` van die VM starten: `cd /opt/pixelpeak-enterprise-group4/<vm>` en de prompt nakijken.
+- Bijwerken **zonder** sudo: `git -C /opt/pixelpeak-enterprise-group4 pull`; containers met sudo: `sudo docker compose up -d`.
 - Volgorde: `git add` -> `git commit` -> `git push`; op de VM `git pull` -> `sudo docker compose up -d`.
-- Uitleg: [`docs/uitleg/10-repo-op-vm.md`](docs/uitleg/10-repo-op-vm.md).
+- Uitleg: [`docs/uitleg/10-repo-op-vm.md`](docs/uitleg/10-repo-op-vm.md) (stap 7: gedeelde map).
 
 ## Regels
 

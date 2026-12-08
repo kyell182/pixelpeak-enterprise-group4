@@ -72,7 +72,7 @@ du -sh /srv/media
 ### 3. Starten
 
 ```bash
-cd ~/pixelpeak-enterprise-group4/media01
+cd /opt/pixelpeak-enterprise-group4/media01
 sudo docker compose up -d jellyfin
 sudo docker compose ps
 sudo docker compose logs -f jellyfin

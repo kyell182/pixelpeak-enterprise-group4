@@ -79,7 +79,7 @@ Alleen server en worker kunnen bij de database. Jellyfin en join-page zitten in 
 ### 2. Secrets aanmaken (op media01)
 
 ```bash
-cd ~/pixelpeak-enterprise-group4/media01
+cd /opt/pixelpeak-enterprise-group4/media01
 cp ../.env.example .env
 chmod 600 .env
 ```
