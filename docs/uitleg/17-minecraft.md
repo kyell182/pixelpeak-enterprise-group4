@@ -98,7 +98,7 @@ sudo docker stats --no-stream minecraft
 ### 4. Serverconsole zonder RCON: whitelist live beheren
 
 ```bash
-sudo docker exec minecraft mc-send-to-console whitelist add <javanaam>
+sudo docker exec minecraft mc-send-to-console whitelist add JavaNaam
 sudo docker exec minecraft mc-send-to-console whitelist list
 sudo docker compose logs --tail 3 minecraft
 ```
@@ -107,15 +107,15 @@ sudo docker compose logs --tail 3 minecraft
 | --- | --- |
 | `docker exec minecraft` | voer een commando uit in de draaiende container |
 | `mc-send-to-console <commando>` | stuurt een commando naar de server via een named pipe in de container (`CREATE_CONSOLE_IN_PIPE`), zonder netwerkpoort en zonder RCON |
-| `whitelist add <javanaam>` | de server zoekt de naam op bij Mojang en zet naam + UUID in `/data/whitelist.json`; meteen actief |
+| `whitelist add JavaNaam` | de server zoekt de naam op bij Mojang en zet naam + UUID in `/data/whitelist.json`; meteen actief |
 | `whitelist list` | toont wie op de whitelist staat |
 | `logs --tail 3` | het antwoord van de server staat in de log: `Added … to the whitelist` of `That player does not exist` |
 
 Offboarding van een speler (sectie 6.6):
 
 ```bash
-sudo docker exec minecraft mc-send-to-console whitelist remove <javanaam>
-sudo docker exec minecraft mc-send-to-console kick <javanaam>
+sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam
+sudo docker exec minecraft mc-send-to-console kick JavaNaam
 ```
 
 | Onderdeel | Betekenis |

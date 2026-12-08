@@ -24,7 +24,7 @@ flowchart TD
 | `kandidaat1`, `kandidaat2`, latere kandidaten | Authentik | verwijderen | gebruikerslijst |
 | Openstaande uitnodigingen | Authentik -> Map -> Uitnodigingen | allemaal verwijderen | lijst leeg |
 | Lokale Jellyfin-gebruikers (buiten break-glass) | Jellyfin -> Dashboard -> Gebruikers | verwijderen | - |
-| Minecraft-whitelist (testspelers) | game01 | spelers verwijderen | whitelist leeg of alleen team |
+| Minecraft-whitelist (testspelers) | game01 | `sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam` per speler | `... whitelist list`: leeg of alleen team |
 
 ## 2. Netwerk (Tailscale)
 

@@ -53,8 +53,8 @@ sudo docker exec minecraft mc-send-to-console list    # console zonder RCON
 Whitelist live beheren (zonder herstart):
 
 ```bash
-sudo docker exec minecraft mc-send-to-console whitelist add <javanaam>
-sudo docker exec minecraft mc-send-to-console whitelist remove <javanaam>
+sudo docker exec minecraft mc-send-to-console whitelist add JavaNaam
+sudo docker exec minecraft mc-send-to-console whitelist remove JavaNaam
 sudo docker exec minecraft mc-send-to-console whitelist list
 sudo docker compose logs --tail 3 minecraft                # antwoord van de server
 ```
