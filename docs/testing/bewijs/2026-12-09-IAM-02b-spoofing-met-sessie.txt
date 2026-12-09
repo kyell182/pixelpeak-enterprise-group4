@@ -1,0 +1,34 @@
+# IAM-02b - header-spoofing met geldige sessie (2026-12-09 11:51, Kyell, laptop 10.21.2.100, PowerShell)
+# Sessiecookie van test-admin (na login met wachtwoord + TOTP) in variabele $c; cookiewaarde weggewerkt.
+# Na de test: sessies van test-admin beëindigd.
+
+C:\WINDOWS\System32> curl.exe -s -H "Cookie: authentik_proxy_e795294f=$c" -H "X-Authentik-Username: akadmin" -H "X-Authentik-Groups: superuser" http://admin.pixelpeak.test/
+Name: pixelpeak-adminapp
+Hostname: dbcdf0d308d0
+IP: 127.0.0.1
+IP: ::1
+IP: 172.18.0.4
+RemoteAddr: 10.20.27.131:53158
+GET / HTTP/1.1
+Host: admin.pixelpeak.test
+User-Agent: curl/8.22.0
+Accept: */*
+Accept-Encoding: gzip
+Cookie: authentik_proxy_e795294f=[WEGGEWERKT]
+X-Authentik-Email:
+X-Authentik-Groups: pp-it-admins
+X-Authentik-Meta-App: adminapp
+X-Authentik-Meta-Provider: pp-admin-forward
+X-Authentik-Name: test-admin
+X-Authentik-Uid: f80dfe6c042a4368b117beaaf79ab854f2b0064cc84e5dfcb6500153dc442d43
+X-Authentik-Username: test-admin
+X-Forwarded-For: 10.21.2.100
+X-Forwarded-Host: admin.pixelpeak.test
+X-Forwarded-Port: 80
+X-Forwarded-Proto: http
+X-Forwarded-Server: 76da8df47e3e
+X-Real-Ip: 10.21.2.100
+
+# Resultaat: meegestuurd "akadmin" / "superuser" komt NIET aan bij de app.
+# De app ziet alleen de echte identiteit van de sessie: test-admin / pp-it-admins, elke header één keer.
+# Traefik (middleware strip-authentik-headers) wist de valse headers, Authentik zet de echte -> PASS.

@@ -279,3 +279,13 @@
 - Minecraft netjes gestopt (`docker compose down`, wereld opgeslagen), volume `game01_mc-data` met tar overgezet naar de rootless Docker.
 - Na herstarttest: `minecraft` Up (healthy) als `dockersvc`. Daarmee draaien alle drie de VM's rootless.
 - Uitleg 17: whitelist- en logcommando's voortaan via `machinectl shell dockersvc@`.
+
+### 2026-12-09 - Adminapp achter forward auth met TOTP (IAM-01, IAM-02)
+
+- Authentik-deel van fase 8 (Traefik-deel deed Ewoud op 2026-12-08). Uitleg 15, stap 4-6.
+- Eigen stage `pp-admin-totp-validation` (alleen TOTP, geen TOTP = weigeren, `seconds=0`) in een eigen autorisatie-flow `pp-admin-authorization`; de default MFA-stage van de login niet aangepast.
+- Provider `pp-admin-forward` (forward auth single application, `http://admin.pixelpeak.test`, token 1 uur), applicatie `adminapp` met binding `pp-it-admins`, toegevoegd aan de embedded outpost.
+- IAM-01 PASS: `test-media` geweigerd (groep), `test-admin` zonder TOTP geweigerd (stage), `test-admin` met TOTP binnen (identity-headers correct).
+- IAM-02 PASS via Traefik: valse `X-Authentik-*` zonder sessie -> `302` naar login; met geldige sessie ziet de app alleen de echte identiteit.
+- Open: rechtstreeks `10.20.27.132:8082` antwoordt nog en toont valse headers -> wacht op de firewall van media01 (alleen edge01). Gemeld aan Ewoud.
+- Opgemerkt: `test-admin` had al een TOTP-apparaat (niet genoteerd); voor de test verwijderd en opnieuw gekoppeld via Imiteren. Sessiecookie belandde in de chat -> sessies van `test-admin` beëindigd.

@@ -1,0 +1,17 @@
+# IAM-02a - header-spoofing zonder sessie (2026-12-09 11:39, Kyell, laptop 10.21.2.100, PowerShell)
+# state-JWT en cookiewaarde weggewerkt
+
+C:\WINDOWS\System32> curl.exe -s -i -H "X-Authentik-Username: akadmin" -H "X-Authentik-Groups: pp-it-admins" http://admin.pixelpeak.test/
+HTTP/1.1 302 Found
+Content-Length: 0
+Date: Wed, 09 Dec 2026 10:39:00 GMT
+Location: http://auth.pixelpeak.test/application/o/authorize/?client_id=[client-id]&redirect_uri=http%3A%2F%2Fadmin.pixelpeak.test%2Foutpost.goauthentik.io%2Fcallback%3FX-authentik-auth-callback%3Dtrue&response_type=code&scope=openid+ak_proxy+entitlements+profile+email&state=[WEGGEWERKT]
+Referrer-Policy: strict-origin-when-cross-origin
+Set-Cookie: authentik_proxy_e795294f=[WEGGEWERKT]; HttpOnly; SameSite=Lax; Path=/; Max-Age=3601
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Powered-By: authentik
+
+# Resultaat: geen whoami-pagina, maar doorverwijzing naar de login van Authentik.
+# Valse identity-headers zonder sessie geven geen toegang -> PASS.
+# Max-Age=3601 = token validity hours=1 van pp-admin-forward. Security headers van Traefik aanwezig.

@@ -1,0 +1,19 @@
+# IAM-02c - backend rechtstreeks, langs Traefik heen (2026-12-09 11:53, Kyell, laptop 10.21.2.100, PowerShell)
+
+C:\WINDOWS\System32> curl.exe -s -m 5 -H "X-Authentik-Username: akadmin" http://10.20.27.132:8082/
+Name: pixelpeak-adminapp
+Hostname: dbcdf0d308d0
+IP: 127.0.0.1
+IP: ::1
+IP: 172.18.0.4
+RemoteAddr: 10.21.2.100:51360
+GET / HTTP/1.1
+Host: 10.20.27.132:8082
+User-Agent: curl/8.22.0
+Accept: */*
+X-Authentik-Username: akadmin
+
+# Resultaat: de laptop bereikt de adminapp rechtstreeks (RemoteAddr = laptop, niet edge01) en de valse
+# header akadmin komt aan. Verwacht zolang de firewall (blok 1) er niet is -> OPEN (nog geen PASS).
+# Nodig: op media01 TCP 8082 (en 8081/8096/9000) alleen toelaten vanaf edge01 10.20.27.131. Hertest na de firewall:
+# verwacht time-out (curl: (28)) of connection refused.

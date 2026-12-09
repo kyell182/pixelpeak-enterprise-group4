@@ -23,7 +23,7 @@ flowchart LR
     U -. "rechtstreeks :8082<br/>geblokkeerd door firewall" .-x W
 ```
 
-Stand 2026-12-08: Traefik draait (uitleg [19](19-traefik.md)) en de route `admin.pixelpeak.test` staat al achter forward auth. Zolang er in Authentik geen provider voor de adminapp is, blijft ze **dicht** (fail-closed: `404` van Authentik). Traefik wist bovendien eerst alle `X-authentik-*`-headers die de bezoeker zelf meestuurt (middleware `strip-authentik-headers`). Provider + TOTP volgen.
+Stand 2026-12-09: de route `admin.pixelpeak.test` van Ewoud (uitleg [19](19-traefik.md)) staat achter forward auth, en in Authentik hebben we de provider `pp-admin-forward` gemaakt, met een eigen autorisatie-flow die **altijd opnieuw TOTP** vraagt (stap 4). IAM-01 is PASS en IAM-02 is PASS via Traefik. Rechtstreeks naar `:8082` werkt nog tot de firewall er is (open punt).
 
 ## Hoe
 
@@ -83,6 +83,91 @@ curl -s -H "X-authentik-username: akadmin" http://10.20.27.132:8082/
 
 Rechtstreeks toont whoami die valse header gewoon. Dat is precies waarom de backend **nooit rechtstreeks bereikbaar** mag zijn: alleen via Traefik, dat zelf meegestuurde `X-authentik-*`-headers vervangt door de echte van Authentik. Na forward auth en firewall wordt dit IAM-02.
 
+### 4. Forward auth in Authentik (2026-12-09)
+
+Ewoud deed het Traefik-deel (route + middleware `protected`). Wij deden het Authentik-deel. Volgorde: eerst de stage, dan de flow, dan de provider, dan de applicatie, en als laatste de outpost.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant T as Traefik (edge01)
+    participant O as Outpost (Authentik)
+    participant W as adminapp (whoami)
+    B->>T: GET admin.pixelpeak.test
+    T->>T: wis X-authentik-* van de client
+    T->>O: forward auth: mag dit?
+    O-->>B: nee, eerst inloggen (302 naar auth.pixelpeak.test)
+    Note over B,O: login-flow: wachtwoord (+ TOTP als je een apparaat hebt)<br/>autorisatie-flow pp-admin-authorization: groep pp-it-admins? TOTP opnieuw
+    B->>T: GET admin.pixelpeak.test (met cookie)
+    T->>O: forward auth: mag dit?
+    O-->>T: ja + X-authentik-username, -groups
+    T->>W: request + echte identity-headers
+    W-->>B: whoami-pagina
+```
+
+**4a. Stage** (Flows and Stages -> Stages): *Authenticator Validation Stage*
+
+| Veld | Waarde | Waarom |
+|---|---|---|
+| Name | `pp-admin-totp-validation` | herkenbaar |
+| Device classes | alleen **TOTP** | de opdracht vraagt TOTP; geen statische codes of e-mail als omweg |
+| Not configured action | **Deny the user access** | wie geen TOTP heeft, komt er niet in. "Force to configure" zou iemand met alleen een gestolen wachtwoord zelf TOTP laten koppelen |
+| Last validation threshold | `seconds=0` | elke keer opnieuw vragen (bewuste keuze, zie Valkuilen) |
+
+We maakten een **eigen** stage. De bestaande `default-authentication-mfa-validation` hebben we niet aangepast: die zit in de gewone login, en dan zou plots iedereen (ook `test-media`) TOTP nodig hebben.
+
+**4b. Flow** (Flows and Stages -> Flows): naam `PixelPeak admin-autorisatie (TOTP)`, slug `pp-admin-authorization`, designation **Authorization**, authentication **Require authentication**. Op de tab Fasebindingen hangt alleen `pp-admin-totp-validation`.
+
+**4c. Provider** (Applications -> Providers -> Proxy Provider)
+
+| Veld | Waarde | Waarom |
+|---|---|---|
+| Name | `pp-admin-forward` | herkenbaar |
+| Authorization flow | `pp-admin-authorization` | hier zit de TOTP-step-up |
+| Modus | **Doorsturen van authenticatie (enkele toepassing)** = forward auth single application | Traefik stuurt het verkeer door, Authentik beslist alleen. Niet *Proxy* (dan proxyt Authentik zelf), niet *domeinniveau* (dan één login voor alle hosts, terwijl admin en kaart elk een eigen groep hebben) |
+| External host | `http://admin.pixelpeak.test` | exact het adres in de browser, met `http` (nog geen TLS) |
+| Token validity | `hours=1` | na een uur opnieuw inloggen; voor beheer houden we dat kort (cookie `Max-Age=3601`) |
+
+**4d. Applicatie** (Applications -> Applications -> **Create**, niet de wizard *Create with provider*: die maakt een tweede provider): naam `Adminapp`, slug `adminapp`, provider `pp-admin-forward`, launch URL `http://admin.pixelpeak.test`, policy engine mode `any`. Tab Koppelingen: groep **`pp-it-admins`**.
+
+**4e. Outpost** (Applications -> Outposts -> authentik Embedded Outpost -> bewerken): `Adminapp` bij de geselecteerde applicaties. Zonder deze stap blijft Authentik `404` geven. Jellyfin hoort hier niet bij: dat gebruikt OIDC, geen forward auth.
+
+### 5. Testen IAM-01 en IAM-02 (2026-12-09)
+
+Elke test in een nieuw privévenster, zodat er geen oude sessie meespeelt.
+
+| Test | Wie / wat | Verwacht | Resultaat |
+|---|---|---|---|
+| IAM-01 (verkeerde groep) | `test-media` | geweigerd door de binding | "Toestemming geweigerd" -> PASS |
+| IAM-01 (geen TOTP) | `test-admin` zonder TOTP-apparaat | wachtwoord OK, daarna geweigerd door onze stage | "No (allowed) MFA authenticator configured" -> PASS |
+| IAM-01 (positief) | `test-admin` met TOTP | 2x code, daarna whoami met `test-admin` / `pp-it-admins` | PASS |
+| IAM-02a | `curl.exe -i` met valse `X-Authentik-Username: akadmin`, zonder sessie | `302` naar de login | PASS |
+| IAM-02b | `curl.exe` met de sessiecookie van `test-admin` + valse `akadmin` / `superuser` | whoami toont alleen `test-admin` / `pp-it-admins` | PASS |
+| IAM-02c | `curl.exe -m 5` rechtstreeks naar `10.20.27.132:8082` | na de firewall: time-out | **OPEN**: antwoordt nog, `akadmin` komt aan |
+
+Commando's (PowerShell op de laptop; `curl.exe`, want `curl` is daar een alias):
+
+```powershell
+curl.exe -s -i -H "X-Authentik-Username: akadmin" -H "X-Authentik-Groups: pp-it-admins" http://admin.pixelpeak.test/
+$c = Read-Host "Plak de cookiewaarde"
+curl.exe -s -H "Cookie: authentik_proxy_e795294f=$c" -H "X-Authentik-Username: akadmin" -H "X-Authentik-Groups: superuser" http://admin.pixelpeak.test/
+curl.exe -s -m 5 -H "X-Authentik-Username: akadmin" http://10.20.27.132:8082/
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `-i` | toon ook statuscode en response-headers (`302`, `Location`) |
+| `-H "..."` | zelf een header meesturen: de valse identiteit |
+| `$c = Read-Host` | de cookiewaarde in een variabele, zodat ze niet in het commando of de uitvoer staat |
+| `Cookie: authentik_proxy_...=$c` | de sessie van `test-admin` meesturen, alsof we de browser zijn |
+| `-m 5` | na 5 seconden opgeven (na de firewall verwachten we een time-out) |
+
+Bewijs: `docs/testing/bewijs/2026-12-09-IAM-0*`.
+
+### 6. Uitleg voor de demo
+
+**Authenticatie = wie ben je, autorisatie = mag je hier in.** De gewone login vraagt TOTP aan wie een authenticator heeft. Voor de adminapp loopt daarna nog een eigen autorisatie-flow (step-up) die **altijd** opnieuw een TOTP-code vraagt. Wie geen TOTP heeft, komt er niet in, ook niet met het juiste wachtwoord en de juiste groep.
+
 ### Wat de uitvoer van whoami betekent
 
 | Regel | Betekenis |
@@ -108,10 +193,14 @@ Rechtstreeks toont whoami die valse header gewoon. Dat is precies waarom de back
 | `curl -H "X-authentik-username: akadmin" ...` rechtstreeks | valse header wordt getoond (nog geen bescherming) | bevestigd 2026-12-05: `X-Authentik-Username: akadmin` zichtbaar -> reden waarom de backend alleen via Traefik bereikbaar mag zijn |
 | `curl -s http://10.20.27.132:8082 \| grep -i remoteaddr` vanaf edge01 | `10.20.27.131` | OK, 2026-12-08 |
 | `http://admin.pixelpeak.test` zonder provider | dicht (fail-closed) | OK, 2026-12-08 (test Ewoud) |
-| IAM-01 | alleen `pp-it-admins` met TOTP | na de provider in Authentik |
-| IAM-02 | valse header omzeilt niets | na forward auth + firewall |
+| IAM-01 | alleen `pp-it-admins` met TOTP | PASS, 2026-12-09 (3 scenario's, stap 5) |
+| IAM-02 | valse header omzeilt niets | via Traefik PASS (2026-12-09); rechtstreeks naar :8082 **open** tot de firewall |
 
 ## Valkuilen
 
 - Controleer of de tag `v1.11` bestaat op Docker Hub (`traefik/whoami`); zo niet, de recentste `v1.x`-tag gebruiken.
 - Nooit echte beheerfuncties in deze container; ze is bedoeld als demonstratie.
+- **Twee keer TOTP** voor wie al een authenticator heeft: één keer in de login, één keer in onze step-up. Bewust zo gelaten (`seconds=0`). Met `minutes=5` zou de tweede vraag wegvallen als je net met TOTP inlogde; we kozen voor elke keer vers bevestigen.
+- **De wizard "Create with provider"** maakt een eigen provider. Bestaat de provider al, gebruik dan de gewone knop Create, anders heb je er twee.
+- **Een testaccount kan al TOTP hebben**: `test-admin` had al een apparaat (niet genoteerd). Voor de test zonder TOTP hebben we het apparaat verwijderd en daarna opnieuw gekoppeld (via Imiteren, gelogd als `impersonation_started`). Imiteren gebruiken we niet om tests zelf te doen: dat slaat de echte login over.
+- **De whoami-pagina toont de sessiecookie** (`authentik_proxy_*`). Werk die weg in screenshots; staat ze toch ergens, beëindig dan de sessies van die gebruiker.

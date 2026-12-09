@@ -4,7 +4,7 @@ Dit document beschrijft **waar** de docent kan inloggen, **met welk account** en
 
 > Er staan bewust **geen wachtwoorden, sleutels, tokens of uitnodigingslinks** in dit bestand. Volgens sectie 10 van de opdracht horen die niet in Git of in het dossier. Inloggegevens worden apart en eenmalig bezorgd (zie onderaan).
 
-Laatst bijgewerkt: 2026-12-08
+Laatst bijgewerkt: 2026-12-09
 
 ## Overzicht
 
@@ -19,7 +19,7 @@ Laatst bijgewerkt: 2026-12-08
 | Jellyfin (break-glass) | http://jellyfin.pixelpeak.test                          | lokaal noodaccount                                      | alleen op vraag                                   | nog te doen             |
 | Traefik-dashboard      | (beveiligd, zie `docs/access/reverse-proxy.md`)         | via Authentik, `pp-it-admins`                           | -                                                 | nog te doen             |
 | Tailscale (tailnet)    | https://login.tailscale.com                             | uitnodiging voor eigen Tailscale-account                | uitnodiging via Tailscale                         | nog te doen             |
-| Jellyfin (gebruiker) | http://jellyfin.pixelpeak.test | login via Authentik (OIDC); docent tijdelijk ook in `pp-media-users` of via `test-media` | - | wacht op Traefik + OIDC |
+| Jellyfin (gebruiker) | http://jellyfin.pixelpeak.test | login via Authentik (OIDC); docent tijdelijk ook in `pp-media-users` of via `test-media` | - | werkt via Authentik (OIDC), JEL-01/02 PASS (2026-12-08) |
 | Wereldkaart | http://map.pixelpeak.test | via Authentik; `pp-it-admins` mag de kaart zien (zie matrix) | - | wacht op wereldkaart + Traefik |
 | Minecraft (game01) | `game01` via Tailscale, TCP/25565 | eigen Minecraft-account (Java) op de whitelist **en** Tailscale-toestel in de Minecraft-groep | docent bezorgt Minecraft-gebruikersnaam | wacht op Minecraft + Tailscale (blok 1) |
 
@@ -61,12 +61,12 @@ Volledig overzicht: [`opruimplan.md`](opruimplan.md).
 | SSH       | `sudo deluser --remove-home docent` op elke VM   |
 | Authentik | account deactiveren, sessies beëindigen          |
 | Tailscale | toestel en gebruiker uit het tailnet verwijderen |
-| Minecraft | `sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam` op game01 |
+| Minecraft | `sudo machinectl shell dockersvc@ /bin/bash -lc 'docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam'` op game01 (rootless) |
 | GitHub    | collaborator verwijderen (of repo archiveren)    |
 
 ## Open vragen aan de docent
 
 - Heeft u toegang nodig tot de VM's en Authentik, of volstaan de repo en de live demo?
 - Op welk GitHub-account mogen we u toevoegen?
-- ~~Wilt u een publieke SSH-sleutel bezorgen?~~ Ontvangen (ed25519, 2026-12-07), toegevoegd op edge01 en media01.
+- ~~Wilt u een publieke SSH-sleutel bezorgen?~~ Ontvangen (ed25519, 2026-12-07), toegevoegd op edge01, media01 en game01.
 - Heeft u een Minecraft Java-account, en wat is de gebruikersnaam (voor de whitelist)? Zo niet: demonstratie met het account van een teamlid.
