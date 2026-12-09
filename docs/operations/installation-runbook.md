@@ -91,11 +91,17 @@ Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.
 
 - Docker Engine + Compose via officiële repo (uitleg 06), repo met eigen deploy key (uitleg 10)
 - `media01/compose.yml`: join-page, Jellyfin 10.11.11, Authentik 2026.8.3 + PostgreSQL 17, adminapp; `.env` alleen op de VM
+- Docker rootless als `dockersvc` (uitleg 18), repo in `/opt/pixelpeak-enterprise-group4` (uitleg 10)
+- Authentik-configuratie (in de webinterface, niet in Git):
+  - groepen, testidentiteiten, registratie met uitnodiging, lifecycle (uitleg 12-14)
+  - Jellyfin: OIDC-provider `pp-jellyfin-oidc`, binding `pp-media-users` (uitleg 08)
+  - adminapp: proxy provider `pp-admin-forward` (forward auth), flow `pp-admin-authorization` met stage `pp-admin-totp-validation` (alleen TOTP, weigeren zonder TOTP), binding `pp-it-admins`, embedded outpost (uitleg 15)
 
 ### Controle
 
 - `ip -br a`: ens18 10.20.27.132/16; SSH werkt (kyell, Ewoud, docent met sleutel)
-- `sudo docker compose ps`: alle diensten up, Authentik healthy (2026-12-05)
+- `sudo docker compose ps`: alle diensten up, Authentik healthy (2026-12-05); na rootless: `sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/media01 && docker compose ps'`
+- JEL-01/02 PASS (2026-12-08), IAM-01 PASS en IAM-02 via Traefik PASS (2026-12-09)
 
 ## game01
 

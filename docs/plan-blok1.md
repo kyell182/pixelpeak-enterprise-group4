@@ -109,7 +109,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 2 - Traefik op edge01, eerste route (±3 u) - **ontgrendelt blok 2**
 
-- [ ] Na de `auth`-route: Kyell zet de Base URL van Authentik van `http://10.20.27.132:9000` naar `http://auth.pixelpeak.test` (nodig voor OIDC en forward auth).
+- [x] Na de `auth`-route: Kyell zet de Base URL van Authentik van `http://10.20.27.132:9000` naar `http://auth.pixelpeak.test` (nodig voor OIDC en forward auth). Gedaan 2026-12-08 (`authentik_host` van de outpost).
 
 - [x] `edge01/compose.yml` met `traefik:v3.x` (vaste tag), poort `10.20.27.131:80:80`, config read-only gemount, geen Docker-socket (file provider volstaat), `mem_limit`, healthcheck (`traefik healthcheck --ping`).
 - [x] `edge01/traefik/traefik.yml`: entrypoint `web-lan`, file provider op `/etc/traefik/dynamic/`, `log.level: INFO`, `accessLog` aan (headers `Authorization`/`Cookie` droppen), `api.dashboard: true`, **`api.insecure: false`**, `ping`.
@@ -332,9 +332,9 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 ### Fase 8 - forward auth (samen)
 
-- [ ] Kyell: 3 Proxy Providers (admin, map, traefik) + embedded outpost, groepen `pp-it-admins` (+ TOTP) en `pp-map-viewers`.
+- [ ] Kyell: 3 Proxy Providers (admin, map, traefik) + embedded outpost, groepen `pp-it-admins` (+ TOTP) en `pp-map-viewers`. Admin gedaan 2026-12-09 (`pp-admin-forward`, TOTP-step-up, uitleg 15); map en traefik volgen.
 - [ ] Positief: admin alleen IT met TOTP, map alleen map-viewers, dashboard alleen IT.
-- [ ] Negatief: andere groep geweigerd, valse header werkt niet.
+- [ ] Negatief: andere groep geweigerd, valse header werkt niet. Admin: IAM-01 PASS, IAM-02 via Traefik PASS (2026-12-09); rechtstreeks :8082 wacht op firewall.
 - [ ] Fail-closed: Authentik stoppen -> map/admin dicht, join werkt nog.
 - [ ] Tests: MAP-01..03, IAM-02, FAIL-01, PRX-03.
 

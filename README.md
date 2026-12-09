@@ -42,20 +42,22 @@ edge01 en media01 zijn opgezet door Kyell, game01 door Ewoud, in onderling overl
 
 ## Status
 
-Laatst bijgewerkt: 2026-12-08.
+Laatst bijgewerkt: 2026-12-09.
 
 | Onderdeel | Status |
 |---|---|
 | edge01, media01 (VM, baseline, Docker, repo in `/opt`) | ✅ klaar |
 | game01 | ✅ VM 102, baseline, Docker, repo, accounts (blok 1) |
 | Uitnodigingspagina | ✅ via Traefik (`join.pixelpeak.test`), contactsectie, `server_tokens off` |
-| Jellyfin | ✅ via Traefik, known proxy, SSO-plugin 5.0.0.0 geïnstalleerd; OIDC invullen volgt |
+| Jellyfin | ✅ via Traefik, login via Authentik (OIDC): JEL-01 en JEL-02 PASS |
 | Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05 (deel 1), IAM-06 (Authentik-deel) PASS |
-| Adminapp | 🔧 achter forward auth (dicht zonder provider); provider + TOTP volgen |
-| Docker op media01 | ✅ rootless (`dockersvc`), bron-IP bewaard: Authentik toont het echte client-IP |
+| Adminapp | ✅ forward auth + TOTP-step-up: IAM-01 PASS, IAM-02 via Traefik PASS; rechtstreeks :8082 wacht op firewall |
+| Docker op alle VM's | ✅ rootless (`dockersvc`) op edge01, media01 en game01; bron-IP bewaard |
 | Docenttoegang | ✅ SSH-sleutel op edge01, media01 en game01, Authentik-account, GitHub |
-| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1) |
-| DNS (CoreDNS), firewall, Tailscale | 🔧 DNS bezig, rest te doen (blok 1) |
+| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1); admin met provider, map en dashboard wachten op provider |
+| DNS (CoreDNS), firewall, Tailscale | 🔧 DNS bezig, rest te doen (blok 1); firewall media01 nodig voor IAM-02c |
+| SSH-hardening | ⏳ iedereen heeft een sleutel; `PasswordAuthentication no` nog samen te doen |
+| RAM per VM | ⏳ OOM-incident media01; voorstel 7 GiB in `resource-budget.md`, wacht op docent |
 | Minecraft | 🔧 draait, lokale join OK; Tailscale volgt (blok 1) |
 | Wereldkaart | ⏳ te doen (blok 1) |
 

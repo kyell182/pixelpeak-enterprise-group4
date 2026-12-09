@@ -65,7 +65,7 @@ flowchart TB
 | 12  | [Authentik: groepen en accounts](12-authentik-groepen-accounts.md)   | Kyell | klaar                                                                   |
 | 13  | [Authentik: registratie met uitnodiging](13-authentik-enrollment.md) | Kyell | IAM-03, IAM-04, IAM-05 (deel 1) PASS                                    |
 | 14  | [Authentik: lifecycle](14-authentik-lifecycle.md)                    | Kyell | IAM-06 (Authentik-deel) PASS                                            |
-| 15  | [Adminapp](15-adminapp.md)                                           | Kyell | achter forward auth (dicht); provider + TOTP volgen                     |
+| 15  | [Adminapp](15-adminapp.md)                                           | Kyell | IAM-01 PASS, IAM-02 via Traefik PASS (2026-12-09); firewall volgt       |
 | 16  | [game01: VM, Debian en baseline](16-game01-vm.md)                    | Ewoud | klaar                                                                   |
 | 17  | [Minecraft-server op game01](17-minecraft.md)                        | Ewoud | lokale join OK; Tailscale volgt                                         |
 | 18  | [Rootless Docker](18-rootless-docker.md)                             | Kyell | media01, edge01 en game01 rootless; hardening per container volgt       |
