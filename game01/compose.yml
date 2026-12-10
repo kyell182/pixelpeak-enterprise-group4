@@ -1,7 +1,8 @@
 # Compose-bestand voor game01 (blok 1, Ewoud).
-# Starten op game01, in de map game01/:  sudo docker compose up -d
+# Docker is rootless (uitleg 18): sudo machinectl shell dockersvc@, dan in /opt/pixelpeak-enterprise-group4/game01:
+#   docker compose up -d
 # Whitelist: live via de serverconsole (zie docs/uitleg/17-minecraft.md); namen NOOIT in Git.
-# Wereldkaart (fase 7) volgt later in dit bestand.
+# Wereldkaart (fase 7): world-map (nginx, altijd aan) + map-render (BlueMap, alleen met de hand, profiel render).
 
 services:
   minecraft:
@@ -28,7 +29,7 @@ services:
       ENABLE_WHITELIST: "TRUE"
       ENFORCE_WHITELIST: "TRUE"     # wie van de whitelist verdwijnt, wordt gekickt
       # Geen WHITELIST/OPS hier: de server beheert zelf /data/whitelist.json (in het volume, niet in Git).
-      # Live beheer via de console:  sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
+      # Live beheer via de console (als dockersvc):  docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
       ENABLE_RCON: "false"          # het image zet RCON standaard AAN; opdracht: RCON uit
       CREATE_CONSOLE_IN_PIPE: "true"  # serverconsole zonder RCON: mc-send-to-console (whitelist add/remove)
       TZ: "Europe/Brussels"
@@ -44,5 +45,60 @@ services:
       retries: 3
       start_period: 3m              # eerste start: server downloaden + wereld genereren
 
+  # Wereldkaart, stap 1: renderen. Start NIET mee met `up -d` (profiel render), alleen met de hand:
+  #   docker compose stop minecraft
+  #   docker compose --profile render run --rm map-render
+  #   docker compose start minecraft
+  # Minecraft stilleggen: consistente wereld, en de renderer (±1 GB) en Minecraft (2,5 GB) passen
+  # niet samen in het RAM van game01.
+  map-render:
+    image: ghcr.io/bluemap-minecraft/bluemap:v5.31   # vaste tag; ondersteunt Minecraft 26.3 (ADR-B1-09)
+    profiles: ["render"]
+    command: ["-g", "-r"]           # -g webapp aanmaken, -r kaart renderen (daarna stopt de container)
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx768m"  # Java-heap binnen de containerlimiet houden
+    volumes:
+      - ./map/bluemap:/app/config:ro  # onze config uit Git, alleen-lezen
+      - mc-data:/app/mc:ro            # de wereld, ALLEEN-LEZEN: de renderer kan niets wijzigen
+      - map-data:/app/data            # cache, client-jar van Minecraft, renderstatus
+      - map-web:/app/web              # uitvoer: webapp + kaarttegels
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: 1
+    restart: "no"
+
+  # Wereldkaart, stap 2: serveren. Statische bestanden, alleen-lezen.
+  # Poort alleen op het labadres; de firewall laat alleen edge01 (Traefik + forward auth) toe.
+  world-map:
+    image: nginx:1.28-alpine         # zelfde image als de join-page op media01
+    container_name: world-map
+    restart: unless-stopped
+    ports:
+      - "10.20.27.133:8080:80"
+    volumes:
+      - map-web:/usr/share/nginx/html:ro
+      - ./map/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   mc-data:
+  map-data:
+  map-web:

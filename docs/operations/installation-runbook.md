@@ -65,6 +65,15 @@ Uitleg per stap: `docs/uitleg/20-dns.md`.
 - Naam wijzigen: zonebestand aanpassen + serienummer verhogen, `git pull`; CoreDNS herlaadt zelf.
 - De VM's zelf blijven `10.20.0.1` als DNS gebruiken.
 
+### Firewall (2026-12-10, Ewoud)
+
+Uitleg: `docs/uitleg/21-firewall.md`; stromen: `docs/network/zones-access-matrix.md`.
+
+- `edge01/firewall/nftables.conf`: tabel `inet pixelpeak`, `policy drop`; SSH 22 en DNS 53 vanaf `10.20.0.0/16` en `10.21.0.0/16`, HTTP 80 voor iedereen; broadcast/multicast stil weg, rest gelogd (`pp-drop-in:`).
+- Geladen met vangnet (`systemd-run --on-active=300 ... nft delete table inet pixelpeak`), getest, blijvend: kopie naar `/etc/nftables.conf` (origineel: `/etc/nftables.conf.debian-orig`), `systemctl enable nftables`.
+- Wijzigen: `git pull`, `sudo install -m 644 -o root -g root /opt/pixelpeak-enterprise-group4/edge01/firewall/nftables.conf /etc/nftables.conf`, `sudo nft -f /etc/nftables.conf`. **Nooit** `systemctl stop/restart nftables` (= `flush ruleset`).
+- Controle: SSH-OK, DNS vanaf de pc OK, join `200`, jellyfin `302`, admin `302` (login), `:8080` vanaf de pc dicht.
+
 Controle (2026-12-08):
 
 - `ss -tulpn`: `10.20.27.131:53` UDP en TCP (docker-proxy), naast `:80` en `:22`.
@@ -152,3 +161,11 @@ DNS: `/etc/resolv.conf` met `nameserver 10.20.0.1`, pas ingesteld nadat de inter
 
 - Deploy key `game01` (read-only), eerst clone in `~/pixelpeak-enterprise-group4`; op 2026-12-08 verhuisd naar de gedeelde map `/opt/pixelpeak-enterprise-group4` (sleutel `/etc/pixelpeak/deploy_key`, groep `pixelpeak`, uitleg 10 stap 7).
 - `git push --dry-run` geweigerd: "marked as read only" (negatieve test OK).
+
+### Firewall (2026-12-10, Ewoud)
+
+Uitleg: `docs/uitleg/21-firewall.md`.
+
+- `game01/firewall/nftables.conf`: tabel `inet pixelpeak`, `policy drop`; SSH 22 vanaf `10.20.0.0/16` en `10.21.0.0/16`, Minecraft 25565 voor iedereen, kaart 8080 alleen vanaf `10.20.27.131`; broadcast/multicast stil weg, rest gelogd (`pp-drop-in:`).
+- Geladen met vangnet, getest, blijvend: kopie naar `/etc/nftables.conf` (origineel: `/etc/nftables.conf.debian-orig`), `systemctl enable nftables`.
+- Controle: SSH-OK, 25565 `True`, 8080 en 25575 vanaf de pc `False`, 8080 vanaf edge01 doorgelaten (`Connection refused`). Herstarttest: tabel terug, `minecraft` `healthy`, 25565 `True`.

@@ -91,6 +91,18 @@ Niet aanwezig, zoals bedoeld: het interne entrypoint van Traefik (`8080`, alleen
 
 Controle DHCP-client: `pgrep -a dhcpcd` leeg na de herstart van 2026-12-07 (zie het DNS-incident in de proceslog).
 
+**Tussenmeting na rootless Docker** (Ewoud, 2026-12-10, `sudo ss -tulpn`, vóór de firewall), edge01 en game01:
+
+| VM | Proto | Adres:poort | Proces | Dienst |
+| --- | --- | --- | --- | --- |
+| edge01 | TCP | `10.20.27.131:80` | slirp4netns | Traefik |
+| edge01 | UDP + TCP | `10.20.27.131:53` | slirp4netns | CoreDNS |
+| edge01 | TCP | `0.0.0.0:22`, `[::]:22` | sshd | SSH |
+| game01 | TCP | `10.20.27.133:25565` | slirp4netns | Minecraft |
+| game01 | TCP | `0.0.0.0:22`, `[::]:22` | sshd | SSH |
+
+`docker-proxy` is vervangen door `slirp4netns`: de poort wordt geopend door een proces van de gebruiker `dockersvc` (uitleg 18), dus het verkeer loopt door de `input`-keten van de firewall (uitleg 21). Bij TCP toont `ss` een wachtrij (`Send-Q`) van 1: op te volgen bij de performancetest.
+
 ### Bevindingen
 
 - **Minimale baseline:** op alle drie VM's luistert, buiten de Docker-poorten van media01, alleen `sshd`. Geen mailserver, geen `rpcbind`, geen desktopdiensten. Dat bevestigt de keuze "alleen SSH server + standard system utilities" bij de installatie.

@@ -289,3 +289,13 @@
 - IAM-02 PASS via Traefik: valse `X-Authentik-*` zonder sessie -> `302` naar login; met geldige sessie ziet de app alleen de echte identiteit.
 - Open: rechtstreeks `10.20.27.132:8082` antwoordt nog en toont valse headers -> wacht op de firewall van media01 (alleen edge01). Gemeld aan Ewoud.
 - Opgemerkt: `test-admin` had al een TOTP-apparaat (niet genoteerd); voor de test verwijderd en opnieuw gekoppeld via Imiteren. Sessiecookie belandde in de chat -> sessies van `test-admin` beëindigd.
+
+### 2026-12-10 - Firewall op game01 en edge01 (Ewoud)
+
+- Ontwerp: per VM één bestand `<vm>/firewall/nftables.conf` met alleen de tabel `inet pixelpeak`, `policy drop` op `input` en `forward`, geen `flush ruleset`. Omdat Docker sinds 2026-12-08/09 op alle VM's rootless draait (Kyell, uitleg 18), lopen gepubliceerde poorten via `slirp4netns` door de gewone `input`-keten: ADR-B1-02 (keten vóór Docker-NAT) vervalt. Uitleg 21, matrix `docs/network/zones-access-matrix.md` (23 stromen).
+- Voorcontrole game01 en edge01: geen regels, `nftables` disabled, `/etc/nftables.conf` = Debian-standaard met `flush ruleset`; SSH-bron `10.21.2.100` (school-VPN) valt in de toegelaten reeks `10.21.0.0/16`.
+- game01: geladen met vangnet (`systemd-run --on-active=300 ... nft delete table inet pixelpeak`). Tests vanaf de pc: SSH-OK, 25565 `True`, 8080 en 25575 `False`; vanaf edge01 8080 doorgelaten (`Connection refused`, er luistert nog niets). Vangnet gestopt, blijvend gemaakt (`install` naar `/etc/nftables.conf`, `systemctl enable nftables`). Herstarttest: tabel terug, `minecraft` `healthy` na 3 min, 25565 `True`.
+- Bevinding: de kernellog stond vol met broadcasts van de labgateway (`SRC=10.20.0.1 DST=255.255.255.255 UDP DPT=10001`, elke paar seconden). Ze gebruikten het hele logbudget (10/min), waardoor de echte pogingen niet zichtbaar waren. Oplossing: `meta pkttype { broadcast, multicast } drop` vóór de logregel. Postcheck: log toont `SRC=10.21.2.100 ... DPT=8080 ... SYN` (de test van de pc) en UDP 137 (NetBIOS-naamvraag van Windows, onschuldig).
+- edge01: zelfde werkwijze. Tests vanaf de pc: SSH-OK, DNS OK, join `200`, jellyfin `302`, admin `302` naar de login (forward auth bereikt Authentik), 8080 `False`. Blijvend gemaakt. Herstarttest volgt.
+- media01: regels geschreven (`media01/firewall/nftables.conf`: 8081/8082/8096/9000 alleen vanaf `10.20.27.131`), Kyell past toe en hertest IAM-02c.
+- Les: nooit `systemctl stop/restart nftables` (de Debian-dienst doet dan `flush ruleset`); altijd met een nieuwe SSH-sessie testen (een bestaande blijft werken door `ct state established`).

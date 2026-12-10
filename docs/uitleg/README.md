@@ -19,7 +19,7 @@ flowchart TB
         U09["09 Authentik opzetten"] --> U12["12 Groepen en accounts"] --> U13["13 Registratie met uitnodiging"] --> U14["14 Lifecycle"]
     end
     subgraph C["C. Ingang: edge01"]
-        U19["19 Traefik"] --> U20["20 Interne DNS"]
+        U19["19 Traefik"] --> U20["20 Interne DNS"] --> U21["21 Firewall"]
     end
     subgraph D["D. Diensten"]
         U07["07 Uitnodigingspagina"]
@@ -33,6 +33,7 @@ flowchart TB
     U10 --> U19
     U16 --> U17
     U06 --> U18
+    U18 --> U21
     U09 --> U08
     U19 --> U08
     U14 --> U15
@@ -43,7 +44,7 @@ flowchart TB
 | ------------- | ---------------------------------------------------------------------------------------- | ----------------- |
 | A. Basis      | drie Debian-VM's met vast IP, DNS, tijd, SSH-sleutels, Docker en de repo in `/opt`       | 01-06, 10, 11, 16 |
 | B. Identiteit | Authentik beslist wie wie is en wie waar binnen mag: groepen, uitnodigingen, offboarding | 09, 12, 13, 14    |
-| C. Ingang     | Traefik is de enige deur voor webverkeer; CoreDNS maakt de namen `*.pixelpeak.test`      | 19, 20            |
+| C. Ingang     | Traefik is de enige deur voor webverkeer; CoreDNS maakt de namen `*.pixelpeak.test`; de firewall houdt de backends dicht | 19, 20, 21 |
 | D. Diensten   | wat gebruikers zien: uitnodigingspagina, Jellyfin, adminpagina, Minecraft                | 07, 08, 15, 17    |
 | Verbetering   | Docker zonder root op de drie VM's                                                       | 18                |
 
@@ -71,6 +72,7 @@ flowchart TB
 | 18  | [Rootless Docker](18-rootless-docker.md)                             | Kyell | media01, edge01 en game01 rootless; hardening per container volgt       |
 | 19  | [Traefik op edge01](19-traefik.md)                                   | Ewoud | alle routes actief, beveiligde routes fail-closed                       |
 | 20  | [Interne DNS op edge01 (CoreDNS)](20-dns.md)                         | Ewoud | zone `pixelpeak.test`, acl; Split DNS volgt                             |
+| 21  | [Firewall op de drie VM's (nftables)](21-firewall.md)               | Ewoud | game01 en edge01 actief + blijvend (2026-12-10); media01 volgt (Kyell) |
 
 ## Hoe een uitleg is opgebouwd
 

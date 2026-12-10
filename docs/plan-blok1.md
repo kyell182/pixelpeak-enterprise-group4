@@ -70,7 +70,7 @@ Blok 2 **wacht op Traefik + DNS**: Authentik-setup, Jellyfin-OIDC (redirect-URI'
 | # | Beslissing | Voorstel | Alternatief (verworpen of reserve) |
 |---|---|---|---|
 | ADR-B1-01 | Firewalltool | **nftables** met één eigen tabel `inet pixelpeak` per VM, persistent via `/etc/nftables.conf` | ufw (botst met Docker, minder controle) |
-| ADR-B1-02 | Backendpoorten afschermen ondanks Docker | Gepubliceerde poorten lopen via DNAT en slaan de `input`-keten over. Daarom op media01/game01 een nftables-keten `hook prerouting priority -150` (vóór Docker's DNAT op -100) die `daddr .13x` + backendpoort dropt als `saddr != 10.20.27.131`. **Eerst testen, dan vastleggen.** | regels in de `DOCKER-USER`-keten met `conntrack --ctorigdstport` |
+| ADR-B1-02 | Backendpoorten afschermen ondanks Docker | Gepubliceerde poorten lopen via DNAT en slaan de `input`-keten over. Daarom op media01/game01 een nftables-keten `hook prerouting priority -150` (vóór Docker's DNAT op -100) die `daddr .13x` + backendpoort dropt als `saddr != 10.20.27.131`. **Eerst testen, dan vastleggen.** **Vervallen (2026-12-10):** Docker draait rootless op alle VM's; gepubliceerde poorten lopen dan via `slirp4netns` door de gewone `input`-keten (uitleg 21). | regels in de `DOCKER-USER`-keten met `conntrack --ctorigdstport` |
 | ADR-B1-03 | Traefik-netwerk | Bridge-netwerk + poorten gebonden op labadres én Tailscale-adres van edge01, **twee entrypoints** (`web-lan`, `web-ts`) zodat de accesslog toont via welke weg iemand binnenkwam | `network_mode: host` (eenvoudiger firewall, minder isolatie) |
 | ADR-B1-04 | Static vs dynamic config | `edge01/traefik/traefik.yml` (static: entrypoints, providers, log, api) en `edge01/traefik/dynamic/*.yml` (routers, services, middlewares) via file provider met `watch` | labels (kan niet: backends staan op andere VM's) |
 | ADR-B1-05 | Interne DNS | **CoreDNS** in Docker op edge01 met de `view`-plugin: clients uit `100.64.0.0/10` krijgen Tailscale-adressen, de rest labadressen; alles buiten `pixelpeak.test` doorsturen naar `10.20.0.1` | dnsmasq (split horizon lastiger), `/etc/hosts` op elke client (geen echte DNS) |
@@ -131,17 +131,17 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 4 - Firewall op alle drie VM's (±4 u)
 
-- [ ] Per VM `/etc/nftables.conf` met **alleen** `table inet pixelpeak` (eerst `delete table`, dan opnieuw definiëren). **Niet** `flush ruleset`: dat wist ook de regels van Docker en Tailscale.
-- [ ] Input-beleid per VM (`policy drop`, `ct state established,related accept`, `lo` accept, ICMP accept):
+- [x] Per VM `/etc/nftables.conf` met **alleen** `table inet pixelpeak` (eerst `delete table`, dan opnieuw definiëren). **Niet** `flush ruleset`: dat wist ook de regels van Docker en Tailscale.
+- [x] *(edge01 + game01 2026-12-10; media01 bij Kyell)* Input-beleid per VM (`policy drop`, `ct state established,related accept`, `lo` accept, ICMP accept):
 
-| VM | Toegelaten input op de host | Backendpoorten (Docker, via prerouting-keten) |
+| VM | Toegelaten input op de host | Backendpoorten (rootless Docker: gewone `input`-keten) |
 |---|---|---|
 | edge01 | 22/tcp, 80/tcp, 53/udp+tcp, Tailscale (41641/udp) | - |
 | media01 | 22/tcp, Tailscale | 8081, 8082, 8096, 9000: alleen `saddr 10.20.27.131` |
 | game01 | 22/tcp, Tailscale | 25565: iedereen (lab + tailnet) ; 8080: alleen `saddr 10.20.27.131` |
 
-- [ ] Eerst op één VM met een **vangnet**: Proxmox-console open houden, of `nft -f` + automatische rollback (`sleep 120 && nft delete table inet pixelpeak` in een tweede sessie) zodat je jezelf niet buitensluit.
-- [ ] Afstemmen met Kyell vóór media01 (zijn diensten).
+- [x] *(game01 eerst, vangnet `systemd-run --on-active=300`, 2026-12-10)* Eerst op één VM met een **vangnet**: Proxmox-console open houden, of `nft -f` + automatische rollback (`sleep 120 && nft delete table inet pixelpeak` in een tweede sessie) zodat je jezelf niet buitensluit.
+- [x] *(regels in `media01/firewall/nftables.conf`, Kyell past toe)* Afstemmen met Kyell vóór media01 (zijn diensten).
 - [ ] Positieve én negatieve tests vanaf edge01 en vanaf een testclient: `curl -m 3 http://10.20.27.132:8096/health` (client: timeout, edge01: `Healthy`), `nc -zv` op 5432 en 25575 (dicht).
 - [ ] **Listener-inventaris na installatie** bijwerken.
 - [ ] SSH-hardening (samen): `PasswordAuthentication no`, `PermitRootLogin no` zodra iedereen (ook docent, zie `docs/access/docent-toegang.md`) een sleutel of console heeft.
@@ -299,13 +299,13 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 ### Fase 4 - firewall (volgende)
 
-- [ ] game01 eerst: `game01/firewall/nftables.conf`; SSH vanaf labnet en `10.21.2.100`, 25565 voor iedereen, 8080 alleen vanaf edge01.
-- [ ] Testen met vangnet (Proxmox-console open + automatisch weghalen na 2 minuten), dan persistent maken.
-- [ ] edge01 (22, 80, 53).
-- [ ] media01: regels schrijven, Kyell keurt goed en past toe (rootless -> gewone `input`-keten).
+- [x] game01 eerst: `game01/firewall/nftables.conf`; SSH vanaf labnet en `10.21.2.100`, 25565 voor iedereen, 8080 alleen vanaf edge01.
+- [x] Testen met vangnet (Proxmox-console open + automatisch weghalen na 5 minuten), dan persistent maken. Herstarttest game01 OK.
+- [x] edge01 (22, 80, 53). Herstarttest volgt.
+- [ ] *(regels geschreven 2026-12-10)* media01: regels schrijven, Kyell keurt goed en past toe (rootless -> gewone `input`-keten).
 - [ ] Negatieve tests: backends (8081/8082/8096/9000/8080) niet bereikbaar vanaf de pc, wel vanaf edge01; 5432 en 25575 dicht.
 - [ ] Listeners opnieuw meten op alle drie VM's.
-- [ ] Docs: `docs/uitleg/21-firewall.md`, `docs/network/zones-access-matrix.md` (minstens 12 stromen).
+- [x] Docs: `docs/uitleg/21-firewall.md`, `docs/network/zones-access-matrix.md` (23 stromen).
 - [ ] Samen: SSH-hardening (`PasswordAuthentication no`, `PermitRootLogin no`) zodra iedereen, ook de docent, een sleutel heeft.
 
 ### Fase 5 - Tailscale
