@@ -299,3 +299,14 @@
 - edge01: zelfde werkwijze. Tests vanaf de pc: SSH-OK, DNS OK, join `200`, jellyfin `302`, admin `302` naar de login (forward auth bereikt Authentik), 8080 `False`. Blijvend gemaakt. Herstarttest volgt.
 - media01: regels geschreven (`media01/firewall/nftables.conf`: 8081/8082/8096/9000 alleen vanaf `10.20.27.131`), Kyell past toe en hertest IAM-02c.
 - Les: nooit `systemctl stop/restart nftables` (de Debian-dienst doet dan `flush ruleset`); altijd met een nieuwe SSH-sessie testen (een bestaande blijft werken door `ct state established`).
+
+### 2026-12-10 - Wereldkaart op game01 (Ewoud)
+
+- Keuze: BlueMap CLI `v5.31` (ondersteunt Minecraft 26.x, officiële image met vaste tag), statische render via Compose-profiel `render`, nginx serveert. ADR-B1-09, uitleg 22.
+- Voorcontrole: 5,9 GB schijf vrij, 2,1 GiB RAM beschikbaar, wereld 12 MB, 0 spelers online.
+- Probleem 1: render stopte na 3 s met `FileSystemException: /app/config/packs: Read-only file system`. Oorzaak: BlueMap maakt `config/packs` aan bij elke start; de config is alleen-lezen gemount en Git bewaart geen lege mappen. Oplossing: `game01/map/bluemap/packs/.gitkeep`. Postcheck: BlueMap kwam voorbij het opstarten.
+- Probleem 2: `'/app/mc/world' does not exist`, 0 kaarten. Oorzaak: `/data` is `drwxr-x---` (uid 1000); de renderer is root in de container maar zonder capabilities. Oplossing: `cap_add: [DAC_READ_SEARCH]` (alleen lezen, de wereld blijft `:ro`). Postcheck: "Start updating 1 maps".
+- Bevinding: Minecraft 26.x bewaart de overworld in `world/dimensions/minecraft/overworld/region`; met `dimension: "minecraft:overworld"` vindt BlueMap die zelf.
+- Bevinding: bij de mislukte eerste run downloadde BlueMap de client-jar van 26.4 (nieuwste die het kent); die blijft in `map-data` en wordt hergebruikt.
+- Resultaat: render ±5 min (ETA zei eerst 1 uur), 172,4 MB, `world-map` `healthy`, Minecraft terug `healthy`. Vanaf edge01: `200`, `Server: nginx`, `settings.json` versie 5.31. Via Traefik `map.pixelpeak.test`: `404` met `X-Powered-By: authentik` = fail-closed, provider volgt (Kyell). Testconfig `~dockersvc/bluemap-test` opgeruimd.
+- Les: `sudo machinectl shell dockersvc@` alleen uitvoeren en wachten op de nieuwe prompt; `git pull` als eigen account, niet als `dockersvc`.

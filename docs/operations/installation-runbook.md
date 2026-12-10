@@ -169,3 +169,12 @@ Uitleg: `docs/uitleg/21-firewall.md`.
 - `game01/firewall/nftables.conf`: tabel `inet pixelpeak`, `policy drop`; SSH 22 vanaf `10.20.0.0/16` en `10.21.0.0/16`, Minecraft 25565 voor iedereen, kaart 8080 alleen vanaf `10.20.27.131`; broadcast/multicast stil weg, rest gelogd (`pp-drop-in:`).
 - Geladen met vangnet, getest, blijvend: kopie naar `/etc/nftables.conf` (origineel: `/etc/nftables.conf.debian-orig`), `systemctl enable nftables`.
 - Controle: SSH-OK, 25565 `True`, 8080 en 25575 vanaf de pc `False`, 8080 vanaf edge01 doorgelaten (`Connection refused`). Herstarttest: tabel terug, `minecraft` `healthy`, 25565 `True`.
+
+### Wereldkaart (2026-12-10, Ewoud)
+
+Uitleg: `docs/uitleg/22-wereldkaart.md`.
+
+- Config in Git: `game01/map/bluemap/` (BlueMap CLI v5.31, zone x/z -1024..1024, eigen webserver uit) en `game01/map/nginx/default.conf`.
+- Diensten in `game01/compose.yml`: `map-render` (profiel `render`, wereld `:ro`, `cap_drop ALL` + `DAC_READ_SEARCH`, 1 GB/1 CPU) en `world-map` (nginx, `10.20.27.133:8080`, read-only, 64 MB).
+- Renderen (als `dockersvc`, in `/opt/pixelpeak-enterprise-group4/game01`): `docker compose stop minecraft`, `docker compose --profile render run --rm map-render`, `docker compose start minecraft`.
+- Controle: render ±5 min, uitvoer 172,4 MB, `world-map` `healthy`, `curl -sI http://10.20.27.133:8080/` vanaf edge01 `200`.

@@ -77,7 +77,7 @@ Blok 2 **wacht op Traefik + DNS**: Authentik-setup, Jellyfin-OIDC (redirect-URI'
 | ADR-B1-06 | "Publieke buitenzijde" | Een testclient in het labnet (10.20.0.0/16) **zonder** Tailscale en zonder login, met DNS-server 10.20.27.131 (of hosts-bestand). Te bevestigen met docent. | - |
 | ADR-B1-07 | Tailscale-policy | Tags `tag:edge`, `tag:media`, `tag:game`; groepen `group:minecraft`, `group:it-admins`; **grants** alleen: members -> edge:80,53 ; minecraft -> game:25565 ; it-admins -> alle tags:22. Geen subnetrouter, geen exit node. Ingebouwde `tests` in de policy. | brede `*:*` (verboden door opgave) |
 | ADR-B1-08 | Minecraft-image | `itzg/minecraft-server` met **vaste image-tag** en vaste `VERSION`, `TYPE=VANILLA` | officiële server-jar in eigen Dockerfile (meer werk, zelfde resultaat) |
-| ADR-B1-09 | Wereldkaart | Statische render met een CLI-renderer (bv. uNmINeD-CLI of BlueMap-CLI) als **Compose-profiel** dat alleen handmatig draait (`docker compose --profile render run --rm map-render`), daarna nginx:alpine serveert de uitvoer | live renderer/plugin (verboden: geen mods, te zwaar) |
+| ADR-B1-09 | Wereldkaart | **Gekozen (2026-12-10): BlueMap CLI `v5.31`** (ondersteunt Minecraft 26.x, uitleg 22). Statische render met een CLI-renderer als **Compose-profiel** dat alleen handmatig draait (`docker compose --profile render run --rm map-render`), daarna nginx:alpine serveert de uitvoer | live renderer/plugin (verboden: geen mods, te zwaar) |
 | ADR-B1-10 | HTTP of HTTPS | Eerst HTTP (zoals de workshops). TLS met interne CA pas als bonus, als alle minimumtests slagen. | - |
 
 ---
@@ -178,11 +178,11 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 ### Fase 7 - Wereldkaart op game01 (±3 u)
 
 - [ ] Een stuk wereld verkennen (één zone volstaat).
-- [ ] Renderer kiezen en vastleggen (ADR-B1-09); render-dienst in `game01/compose.yml` met `profiles: [render]`, `cpus: 1`, `mem_limit: 1g`, wereldvolume **read-only**. Minecraft stoppen tijdens de render (consistente wereld, en renderer draait nooit tijdens performancetest/verdediging).
-- [ ] Dienst `world-map`: `nginx:1.28-alpine`, uitvoer read-only, `read_only: true`, `mem_limit: 256m`, poort `10.20.27.133:8080:80`, healthcheck.
-- [ ] Uitvoer < 1 GB, niet in Git (`**/world/`, render-uitvoer in `.gitignore` zetten).
+- [x] Renderer kiezen en vastleggen (ADR-B1-09); render-dienst in `game01/compose.yml` met `profiles: [render]`, `cpus: 1`, `mem_limit: 1g`, wereldvolume **read-only**. Minecraft stoppen tijdens de render (consistente wereld, en renderer draait nooit tijdens performancetest/verdediging).
+- [x] Dienst `world-map`: `nginx:1.28-alpine`, uitvoer read-only, `read_only: true`, `mem_limit: 64m` (gepland 256m), poort `10.20.27.133:8080:80`, healthcheck.
+- [x] Uitvoer < 1 GB (172,4 MB), niet in Git (named volumes) (`**/world/`, render-uitvoer in `.gitignore` zetten).
 - [ ] Traefik-route `map.pixelpeak.test` -> `http://10.20.27.133:8080` (eerst zonder forward auth testen, dan meteen fase 8).
-- Bestanden: `docs/uitleg/NN-wereldkaart.md`.
+- Bestanden: `docs/uitleg/22-wereldkaart.md`.
 - Controle: kaart toont aantoonbaar de labowereld (screenshot + coördinaten van een herkenbaar bouwwerk).
 
 ### Fase 8 - Samen: forward auth (±3 u, samen met Kyell)
@@ -324,10 +324,10 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 ### Fase 7 - wereldkaart
 
 - [ ] Stuk wereld verkennen.
-- [ ] Renderer kiezen die Minecraft 26.3 aankan (BlueMap-CLI / uNmINeD), ADR-B1-09.
-- [ ] Render-dienst met `profiles: [render]`, wereld read-only, Minecraft gestopt tijdens het renderen.
-- [ ] Dienst `world-map` (nginx) op `10.20.27.133:8080`.
-- [ ] Uitvoer < 1 GB en niet in Git (`.gitignore`).
+- [x] Renderer kiezen die Minecraft 26.3 aankan: BlueMap CLI v5.31, ADR-B1-09.
+- [x] Render-dienst met `profiles: [render]`, wereld read-only, Minecraft gestopt tijdens het renderen.
+- [x] Dienst `world-map` (nginx) op `10.20.27.133:8080`.
+- [x] Uitvoer < 1 GB en niet in Git (172,4 MB in volume `map-web`).
 - [ ] Bewijs: coördinaten van een herkenbaar bouwwerk op de kaart.
 
 ### Fase 8 - forward auth (samen)
