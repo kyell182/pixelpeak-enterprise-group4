@@ -69,6 +69,8 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    cap_add:
+      - DAC_READ_SEARCH             # mag /data (750, eigenaar minecraft) lezen; schrijven kan toch niet (:ro)
     mem_limit: 1g
     cpus: 1
     restart: "no"
