@@ -10,11 +10,12 @@ services:
     container_name: minecraft
     restart: unless-stopped
     ports:
-      # Alleen op het labadres en het Tailscale-adres van game01, nooit 0.0.0.0.
+      # Alleen op het labadres van game01, nooit 0.0.0.0.
+      # Via Tailscale: de firewall stuurt tailscale0:25565 door naar dit adres (DNAT, zie firewall/nftables.conf).
+      # Een tweede publicatie op het Tailscale-IP kan niet bij rootless Docker (slirp4netns): beide
+      # bindingen willen intern 10.0.2.100:25565 ("address already in use").
       # Geen 25575 (RCON) en geen 25565/udp (query): die staan uit.
       - "10.20.27.133:25565:25565"
-      - "100.83.233.91:25565:25565"   # Tailscale-IP game01 (vast zolang de node niet opnieuw wordt aangemeld);
-                                      # vereist net.ipv4.ip_nonlocal_bind=1 (bij het opstarten kan tailscale0 later komen)
     environment:
       EULA: "TRUE"                  # expliciete aanvaarding van de Minecraft-EULA (opdracht 6.11)
       TYPE: "VANILLA"               # geen mods of plugins
