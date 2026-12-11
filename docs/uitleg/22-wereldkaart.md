@@ -157,7 +157,7 @@ Resultaten 2026-12-10 (Ewoud):
 | MAP-03 backend dicht | 8080 vanaf de pc (`Test-NetConnection`) | `False` | OK (uitleg 21) |
 | Route fail-closed | `curl -sI -H "Host: map.pixelpeak.test" http://10.20.27.131/` | geen kaart zonder login | `404`, `X-Powered-By: authentik`: provider bestaat nog niet, niemand komt binnen |
 | MAP-01 / MAP-02 | browser met map-viewer / met ander account | kaart / geweigerd | 2026-12-11 (Kyell): `test-map` ziet de kaart; `test-playtester` en `test-media` krijgen "Toestemming geweigerd" -> PASS |
-| Coördinatenbewijs | herkenbaar bouwwerk op de kaart vs. F3 in het spel | zelfde x/z | volgt |
+| Coördinatenbewijs | herkenbaar bouwwerk op de kaart vs. F3 in het spel | zelfde x/z | 2026-12-11 (Ewoud): bouwwerk van hout op een besneeuwde berg, F3 `X -60.6 / Y 162 / Z -162.4`. Na een nieuwe render staat het op de kaart op `-60 / -163` (URL `#overworld:-60:118:-163`); op de render ervóór is dezelfde plek leeg -> PASS |
 
 ## Valkuilen
 

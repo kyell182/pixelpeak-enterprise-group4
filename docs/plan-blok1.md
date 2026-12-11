@@ -328,7 +328,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 - [x] Render-dienst met `profiles: [render]`, wereld read-only, Minecraft gestopt tijdens het renderen.
 - [x] Dienst `world-map` (nginx) op `10.20.27.133:8080`.
 - [x] Uitvoer < 1 GB en niet in Git (172,4 MB in volume `map-web`).
-- [ ] Bewijs: coördinaten van een herkenbaar bouwwerk op de kaart.
+- [x] Bewijs: coördinaten van een herkenbaar bouwwerk op de kaart (2026-12-11, uitleg 22).
 
 ### Fase 8 - forward auth (samen)
 

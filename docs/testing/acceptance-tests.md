@@ -16,10 +16,10 @@ Laatst bijgewerkt: 2026-12-11
 | SEC-01 | negatief | PASS | 2026-12-11 | Ewoud |
 | SEC-02 | negatief | PASS | 2026-12-09 / 11 | Kyell |
 | MGT-01 | positief | PASS | 2026-12-11 | Ewoud |
-| VPN-01 | positief | DEELS | 2026-12-11 | Ewoud + Kyell |
+| VPN-01 | positief | PASS | 2026-12-11 | Ewoud + Kyell |
 | VPN-02 | positief | PASS | 2026-12-11 | Ewoud |
 | VPN-03 | negatief | PASS | 2026-12-11 | Ewoud |
-| VPN-04 | gelaagd | DEELS | 2026-12-11 | Ewoud + Kyell |
+| VPN-04 | gelaagd | PASS | 2026-12-11 | Ewoud + Kyell |
 | DNS-01 | positief | PASS | 2026-12-08 / 11 | Ewoud |
 | PRX-01 | positief | PASS | 2026-12-08 | Ewoud |
 | PRX-02 | negatief | PASS | 2026-12-11 | Ewoud |
@@ -82,7 +82,8 @@ Laatst bijgewerkt: 2026-12-11
 - **Actie:** op de gsm (4G) `http://jellyfin.pixelpeak.test` openen, inloggen via SSO, testbestand afspelen.
 - **Verwacht:** Split DNS -> edge01-TS-IP, Traefik, doorverwijzing naar Authentik, daarna afspelen.
 - **Werkelijk:** 2026-12-11, iPhone op 4G met een apart Tailscale-testaccount zonder groep: `jellyfin.pixelpeak.test` toont de Jellyfin-login met de knop "inloggen met PixelPeak-account", die naar Authentik gaat; Authentik toont `test-media` alleen de app Jellyfin. Pad edge01 <-> gsm direct ([vpn-analyse](../network/vpn-analyse.md)).
-- **Status:** DEELS: afspelen na de SSO-login nog bevestigen.
+Na de SSO-login met `test-media` speelt het testbestand af.
+- **Status:** PASS.
 
 ### VPN-02 - playtester bereikt game01 op 25565 via Tailscale
 
@@ -104,8 +105,8 @@ Laatst bijgewerkt: 2026-12-11
 
 - **Identiteit:** Tailscale-testaccount in `group:minecraft` + Authentik `test-playtester`.
 - **Actie:** `join.pixelpeak.test` (200), `jellyfin.pixelpeak.test` inloggen (geweigerd), `ssh` naar game01-TS-IP (geweigerd).
-- **Werkelijk:** netwerkdeel 2026-12-11 (testaccount in `group:minecraft`): join werkt, game01 `:22` dicht. Authentik-deel (`test-playtester` geweigerd voor Jellyfin) via Tailscale nog niet gedaan; via het lab al PASS (JEL-02).
-- **Status:** DEELS.
+- **Werkelijk:** netwerkdeel 2026-12-11 (testaccount in `group:minecraft`): join werkt, game01 `:22` dicht. Authentik-deel: `test-playtester` wordt via Tailscale geweigerd voor Jellyfin (ook via het lab, JEL-02).
+- **Status:** PASS.
 
 ### DNS-01 - Split DNS
 
