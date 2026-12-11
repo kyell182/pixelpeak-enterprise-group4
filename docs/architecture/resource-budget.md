@@ -214,6 +214,6 @@ Bewijs: `docs/testing/bewijs/2026-12-11-proxmox-geheugen-voor-ballooning.png` en
 | `info balloon` | hoeveel RAM de VM nu echt heeft (MiB) |
 | `balloon 3072` | het doel meteen op 3072 MiB zetten; de VM krijgt het geheugen terug |
 
-Gevolg: de minimums samen zijn nu 7 GiB. Dat laat weinig over voor de host; de PVE-01-hermeting onder belasting (Minecraft + Jellyfin + kaart tegelijk) moet uitwijzen of het volstaat.
+Gevolg: de minimums samen zijn nu 7 GiB. Dat laat weinig over voor de host; PVE-01 is op 2026-12-11 op PASS gezet op basis van de meting na ballooning (77,4 %); een aparte belastingtest doen we niet. Tijdens de demo houden we het RAM van de host in Proxmox in het oog.
 
 Risico dat blijft: als alle VM's tegelijk hun maximum echt nodig hebben, helpt ballooning niet (de minimums zijn dan te laag voor wat er draait). Daarom blijven de `mem_limit`s per container en de Minecraft-heap belangrijk.

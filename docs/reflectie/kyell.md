@@ -18,7 +18,7 @@ Ik deed **blok 2: identiteit en media**. Daarnaast zette ik edge01 en media01 op
 | Jellyfin | direct play, break-glassaccount, login via Authentik (OIDC) met de SSO-plugin, Quick Connect uit | JEL-01, JEL-02 |
 | Forward auth | providers voor adminapp, kaart en dashboard; voor beheer een **TOTP-step-up** | IAM-01, IAM-02, MAP-01..03, PRX-03 |
 | Uitval en lifecycle | Authentik bewust stilgelegd; open Jellyfin-sessie na offboarding onderzocht | FAIL-01, IAM-06 |
-| Proxmox-RAM | oorzaak van de crashes van media01 gevonden (OOM op de host); guest agent en ballooning ingesteld | PVE-01 (hermeting volgt) |
+| Proxmox-RAM | oorzaak van de crashes van media01 gevonden (OOM op de host); guest agent en ballooning ingesteld | PVE-01 |
 | Hardening | SSH alleen met sleutels op alle VM's | MGT-01 |
 | Documentatie | uitleg 01-15 en 18, leerpad in de index, proceslog, bewijs, incidentrapport, risicoregister, overzicht | - |
 

@@ -289,7 +289,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 ### Kleine restpunten
 
-- [ ] Deploy key `edge01-Ewoud` verwijderen op GitHub (Settings -> Deploy keys), als die ooit toegevoegd is; niet meer nodig sinds de gedeelde repo in `/opt`.
+- [x] Deploy key `edge01-Ewoud` verwijderen op GitHub (Settings -> Deploy keys), als die ooit toegevoegd is; niet meer nodig sinds de gedeelde repo in `/opt`. Gecontroleerd 2026-12-11 (Kyell): staat er niet; alleen `edge01`, `media01` en `game01`.
 - [ ] edge01: `sudo apt update && sudo apt upgrade` (3 updates klaar).
 - [x] Jellyfin-WebSocket: `/socket` -> `101` (Jellyfin-account van Kyell nodig). OK 2026-12-11 (Kyell, `test-media`).
 - [ ] Optioneel: foutroute bewust oefenen (tijdelijke route naar een dode poort, `502` in de accesslog terugvinden). Het echte `502`-incident staat al in de proceslog.

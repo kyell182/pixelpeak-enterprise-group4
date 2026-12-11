@@ -38,6 +38,14 @@ Authentik-groepen geven **geen** Minecraft-netwerktoegang. Bij goedkeuring en of
 
 Whitelist live, zonder herstart (uitleg 17, stap 4). `JavaNaam` = de Java-profielnaam (3-16 tekens, geen spaties), geen Xbox-/Bedrock-gamertag. Antwoord in `docker compose logs --tail 3 minecraft` (als `dockersvc`, in `/opt/pixelpeak-enterprise-group4/game01`; Docker is rootless, uitleg 18): `Added ... to the whitelist` of `That player does not exist`.
 
+## Offboarding van een media-gebruiker (volgorde)
+
+1. Authentik: gebruiker **deactiveren**: geen nieuwe logins, Authentik-sessie weg.
+2. Jellyfin: gebruiker **uitschakelen** (Gebruikers -> Gebruiker bewerken -> "Deze gebruiker uitschakelen"): de open sessie eindigt meteen. Een open Jellyfin-sessie overleeft stap 1, want Jellyfin houdt na de OIDC-login een eigen token bij (getest 2026-12-11, IAM-06).
+3. Tailscale-groep en Minecraft-whitelist (blok 1).
+
+**Terug toelaten** (bv. na een test): in Authentik **activeren** én in Jellyfin het vinkje "Deze gebruiker uitschakelen" **weghalen**. Alleen Authentik is niet genoeg: de login lukt dan in Authentik, maar Jellyfin weigert (`User account has been disabled`) en de gebruiker komt terug op het loginscherm (gezien 2026-12-11).
+
 ## Regels
 
 - Uitnodigingen: persoonlijk, **eenmalig**, **kort geldig**; nooit op de publieke pagina, in Git of in screenshots.
