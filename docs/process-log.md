@@ -377,3 +377,10 @@
 
 - Na Shutdown + Start door Kyell (ballooning): op beide `nftables`, `tailscaled` en `qemu-guest-agent` `active`; game01 1 DNAT-regel, Tailscale `100.83.233.91`, `minecraft` en `world-map` `healthy`; media01 `table inet pixelpeak`, Tailscale `100.84.254.74`, alle zes containers `Up`/`healthy`. Firewall, Tailscale en containers komen dus vanzelf terug.
 - Bevinding game01: `free -h` toont **1,8 GiB totaal**, 1,4 GiB gebruikt, 413 MiB beschikbaar. Ballooning heeft game01 tot het minimum (2048 MiB) teruggeduwd, terwijl Minecraft tot 2,5 GB mag gebruiken (heap 2 GB). Bij spelers online dreigt een OOM-kill in de VM. Voorstel aan Kyell: minimum game01 naar 3072 MiB (of ballooning uit voor game01) en PVE-01 opnieuw meten.
+
+### 2026-12-11 - IAM-06: open Jellyfin-sessie
+
+- `test-media` ingelogd in Jellyfin via Authentik; daarna in Authentik gedeactiveerd. De open Jellyfin-sessie bleef werken; een nieuwe login gaf "Ongeldig wachtwoord".
+- Eerst geprobeerd: het toestel verwijderen onder Jellyfin -> Apparaten. Het venster bleef toch werken (cache/gebufferd filmpje, of het toestel meldde zich opnieuw). Doorslaggevend: "Deze gebruiker uitschakelen" in Jellyfin -> na verversen terug op het loginscherm.
+- Offboarding-volgorde vastgelegd: Authentik deactiveren -> Jellyfin uitschakelen -> Tailscale en whitelist (`enrollment-lifecycle.md`, uitleg 14).
+- Opruimen: `test-media` weer actief in Authentik en ingeschakeld in Jellyfin (nodig voor VPN-01/04).

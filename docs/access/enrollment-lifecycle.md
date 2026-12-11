@@ -52,4 +52,6 @@ Whitelist live, zonder herstart (uitleg 17, stap 4). `JavaNaam` = de Java-profie
 | IAM-03 geldige uitnodiging -> pending | PASS |
 | IAM-04 geen / ongeldig / hergebruikt / verlopen / al ingelogd | PASS |
 | IAM-05 pending ziet geen toepassingen | PASS (deel 1, 2026-12-05); deel 2 PASS 2026-12-11: `test-pending` geweigerd voor Jellyfin, kaart en adminapp |
-| IAM-06 goedkeuring + offboarding in Authentik | PASS (Tailscale, whitelist en Jellyfin-sessie volgen) |
+| IAM-06 goedkeuring + offboarding in Authentik | PASS (2026-12-05) |
+| IAM-06 open Jellyfin-sessie | PASS (2026-12-11): blijft werken na deactivatie in Authentik; eindigt pas als de gebruiker in Jellyfin uitgeschakeld wordt (uitleg 14) |
+| IAM-06 Tailscale-groep en whitelist | volgt (blok 1) |
