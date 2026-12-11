@@ -206,8 +206,8 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 ### Fase 10 - Integratie, testen, dossier (doorlopend + ±4 u op het einde)
 
 - [x] `docs/testing/acceptance-tests.md` (2026-12-11): centrale matrix met datum, uitvoerder, identiteit, actie, verwacht, werkelijk, PASS/FAIL/BLOCKED, geredigeerd bewijs. Blok 1 voert ook minstens enkele blok-2-tests uit (kruiscontrole, sectie 4).
-- [ ] Incidentrapport (`docs/operations/incident-report.md`) over meerdere lagen, bv. de Minecraft- of kaartketen uit sectie 6.12.
-- [ ] `docs/testing/risk-register.md`, `docs/architecture/overview.md` (schema), `proxmox/network-plan.md`.
+- [x] Incidentrapport (`docs/operations/incident-report.md`) over meerdere lagen, bv. de Minecraft- of kaartketen uit sectie 6.12. Opgesteld 2026-12-11 (Kyell): OOM-keten media01 (DNS -> Traefik -> netwerk -> VM -> host) + X-Frame-Options + tabel kleinere incidenten. Ewoud: aanvullen met de NRPT/Split DNS-keten indien gewenst.
+- [x] `docs/testing/risk-register.md`, `docs/architecture/overview.md` (schema), `proxmox/network-plan.md`. Opgesteld 2026-12-11 (Kyell); nalezen door Ewoud.
 - [ ] Bijdrage- en reflectienota Ewoud.
 - [ ] Demo-oefening: elk van beide moet de volledige keten kunnen uitleggen, ook het deel van de ander.
 
@@ -291,7 +291,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 - [ ] Deploy key `edge01-Ewoud` verwijderen op GitHub (Settings -> Deploy keys), als die ooit toegevoegd is; niet meer nodig sinds de gedeelde repo in `/opt`.
 - [ ] edge01: `sudo apt update && sudo apt upgrade` (3 updates klaar).
-- [ ] Jellyfin-WebSocket: `/socket` -> `101` (Jellyfin-account van Kyell nodig).
+- [x] Jellyfin-WebSocket: `/socket` -> `101` (Jellyfin-account van Kyell nodig). OK 2026-12-11 (Kyell, `test-media`).
 - [ ] Optioneel: foutroute bewust oefenen (tijdelijke route naar een dode poort, `502` in de accesslog terugvinden). Het echte `502`-incident staat al in de proceslog.
 - [ ] Authentik-account `ewoud`: inloggen, eigen wachtwoord en TOTP instellen (nodig om admin te testen in fase 8).
 - [ ] Proxmox: `qm config 100` / `qm config 101` (ballooning, Discard) en `zfs list -t snapshot` -> resourcebudget aanvullen.
@@ -347,7 +347,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 - [x] ADR's uitschrijven in `docs/architecture/decisions/` (ADR-B1-01..10, 2026-12-11).
 - [ ] `docs/testing/acceptance-tests.md`: centrale testmatrix, ook enkele blok-2-tests als kruiscontrole.
-- [ ] Incidentrapport over meerdere lagen (bv. DNS -> Traefik -> Authentik -> kaart).
+- [x] Incidentrapport over meerdere lagen (bv. DNS -> Traefik -> Authentik -> kaart). Zie hierboven (2026-12-11).
 - [ ] `docs/testing/risk-register.md`, `docs/architecture/overview.md`, `proxmox/network-plan.md`, `.env.example` (`EDGE_TS_IP`, `GAME_TS_IP`).
 - [ ] Listeners: laatste meting op alle VM's.
 - [ ] Bijdrage- en reflectienota.

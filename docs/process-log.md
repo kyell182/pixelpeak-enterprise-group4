@@ -396,3 +396,17 @@
 - Minimum naar 3072 MiB in Proxmox. Opgeslagen ("3.00 GiB/3.50 GiB"), maar de VM bleef op 1,8 GiB: de balloon-dienst paste het doel niet vanzelf aan.
 - Oplossing zonder herstart: VM 102 -> Monitor -> `balloon 3072` -> `free -h` total 2,8 Gi.
 - Minimums samen nu 7 GiB; PVE-01-hermeting onder belasting samen met Ewoud.
+
+### 2026-12-11 - Jellyfin WebSocket via Traefik
+
+- `test-media` ingelogd via Authentik; F12 -> Network -> Socket: `socket?...` -> `101 Switching Protocols`; console toont "web socket connection opened" en `KeepAlive`. Traefik laat WebSockets dus door zonder extra configuratie.
+- Eerst leeg in Network: de tekst `ws` in het filtervak verborg de aanvraag `socket?...`. Alleen de knop Socket gebruiken.
+- De URL bevat `api_key` (sessietoken): weggewerkt in het bewijs, daarna uitgelogd zodat het token ongeldig is.
+
+### 2026-12-11 - Dossier: incidentrapport, risicoregister, overzicht, netwerkplan, reflectie
+
+- `docs/operations/incident-report.md`: OOM-kill van media01 uitgewerkt laag per laag (tijdlijn, diagnose, oorzaak, oplossing, lessen), het X-Frame-Options-incident, en een tabel met de kleinere incidenten.
+- `docs/testing/risk-register.md`: 17 risico's met kans, impact, maatregel, rest-risico en eigenaar.
+- `docs/architecture/overview.md` (schema van het geheel, lagen van beveiliging, OIDC vs. forward auth) en `proxmox/network-plan.md` (bridge, adressen, poorten).
+- `docs/reflectie/kyell.md`: ontwerp van de bijdrage- en reflectienota; persoonlijke stukken (✏️) vult Kyell zelf aan.
+- Ewoud leest na en vult aan waar het zijn blok betreft.

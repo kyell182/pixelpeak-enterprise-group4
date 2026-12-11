@@ -67,10 +67,17 @@ Laatst bijgewerkt: 2026-12-11.
 
 | Map / bestand | Inhoud |
 |---|---|
-| [`docs/uitleg/`](docs/uitleg/README.md) | **start hier**: elke stap met wat, hoe, waarom, controle en valkuilen; uitleg per commando en schema's |
+| [`docs/architecture/overview.md`](docs/architecture/overview.md) | **overzicht** van het geheel: schema, diensten, lagen van beveiliging |
+| [`docs/uitleg/`](docs/uitleg/README.md) | **start hier** om te leren: elke stap met wat, hoe, waarom, controle en valkuilen; uitleg per commando en schema's |
 | [`docs/testing/acceptance-tests.md`](docs/testing/acceptance-tests.md) | **testmatrix**: alle tests met wie, identiteit, verwacht, werkelijk, resultaat en bewijs |
 | [`docs/process-log.md`](docs/process-log.md) | chronologisch proceslog: wat er gebeurde, ook fouten en oplossingen |
-| [`docs/network/ip-plan.md`](docs/network/ip-plan.md) | IP-adressen en adrescontrole |
+| [`docs/operations/incident-report.md`](docs/operations/incident-report.md) | incidentrapporten, laag per laag (o.a. OOM-kill van media01) |
+| [`docs/testing/risk-register.md`](docs/testing/risk-register.md) | risicoregister: kans, impact, maatregel, rest-risico |
+| [`docs/architecture/decisions/`](docs/architecture/decisions/README.md) | beslissingen (ADR's) |
+| [`docs/architecture/resource-budget.md`](docs/architecture/resource-budget.md) | CPU, RAM en schijf (PVE-01) |
+| [`docs/reflectie/`](docs/reflectie/) | bijdrage- en reflectienota per teamlid |
+| [`docs/network/ip-plan.md`](docs/network/ip-plan.md), [`proxmox/network-plan.md`](proxmox/network-plan.md) | IP-adressen, adrescontrole en het netwerk van Proxmox |
+| [`docs/network/zones-access-matrix.md`](docs/network/zones-access-matrix.md) | welke netwerkstroom mag waar, met test |
 | [`docs/access/identity-access-matrix.md`](docs/access/identity-access-matrix.md) | wie mag wat, enforcement point en test per dienst |
 | [`docs/access/enrollment-lifecycle.md`](docs/access/enrollment-lifecycle.md) | registratie, goedkeuring en offboarding |
 | [`docs/access/docent-toegang.md`](docs/access/docent-toegang.md) | toegang voor de docent (zonder wachtwoorden) |

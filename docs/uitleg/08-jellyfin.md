@@ -258,6 +258,7 @@ Het gewone loginformulier blijft: dat is de weg voor `breakglass-admin`. SSO-geb
 | loginknop | knop zichtbaar, login via knop werkt | OK ([bewijs](../testing/bewijs/2026-12-08-jellyfin-login-knop.png)) |
 | PRX-02 | `http://10.20.27.132:8096` niet bereikbaar vanaf een gewone client | wacht op de firewall (blok 1) |
 | FAIL-01 | Authentik gestopt (2026-12-11) | open sessie blijft werken; nieuwe SSO-login: "Error processing request." (uitleg 15, stap 9) |
+| WebSocket via Traefik | `test-media`, F12 -> Network -> Socket (2026-12-11) | `socket?...` -> `101 Switching Protocols`, `KeepAlive`-berichten; de `api_key` in de URL is een sessietoken: weggewerkt in het bewijs, daarna uitgelogd |
 | IAM-06 (open sessie) | `test-media` gedeactiveerd in Authentik (2026-12-11) | open sessie blijft werken; eindigt pas na "Deze gebruiker uitschakelen" in Jellyfin (uitleg 14) |
 | VPN-04 | | volgt |
 

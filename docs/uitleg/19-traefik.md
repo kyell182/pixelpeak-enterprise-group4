@@ -278,7 +278,7 @@ Alleen bij een wijziging in `traefik.yml` of `compose.yml`: `sudo docker compose
 | waarschuwing `maxResponseBodySize` | weg na `git pull` | OK |
 | via naam vanaf de beheer-pc (DNS van CoreDNS via NRPT-regel, uitleg 20) | join `200`, auth en jellyfin `302`, admin `404` van Authentik; pagina's laden in de browser | OK (2026-12-08): `curl.exe -sI http://join.pixelpeak.test/` -> `200` + 3 security headers en `Server: nginx` **zonder versie** (`server_tokens off`, Kyell); auth `302` naar `/flows/-/default/authentication/`; jellyfin `302` naar `web/`; admin `404` + `X-Powered-By: authentik`; browser OK |
 | WebSocket door Traefik | verbinding blijft open | OK voor Authentik: `GET /ws/client/` via `auth@file`, open gebleven tot de pagina sloot (accesslog: status `0`, 26 s) |
-| Jellyfin WebSocket | `/socket` -> `101 Switching Protocols` | volgt (Jellyfin-account nodig) |
+| Jellyfin WebSocket | `/socket` -> `101 Switching Protocols` | OK 2026-12-11 (Kyell, `test-media` via OIDC): `101`, type websocket; console: "web socket connection opened", `KeepAlive`-berichten (bewijs `2026-12-11-jellyfin-websocket-*`, api_key weggewerkt) |
 | forward auth positief (login, groep, TOTP) | admin alleen `pp-it-admins` + TOTP, map alleen `pp-map-viewers` | fase 8, na de providers in Authentik (Kyell) |
 | backends niet rechtstreeks bereikbaar | `curl 10.20.27.132:8096` vanaf de pc faalt | fase 4 (firewall) |
 | via Tailscale (`web-ts`) | zelfde routes via het tailnet | fase 5 |
