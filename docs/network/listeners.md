@@ -109,24 +109,75 @@ Controle DHCP-client: `pgrep -a dhcpcd` leeg na de herstart van 2026-12-07 (zie 
 - **Tijdsynchronisatie luistert niet:** `systemd-timesyncd` is alleen een client; die opent geen poort.
 - **DHCP-client na vast IP:** op media01 en game01 bleef `dhcpcd` van de installatie actief tot een herstart. Les voor elke nieuwe VM: na het vaste IP herstarten en `pgrep -a dhcpcd` + `ip -br a` controleren.
 - **`sshd` luistert op alle adressen** (`0.0.0.0` en `[::]`). Na de installatie van Tailscale luistert SSH dus ook op het Tailscale-adres. Beperken gebeurt met de firewall (fase 4) en de Tailscale-policy (fase 5), niet door `sshd` te binden.
-- **Docker en de firewall:** een gepubliceerde Docker-poort wordt al in `prerouting` omgeleid (DNAT) naar de container en gaat daarna via `forward`, niet via `input`. Een gewone regel in de `input`-keten van de host ziet dat verkeer dus niet. Daarom filteren we die poorten in een eigen keten vóór Docker (ADR-B1-02, `docs/plan-blok1.md`). Binden op het labadres alleen is nog geen toegangscontrole: iedereen in `10.20.0.0/16` kan nu nog rechtstreeks naar `:8081`, `:8082`, `:8096` en `:9000`.
+- **Docker en de firewall:** een gepubliceerde Docker-poort wordt al in `prerouting` omgeleid (DNAT) naar de container en gaat daarna via `forward`, niet via `input`. Een gewone regel in de `input`-keten van de host ziet dat verkeer dus niet. Dat gold voor rootful Docker op het moment van meting 1. Binden op het labadres alleen is nog geen toegangscontrole: iedereen in `10.20.0.0/16` kon toen nog rechtstreeks naar `:8081`, `:8082`, `:8096` en `:9000`.
+- **Achteraf (2026-12-10):** alle drie VM's draaien nu rootless Docker. Daar opent `slirp4netns` de poort als gewoon proces op de host, dus de `input`-keten ziet het verkeer wel. Een eigen keten vóór Docker is niet meer nodig (ADR-B1-02 vervallen, zie `docs/architecture/decisions/`).
 
 ## Verwachte toestand na blok 1
 
-Ter controle bij meting 2. Afwijkingen moeten verklaard worden.
+Ter controle bij meting 2. Afwijkingen moeten verklaard worden. Bijgewerkt op 2026-12-11: de eerste versie ging uit van rootful Docker (`docker-proxy`), een tweede Traefik-entrypoint `web-ts` en bindingen op het Tailscale-adres. Rootless Docker kan dezelfde poort niet op twee hostadressen publiceren, daarom stuurt de firewall het tailnetverkeer met DNAT door naar het labadres (ADR-B1-03, `docs/uitleg/23-tailscale.md`).
 
-| VM      | Poort                                  | Proces / dienst      | Gebonden op                    | Bereikbaar voor (firewall)              |
-| ------- | -------------------------------------- | -------------------- | ------------------------------ | --------------------------------------- |
-| alle    | 22/tcp                                 | sshd                 | alle adressen                  | beheer (lab) + `group:it-admins` (tailnet) |
-| alle    | 41641/udp                              | tailscaled           | alle adressen                  | Tailscale (WireGuard)                   |
-| edge01  | 80/tcp                                 | Traefik `web-lan`    | `10.20.27.131`                 | iedereen in het lab                     |
-| edge01  | 80/tcp                                 | Traefik `web-ts`     | Tailscale-IP edge01            | tailnet-leden                           |
-| edge01  | 53/udp + 53/tcp                        | CoreDNS              | `10.20.27.131` + Tailscale-IP  | lab + tailnet                           |
-| media01 | 8081, 8082, 8096, 9000/tcp             | docker-proxy         | `10.20.27.132`                 | alleen `10.20.27.131` (edge01)          |
-| game01  | 8080/tcp                               | nginx (wereldkaart)  | `10.20.27.133`                 | alleen `10.20.27.131` (edge01)          |
-| game01  | 25565/tcp                              | Minecraft            | `10.20.27.133` + Tailscale-IP  | lab + `group:minecraft`                 |
-| game01  | 25575/tcp (RCON)                       | -                    | **luistert niet** (RCON uit)   | -                                       |
+| VM      | Poort                                  | Proces / dienst                     | Gebonden op                    | Bereikbaar voor (firewall)              |
+| ------- | -------------------------------------- | ----------------------------------- | ------------------------------ | --------------------------------------- |
+| alle    | 22/tcp                                 | sshd                                | alle adressen                  | beheer (lab) + `tailscale0` (`group:it-admins`) |
+| alle    | 41641/udp                              | tailscaled                          | alle adressen                  | iedereen (WireGuard, direct pad)        |
+| alle    | willekeurige tcp-poort                 | tailscaled (peerAPI)                | Tailscale-IP                   | niemand (geen regel, `policy drop`)     |
+| edge01  | 80/tcp                                 | Traefik via `slirp4netns`           | `10.20.27.131`                 | lab + tailnet (DNAT vanaf `tailscale0`) |
+| edge01  | 53/udp + 53/tcp                        | CoreDNS via `slirp4netns`           | `10.20.27.131`                 | lab + tailnet (DNAT vanaf `tailscale0`) |
+| media01 | 8081, 8082, 8096, 9000/tcp             | containers via `slirp4netns`        | `10.20.27.132`                 | alleen `10.20.27.131` (edge01)          |
+| game01  | 8080/tcp                               | nginx (wereldkaart) via `slirp4netns` | `10.20.27.133`               | alleen `10.20.27.131` (edge01)          |
+| game01  | 25565/tcp                              | Minecraft via `slirp4netns`         | `10.20.27.133`                 | lab + tailnet (DNAT vanaf `tailscale0`) |
+| game01  | 25575/tcp (RCON)                       | -                                   | **luistert niet** (RCON uit)   | -                                       |
 
-## Meting 2: na de installatie
+## Meting 2: na de installatie (2026-12-11)
 
-Nog uit te voeren (fase 10), met dezelfde opdracht op alle drie VM's.
+Uitgevoerd met `sudo ss -tulpn` op alle drie VM's, na de herstarttests. Alle diensten van blok 1 en blok 2 draaien, de firewall en Tailscale zijn actief. De kolom "Peer" en de wachtrijen zijn weggelaten.
+
+### edge01
+
+| Proto | Lokaal adres:poort                         | Proces        |
+| ----- | ------------------------------------------ | ------------- |
+| udp   | `10.20.27.131:53`                          | slirp4netns (CoreDNS) |
+| udp   | `0.0.0.0:41641`, `[::]:41641`              | tailscaled    |
+| tcp   | `10.20.27.131:80`                          | slirp4netns (Traefik) |
+| tcp   | `10.20.27.131:53`                          | slirp4netns (CoreDNS) |
+| tcp   | `0.0.0.0:22`, `[::]:22`                    | sshd          |
+| tcp   | `100.126.178.81%tailscale0:45328`, `[fd7a:115c:a1e0::...]%tailscale0:36081` | tailscaled (peerAPI) |
+
+### media01
+
+| Proto | Lokaal adres:poort                         | Proces        |
+| ----- | ------------------------------------------ | ------------- |
+| udp   | `0.0.0.0:41641`, `[::]:41641`              | tailscaled    |
+| tcp   | `10.20.27.132:8081`                        | slirp4netns (join-page) |
+| tcp   | `10.20.27.132:8082`                        | slirp4netns (adminapp) |
+| tcp   | `10.20.27.132:8096`                        | slirp4netns (Jellyfin) |
+| tcp   | `10.20.27.132:9000`                        | slirp4netns (Authentik) |
+| tcp   | `0.0.0.0:22`, `[::]:22`                    | sshd          |
+| tcp   | `100.84.254.74%tailscale0:48067`, `[fd7a:115c:a1e0::...]%tailscale0:42040` | tailscaled (peerAPI) |
+
+### game01
+
+| Proto | Lokaal adres:poort                         | Proces        |
+| ----- | ------------------------------------------ | ------------- |
+| udp   | `0.0.0.0:41641`, `[::]:41641` (elk twee keer) | tailscaled |
+| tcp   | `10.20.27.133:8080`                        | slirp4netns (nginx wereldkaart) |
+| tcp   | `10.20.27.133:25565`                       | slirp4netns (Minecraft) |
+| tcp   | `0.0.0.0:22`, `[::]:22`                    | sshd          |
+| tcp   | `100.83.233.91%tailscale0:35106`, `[fd7a:115c:a1e0::...]%tailscale0:42345` | tailscaled (peerAPI) |
+
+### Vergelijking met de verwachte toestand
+
+| Controle | Resultaat |
+| -------- | --------- |
+| Backends alleen op het labadres van de eigen VM | OK: alle containerpoorten op `10.20.27.13x`, geen enkele op `0.0.0.0` of het Tailscale-adres |
+| Geen `docker-proxy` | OK: rootless Docker, de poorten zijn van `slirp4netns` |
+| Geen databasepoort, geen RCON | OK: geen 5432, geen 25575 |
+| Geen extra diensten t.o.v. meting 1 | OK: buiten Docker en `sshd` alleen `tailscaled` |
+| Tailscale-verkeer naar 80, 53 en 25565 | Geen listener op het Tailscale-adres nodig: de `prerouting`-keten stuurt het met DNAT naar het labadres |
+
+### Bevindingen meting 2
+
+- **`tailscaled` opent zelf twee soorten poorten.** UDP 41641 is de WireGuard-poort; de firewall laat die toe zodat een direct pad mogelijk is (anders blijft het verkeer via DERP lopen, zie `docs/network/vpn-analyse.md`). De TCP-poort op het Tailscale-adres is de **peerAPI** (Taildrop en dergelijke). Die poort is willekeurig en verandert na een herstart. De firewall heeft er geen regel voor, dus `policy drop` houdt ze dicht.
+- **game01 toont 41641 twee keer per adresfamilie.** Dat zijn twee sockets van hetzelfde `tailscaled`-proces (één per pad). Geen tweede dienst.
+- **`sshd` luistert nog steeds op alle adressen.** Zoals bij meting 1 beperkt de firewall dat: alleen beheer (`10.20.0.0/16`, `10.21.0.0/16`) en `tailscale0` (de Tailscale-policy laat daar alleen `group:it-admins` door).
+- **Geen `docker-proxy` meer.** Bij rootful Docker (meting 1, media01) was elke poort een `docker-proxy`-proces. Nu is het `slirp4netns`, en die bewaart het bronadres (nodig voor de firewallregels op `10.20.27.131` en voor Authentik/Jellyfin trusted proxy).

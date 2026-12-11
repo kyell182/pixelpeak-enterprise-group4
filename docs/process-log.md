@@ -372,3 +372,8 @@
 
 - Jellyfin: Quick Connect uitgeschakeld (Dashboard -> Algemeen). Geen extra aanmeldweg buiten Authentik meer.
 - IAM-05 deel 2 PASS: `test-pending` (alleen `pp-pending-players`) krijgt "Toestemming geweigerd" voor Jellyfin (SSO), kaart en adminapp. Een geregistreerde maar niet goedgekeurde gebruiker heeft dus nergens toegang.
+
+### 2026-12-11 - Herstartcontrole game01 en media01 (Ewoud)
+
+- Na Shutdown + Start door Kyell (ballooning): op beide `nftables`, `tailscaled` en `qemu-guest-agent` `active`; game01 1 DNAT-regel, Tailscale `100.83.233.91`, `minecraft` en `world-map` `healthy`; media01 `table inet pixelpeak`, Tailscale `100.84.254.74`, alle zes containers `Up`/`healthy`. Firewall, Tailscale en containers komen dus vanzelf terug.
+- Bevinding game01: `free -h` toont **1,8 GiB totaal**, 1,4 GiB gebruikt, 413 MiB beschikbaar. Ballooning heeft game01 tot het minimum (2048 MiB) teruggeduwd, terwijl Minecraft tot 2,5 GB mag gebruiken (heap 2 GB). Bij spelers online dreigt een OOM-kill in de VM. Voorstel aan Kyell: minimum game01 naar 3072 MiB (of ballooning uit voor game01) en PVE-01 opnieuw meten.
