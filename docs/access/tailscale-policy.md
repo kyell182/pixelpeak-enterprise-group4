@@ -1,0 +1,78 @@
+# Tailscale-policy (tailnet PixelPeak)
+
+Beheer: Ewoud (beheerder), gratis plan. Beslist 2026-12-10. ADR-B1-07 in [plan-blok1.md](../plan-blok1.md).
+
+**Geen e-mailadressen of loginnamen in Git** (opdracht sectie 10). Hieronder staan placeholders (`<ewoud-login>` ...). De echte policy met de echte loginnamen staat alleen in de Tailscale-admin (Access controls).
+
+## Principe
+
+| Wie | Mag naar | Poorten | Daarna beslist |
+| --- | --- | --- | --- |
+| elk lid van het tailnet (`autogroup:member`) | edge01 (`tag:edge`) | TCP 80 (Traefik), UDP/TCP 53 (CoreDNS) | Authentik (forward auth / OIDC) |
+| `group:minecraft` | game01 (`tag:game`) | TCP 25565 | whitelist van de server |
+| `group:it-admins` | edge01, media01, game01 | TCP 22 | SSH-sleutel |
+| iedereen | al de rest | - | **geweigerd** (geen `*:*`) |
+
+- De VM's zijn **getagde** nodes: ze horen bij het tailnet, niet bij een persoon. Tags kunnen zelf niets starten naar andere tags (geen grant tussen tags); Traefik bereikt de backends via het labnet, niet via Tailscale.
+- Geen subnetrouter (`--advertise-routes`), geen exit node: niemand komt via Tailscale in het labnet.
+- Media-only gebruikers zijn gewoon leden: ze bereiken Traefik, maar niet Minecraft of SSH (VPN-01, VPN-03).
+
+## Policy (HuJSON, met placeholders)
+
+```hujson
+{
+  // Echte loginnamen alleen in de Tailscale-admin, nooit in Git.
+  "groups": {
+    "group:it-admins": ["<ewoud-login>", "<kyell-login>", "<docent-login>"],
+    "group:minecraft": ["<ewoud-login>", "<docent-login>", "<playtester-login>"],
+  },
+
+  // Alleen de beheerder mag tags uitdelen (via een auth key met tag).
+  "tagOwners": {
+    "tag:edge":  ["autogroup:admin"],
+    "tag:media": ["autogroup:admin"],
+    "tag:game":  ["autogroup:admin"],
+  },
+
+  "grants": [
+    // Alle leden: web en DNS op edge01. Toegang tot de diensten beslist daarna Authentik.
+    {"src": ["autogroup:member"], "dst": ["tag:edge"], "ip": ["tcp:80", "udp:53", "tcp:53"]},
+    // Minecraft alleen voor de Minecraft-groep. Daarna beslist de whitelist.
+    {"src": ["group:minecraft"], "dst": ["tag:game"], "ip": ["tcp:25565"]},
+    // SSH-beheer alleen voor IT.
+    {"src": ["group:it-admins"], "dst": ["tag:edge", "tag:media", "tag:game"], "ip": ["tcp:22"]},
+  ],
+
+  // Tailscale controleert deze tests bij elke wijziging; een policy die ze breekt wordt geweigerd.
+  "tests": [
+    {
+      "src": "<ewoud-login>",
+      "accept": ["tag:edge:80", "tag:edge:22", "tag:media:22", "tag:game:22", "tag:game:25565"],
+    },
+    {
+      "src": "<playtester-login>",
+      "accept": ["tag:edge:80", "tag:game:25565"],
+      "deny":   ["tag:edge:22", "tag:media:22", "tag:game:22", "tag:media:8096"],
+    },
+    {
+      "src": "<media-only-login>",
+      "accept": ["tag:edge:80"],
+      "deny":   ["tag:game:25565", "tag:edge:22", "tag:media:8096"],
+    },
+  ],
+}
+```
+
+De tests voor de playtester en media-only komen erbij zodra die accounts in het tailnet zitten.
+
+## Tweede laag: firewall op de VM's
+
+De policy wordt afgedwongen door Tailscale zelf. De firewall op elke VM ([uitleg 21](../uitleg/21-firewall.md)) laat op de interface `tailscale0` daarnaast alleen dezelfde poorten toe, zodat een fout in de policy niet meteen alles openzet.
+
+## Auth keys
+
+Per VM één key, met de hand aangemaakt in de admin (Settings -> Keys): **niet herbruikbaar**, **niet ephemeral**, **pre-approved**, met de tag van de VM. De key wordt één keer gebruikt (`tailscale up --auth-key=...`) en nooit bewaard of genoteerd. Getagde nodes hebben geen key-expiry.
+
+## Offboarding
+
+Zie [opruimplan.md](opruimplan.md): gebruiker uit de groepen halen, toestel en gebruiker verwijderen in de admin, ongebruikte auth keys intrekken.

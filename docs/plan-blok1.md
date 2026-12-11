@@ -273,7 +273,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 1. Docent: welke testclient/labbereik geldt als "publieke buitenzijde" (ADR-B1-06)?
 2. ~~Docent: Minecraft-client met licentie beschikbaar, of alternatief?~~ -> Ewoud heeft een Java-licentie (2026-12-08).
-3. Kyell: wie is Tailscale-beheerder / reservebeheerder?
+3. ~~Kyell: wie is Tailscale-beheerder / reservebeheerder?~~ -> Ewoud beheert het tailnet (gratis plan) en doet Tailscale + firewall op alle drie de VM's, ook media01 (2026-12-10).
 4. ~~Kyell: deploy key voor game01 toevoegen (repo-eigenaar).~~ -> gedaan (2026-12-08).
 5. ~~Kyell: Docker op game01 door wie?~~ -> Ewoud, volgens uitleg 06 (2026-12-07).
 6. ~~Kyell: poort adminapp~~ -> beantwoord in de repo: media01:8082 (whoami).
