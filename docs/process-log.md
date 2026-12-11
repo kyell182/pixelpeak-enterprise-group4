@@ -360,3 +360,8 @@
 - Per VM `/etc/ssh/sshd_config.d/10-pixelpeak-hardening.conf`: `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no`; `sshd -t`, `reload ssh`, `sshd -T` ter controle. Telkens een tweede sessie open als vangnet.
 - Test vanaf de laptop (via Tailscale): wachtwoordpoging -> `Permission denied (publickey)`, sleutel werkt. edge01, media01 en game01 OK.
 - Docent: inloggen met zijn sleutel; wachtwoord blijft voor `sudo` en de Proxmox-console. `docent-toegang.md` en de inloggegevens (Toledo) aangepast.
+
+### 2026-12-11 - Quick Connect uit, IAM-05 deel 2
+
+- Jellyfin: Quick Connect uitgeschakeld (Dashboard -> Algemeen). Geen extra aanmeldweg buiten Authentik meer.
+- IAM-05 deel 2 PASS: `test-pending` (alleen `pp-pending-players`) krijgt "Toestemming geweigerd" voor Jellyfin (SSO), kaart en adminapp. Een geregistreerde maar niet goedgekeurde gebruiker heeft dus nergens toegang.

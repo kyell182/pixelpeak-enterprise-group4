@@ -49,8 +49,8 @@ Laatst bijgewerkt: 2026-12-11.
 | edge01, media01 (VM, baseline, Docker, repo in `/opt`) | ✅ klaar |
 | game01 | ✅ VM 102, baseline, Docker, repo, accounts (blok 1) |
 | Uitnodigingspagina | ✅ via Traefik (`join.pixelpeak.test`), contactsectie, `server_tokens off` |
-| Jellyfin | ✅ via Traefik, login via Authentik (OIDC): JEL-01 en JEL-02 PASS |
-| Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05 (deel 1), IAM-06 (Authentik-deel) PASS |
+| Jellyfin | ✅ via Traefik, login via Authentik (OIDC): JEL-01 en JEL-02 PASS; Quick Connect uit |
+| Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05, IAM-06 (Authentik-deel) PASS |
 | Adminapp | ✅ forward auth + TOTP-step-up: IAM-01 en IAM-02 PASS (rechtstreeks :8082 dicht sinds de firewall, 2026-12-11) |
 | Uitval Authentik | ✅ FAIL-01 PASS: admin/kaart/dashboard dicht, join werkt, open Jellyfin-sessies blijven werken |
 | Docker op alle VM's | ✅ rootless (`dockersvc`) op edge01, media01 en game01; bron-IP bewaard |
