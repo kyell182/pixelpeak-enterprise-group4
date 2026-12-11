@@ -323,3 +323,23 @@
 - media01: firewall eindelijk geladen en blijvend. IAM-02c PASS (valse header op `:8082` -> time-out).
 - Twee keer bijna vergeten het vangnet te stoppen, en Docker-commando's als Ewoud i.p.v. `dockersvc` -> stappen in de uitleg gesplitst.
 - Les: geen login-URL's, auth keys of loginnamen in docs of chat.
+
+### 2026-12-11 - Wereldkaart achter forward auth (MAP-01..03)
+
+- Authentik: provider `pp-map-forward` (forward auth single application, `http://map.pixelpeak.test`, implicit consent, token 8 uur), applicatie `Wereldkaart` (slug `map`) met bindingen `pp-map-viewers` en `pp-it-admins`, toegevoegd aan de embedded outpost. Geen TOTP: de kaart is geen beheer. Uitleg 15 stap 7.
+- MAP-01 PASS (`test-map` ziet de kaart), MAP-02 PASS (`test-playtester` en ook `test-media` geweigerd), MAP-03 PASS (8080 rechtstreeks dicht, test Ewoud).
+- Bewijs: in de screenshot van de weigering stond de authorize-URL in de adresbalk; die is weggewerkt.
+
+### 2026-12-11 - Traefik-dashboard achter Authentik (PRX-03)
+
+- Provider `pp-traefik-forward` (forward auth, `http://traefik.pixelpeak.test`, flow `pp-admin-authorization` = TOTP-step-up zoals de adminapp, 1 uur), applicatie `Traefik-dashboard` met binding `pp-it-admins`, embedded outpost. Uitleg 15 stap 8.
+- Probleem: eerst "Not Found" van Authentik. Oorzaak: tikfout in de externe host (`treafik`). Opgelost; les bij de valkuilen.
+- PRX-03 (dashboard) PASS: `test-media` geweigerd, `test-admin` ziet het dashboard (8 routers, alle groen).
+
+### 2026-12-11 - FAIL-01: Authentik uit en weer aan
+
+- 13:53 `docker compose stop authentik-server` op media01 (alleen de server met de embedded outpost; db en worker bleven draaien). Vooraf een Jellyfin-sessie als `test-media` geopend.
+- Tijdens de uitval: join `200`, auth `502`, admin/map/traefik `500` (fail-closed), jellyfin `302`. Open Jellyfin-sessie bleef werken; nieuwe SSO-login gaf "Error processing request.".
+- 13:58 `start`: na ±1 min `healthy`, alle statuscodes terug zoals de nulmeting. FAIL-01 PASS. Uitleg 15 stap 9.
+- Inzicht voor IAM-06: Jellyfin houdt een eigen sessie bij; deactiveren in Authentik sluit die niet.
+- Opgemerkt: alle containers op media01 stonden op "Up 2 hours" -> media01 werd rond 12:00 herstart. Oorzaak nog na te gaan (Ewoud of opnieuw OOM).
