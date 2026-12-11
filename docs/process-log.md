@@ -343,3 +343,12 @@
 - 13:58 `start`: na ±1 min `healthy`, alle statuscodes terug zoals de nulmeting. FAIL-01 PASS. Uitleg 15 stap 9.
 - Inzicht voor IAM-06: Jellyfin houdt een eigen sessie bij; deactiveren in Authentik sluit die niet.
 - Opgemerkt: alle containers op media01 stonden op "Up 2 hours" -> media01 werd rond 12:00 herstart. Oorzaak nog na te gaan (Ewoud of opnieuw OOM).
+
+### 2026-12-11 - Guest agent en ballooning op alle VM's (toestemming docent)
+
+- Aanleiding: tweede harde stop van media01. `last -x` op media01: de sessie van 2026-12-08 22:25 eindigt met `crash`, volgende boot 2026-12-11 11:28 (Ewoud zag media01 uit tijdens zijn Tailscale-tests). Host vóór de wijziging op 86,1 % RAM.
+- De docent gaf toestemming om de guest agent te installeren en ballooning aan te zetten.
+- Per VM (edge01 14:16, media01 14:20, game01 14:25): `qemu-guest-agent` geïnstalleerd, in Proxmox agent aan + Memory met minimum (1024 / 3072 / 2048 MiB) en Ballooning Device (stond op `balloon=0`), Shutdown + Start.
+- Controle: agent `active` en `virtio_balloon` geladen op alle drie; edge01 kreeg meteen minder RAM (total 1,1 Gi) omdat de host boven 80 % zat = ballooning werkt. media01: alle containers terug `healthy` na ±1 min.
+- Les: een reboot in de VM laadt nieuwe hardware niet; altijd Shutdown + Start in Proxmox.
+- `resource-budget.md` (beslissing), `proxmox/vm-inventory.md` bijgewerkt.
