@@ -2,7 +2,7 @@
 
 Fase 9 van `docs/plan-blok1.md`. De vraag: welk pad neemt het Tailscale-verkeer echt (direct, peer relay of DERP), en wie ziet wat onderweg? We forceren niets (Ch7): we meten wat Tailscale zelf kiest.
 
-Status: **meting op school en meting op 4G gedaan (2026-12-11)**. Pad naar game01 en Minecraft-join volgen nog.
+Status: **meting op school en op 4G gedaan (2026-12-11)**.
 
 ## Begrippen
 
@@ -63,7 +63,7 @@ De drie VM's gaven hetzelfde resultaat. Ze zitten achter dezelfde NAT van de sch
 
 Les: een direct pad hangt niet alleen van de NAT af, ook van de eigen hostfirewall. De regel staat daarom op de drie VM's (`docs/uitleg/21-firewall.md`, rij 25 van `docs/network/zones-access-matrix.md`).
 
-Opmerking: de beheer-pc zit via de school-VPN (NetBird, `wt0`) ook in het lab. Het direct pad op school loopt dus over het schoolnetwerk. Een meting vanaf een echt extern netwerk is nodig om te zien wat een speler thuis krijgt.
+Opmerking: de beheer-pc zit via de school-VPN (NetBird, `wt0`) ook in het lab. Het direct pad op school loopt dus over het schoolnetwerk. Daarom ook een meting vanaf een echt extern netwerk (meting 2).
 
 ## Meting 2: extern toestel (2026-12-11)
 
@@ -86,7 +86,7 @@ tailscale ping -c 5 100.65.197.88
 | Pad edge01 ↔ gsm | `pong from iphone-14-pro (100.65.197.88) via <4G-ip>:64755 in 147ms` = **direct**, geen DERP |
 | Pad beheer-pc ↔ edge01 (op dat moment niet via school-VPN) | `direct 10.10.227.63:41641` |
 | Pad game01 ↔ gsm (na toevoegen aan `group:minecraft`) | `via <4G-ip>:64755 in 196ms` = **direct** |
-| Minecraft join via `mc.pixelpeak.test` | _nog in te vullen_ |
+| Minecraft join via `mc.pixelpeak.test` | niet vanaf de gsm (geen Java-client); join via Tailscale wel OK vanaf de beheer-pc (MC-01) |
 
 Verklaring: ook achter de NAT van de mobiele operator lukt hole punching, omdat edge01 achter de easy NAT van de school zit en UDP 41641 binnen mag. De 147 ms is de eerste ping, inclusief het opzetten van het pad; 4G voegt zelf al vertraging toe.
 
@@ -119,7 +119,7 @@ Via de browser (vóór de groepswijziging): `join.pixelpeak.test` werkt, `jellyf
 
 ## Zichtbaarheidstabel
 
-Wat ziet elke partij als een speler via Tailscale naar `mc.pixelpeak.test` of `join.pixelpeak.test` gaat? Eerste versie, aan te vullen na meting 2.
+Wat ziet elke partij als een speler via Tailscale naar `mc.pixelpeak.test` of `join.pixelpeak.test` gaat? Bevestigd met meting 2: in geen enkele meting was een DERP-relay nodig.
 
 | Partij | Ziet wel | Ziet niet |
 | ------ | -------- | --------- |

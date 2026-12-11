@@ -87,7 +87,7 @@ Zie [`edge01/compose.yml`](../../edge01/compose.yml).
 | Instelling | Waarde | Waarom |
 | --- | --- | --- |
 | `image` | `traefik:v3.8.1` | vaste versie-tag |
-| `ports` | `10.20.27.131:80:80` | alleen het labadres; het Tailscale-adres volgt in fase 5. Poort `8080` (intern) wordt **niet** gepubliceerd |
+| `ports` | `10.20.27.131:80:80` | alleen het labadres; verkeer via Tailscale komt binnen via DNAT in de firewall (fase 5, ADR-B1-03). Poort `8080` (intern) wordt **niet** gepubliceerd |
 | `volumes` | `traefik.yml` en `dynamic/`, allebei `:ro` | de container kan zijn eigen config niet wijzigen |
 | geen Docker-socket | - | de backends staan op andere VM's, labels kunnen dus niet; de file provider volstaat. Wie de socket heeft, is root op de host |
 | `read_only: true` | - | het bestandssysteem van de container is alleen-lezen |

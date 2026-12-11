@@ -19,7 +19,7 @@ VM voor de **Minecraft-server** van de playtesters en (fase 7) de backend van de
 
 | Dienst | Container | Poort op game01 | Bereikbaar als | Status |
 |---|---|---|---|---|
-| Minecraft 26.3 (vanilla) | `minecraft` | 10.20.27.133:25565 | rechtstreeks (lab); `mc.pixelpeak.test` via Tailscale volgt | draait (2026-12-08) |
+| Minecraft 26.3 (vanilla) | `minecraft` | 10.20.27.133:25565 | rechtstreeks (lab); `mc.pixelpeak.test` via Tailscale (DNAT) | draait (2026-12-08), via Tailscale sinds 2026-12-11 |
 | Wereldkaart (nginx) | `world-map` | 10.20.27.133:8080 | `map.pixelpeak.test` via Traefik + forward auth | fase 7 |
 
 Minecraft gaat **niet** via Traefik (geen HTTP). RCON staat uit; poort 25575 bestaat niet.

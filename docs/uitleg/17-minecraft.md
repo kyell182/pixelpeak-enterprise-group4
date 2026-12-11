@@ -6,7 +6,7 @@
 > |---|---|
 > | **Voorkennis** | [16](16-game01-vm.md), [06](06-docker.md) |
 > | **Kernbegrippen** | whitelist, `online-mode`, RCON (uit), TCP 25565, volume met de wereld |
-> | **Tests** | MC-01, MC-02 (extern via Tailscale volgt) |
+> | **Tests** | MC-01, MC-02 (ook extern via Tailscale: PASS 2026-12-11) |
 
 > **Docker op game01 is rootless** sinds 2026-12-08 (uitleg [18](18-rootless-docker.md)). Waar hieronder `sudo docker ...` staat (zo werd het toen uitgevoerd), gebruik je nu: `sudo machinectl shell dockersvc@`, dan `cd /opt/pixelpeak-enterprise-group4/game01 && docker ...` zonder sudo.
 

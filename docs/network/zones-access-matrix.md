@@ -50,9 +50,9 @@ Enforcement point: **nft** = host-firewall `table inet pixelpeak` op de doel-VM;
 | 17 | media01 (Jellyfin) | edge01 | TCP 80 (`auth.pixelpeak.test`) | toelaten | OIDC: Jellyfin praat met Authentik via de naam | nft edge01 (80 open), `extra_hosts` | JEL-01 | PASS 2026-12-08 |
 | 18 | alle VM's | internet, `10.20.0.1` | uitgaand (apt, GitHub, Mojang, DNS) | toelaten | updates, deploy, Minecraft-login | geen output-filter | - | OK |
 | 19 | alle | alle VM's | forward (doorsturen) | weigeren | geen enkele VM is router | nft `forward` policy drop | - | OK alle drie |
-| 20 | tailnet (gewone leden) | edge01 | TCP 80, UDP/TCP 53 | toelaten | web en DNS via Tailscale, zonder app-rechten | Tailscale-policy + DNAT/nft edge01 + acl/view | VPN-01, DNS-01 | netwerk OK 2026-12-11 (Split DNS, join `200`); VPN-01 volgt |
-| 21 | tailnet `group:minecraft` | game01 | TCP 25565 | toelaten | externe playtesters | Tailscale-policy + DNAT/nft game01 + whitelist | VPN-02 | OK 2026-12-11 met beheer-pc; playtester volgt |
-| 22 | tailnet (media-only) | game01 | TCP 25565 | weigeren | alleen de Minecraft-groep | Tailscale-policy | VPN-03 | policy-test OK; media-only-account volgt |
+| 20 | tailnet (gewone leden) | edge01 | TCP 80, UDP/TCP 53 | toelaten | web en DNS via Tailscale, zonder app-rechten | Tailscale-policy + DNAT/nft edge01 + acl/view | VPN-01, DNS-01 | OK 2026-12-11 (Split DNS, join `200`; VPN-01 PASS met testaccount op 4G) |
+| 21 | tailnet `group:minecraft` | game01 | TCP 25565 | toelaten | externe playtesters | Tailscale-policy + DNAT/nft game01 + whitelist | VPN-02 | OK 2026-12-11 (beheer-pc en testaccount in `group:minecraft`) |
+| 22 | tailnet (media-only) | game01 | TCP 25565 | weigeren | alleen de Minecraft-groep | Tailscale-policy | VPN-03 | OK 2026-12-11 (policy-test en testaccount zonder groep: 25565 dicht) |
 | 23 | tailnet `group:it-admins` | alle VM's | TCP 22 | toelaten | beheer van buiten het lab | Tailscale-policy + nft (`tailscale0`) + sleutels | MGT-01 | OK 2026-12-11 (3 VM's) |
 | 24 | tailnet (alle leden) | media01, game01 8080 | backendpoorten | weigeren | diensten alleen via Traefik | Tailscale-policy (geen grant) + nft | PRX-02 | OK 2026-12-11 (`False`) |
 | 25 | internet (Tailscale-peers) | alle VM's | UDP 41641 | toelaten | directe WireGuard-verbinding i.p.v. DERP-relay; versleuteld en geauthenticeerd | nft | fase 9 | OK 2026-12-11 (`tailscale ping` direct) |

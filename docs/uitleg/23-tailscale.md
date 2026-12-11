@@ -161,7 +161,7 @@ Resultaten 2026-12-11 (Ewoud, beheer-pc in het tailnet):
 | Split DNS (DNS-01, tailnet) | `Resolve-DnsName join.pixelpeak.test` zonder `-Server` | `100.126.178.81` | OK |
 | web via tailnet (WEB-01) | `curl -I http://join.pixelpeak.test/` | `200` | OK |
 | media01 22 / 8096 via TS | `Test-NetConnection 100.84.254.74` | `True` / `False` | OK |
-| VPN-01..04 | playtester- en media-only-account op een ander toestel | zie testmatrix | volgt |
+| VPN-01..04 | playtester- en media-only-account op een ander toestel | zie testmatrix | PASS 2026-12-11 (iPhone op 4G, apart testaccount; [vpn-analyse](../network/vpn-analyse.md)) |
 
 ## Valkuilen
 

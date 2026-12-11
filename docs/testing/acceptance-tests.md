@@ -6,7 +6,7 @@ Laatst bijgewerkt: 2026-12-11
 
 **Status:** `PASS` = geslaagd, `FAIL` = mislukt, `BLOCKED` = kan nog niet uitgevoerd worden, `OPEN` = nog niet uitgevoerd, `DEELS` = een deel geslaagd, de rest open.
 
-**Identiteiten:** Authentik-testaccounts `test-media`, `test-playtester`, `test-map`, `test-admin`, `test-pending` (blok 2, uitleg 12). Tailscale: teamaccount (beheer-pc) en een apart testaccount op een gsm (volgt). Geen wachtwoorden, e-mailadressen of whitelistnamen in deze matrix.
+**Identiteiten:** Authentik-testaccounts `test-media`, `test-playtester`, `test-map`, `test-admin`, `test-pending` (blok 2, uitleg 12). Tailscale: teamaccount (beheer-pc) en een apart testaccount op een iPhone (4G), na de tests weer verwijderd. Geen wachtwoorden, e-mailadressen of whitelistnamen in deze matrix.
 
 ## Overzicht
 

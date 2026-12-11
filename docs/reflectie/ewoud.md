@@ -1,7 +1,5 @@
 # Bijdrage- en reflectienota - Ewoud
 
-> **Ontwerp.** De feiten komen uit de proceslog, de testmatrix en de uitleg 16-23. Op de plaatsen met ✏️ vul ik zelf aan met mijn eigen ervaring; die stukken kan niemand anders schrijven. Haal deze opmerking weg als alles ingevuld is.
-
 ## Mijn rol
 
 Ik deed **blok 1: netwerk en game**. Dat is alles tussen de gebruiker en de diensten: de reverse proxy, interne DNS, de firewall op de drie VM's, Tailscale, en daarnaast game01 met Minecraft en de wereldkaart. Samen met Kyell deed ik forward auth (Traefik-kant), de tests en het dossier. Ik ben beheerder van de tailnet.
@@ -28,8 +26,7 @@ Ik deed **blok 1: netwerk en game**. Dat is alles tussen de gebruiker en de dien
 - De firewall van media01 schreef ik, maar het zijn Kyells diensten: ik laadde ze pas met zijn medeweten, en testte daarna zijn diensten mee (IAM-02c).
 - Kyell zette alle VM's om naar rootless Docker. Dat veranderde mijn ontwerp (geen aparte Docker-keten meer, geen tweede Traefik-entrypoint). We legden dat vast in ADR's in plaats van het stil aan te passen.
 - De proceslog gaf regelmatig mergeconflicten, omdat we allebei onderaan schreven. Telkens beide stukken behouden.
-
-✏️ *Hoe verliep de samenwerking voor mij? Wat werkte goed in de communicatie, wat zou ik anders afspreken?*
+- In het algemeen ging de samenwerking zeer goed. We communiceerden vaak via Teams om elkaar op de hoogte te houden.
 
 ## Wat ging goed
 
@@ -38,8 +35,6 @@ Ik deed **blok 1: netwerk en game**. Dat is alles tussen de gebruiker en de dien
 - **Verdediging in lagen.** Een dienst is pas bereikbaar als de Tailscale-policy, de firewall op de VM en (voor admin/kaart) Authentik het allemaal toelaten. Elke laag apart getest.
 - **Herstarttests.** Firewall, Tailscale en containers komen vanzelf terug na een herstart; zo weet je dat de configuratie echt persistent is.
 
-✏️ *Waar ben ik zelf het meest tevreden over, en waarom?*
-
 ## Wat was moeilijk
 
 - **Rootless Docker en Tailscale.** Minecraft ook op het Tailscale-adres publiceren liet de container crashen: rootless kan dezelfde poort niet op twee hostadressen publiceren. Opgelost met DNAT in de firewall; het bronadres blijft daarbij bewaard.
@@ -47,8 +42,6 @@ Ik deed **blok 1: netwerk en game**. Dat is alles tussen de gebruiker en de dien
 - **Het netwerk van de school.** Mijn pc komt via de school-VPN binnen als `10.21.2.100`, gedeeld door alle gebruikers, en in een `100.x`-reeks die overlapt met Tailscale. En de naam `game01` wijst in de lab-DNS naar de VM van een andere groep. Altijd met IP's of eigen aliassen werken.
 - **BlueMap op Minecraft 26.x.** Andere mapindeling van de wereld en een wereldmap die alleen de Minecraft-gebruiker mag lezen. Opgelost met één capability (`DAC_READ_SEARCH`) in plaats van rechten op de wereld te wijzigen.
 - **Een 504 die niets met mijn wijziging te maken had.** Tijdens de Tailscale-tests stond media01 uit (OOM op de host). Laag per laag zoeken voorkwam dat ik mijn eigen configuratie de schuld gaf.
-
-✏️ *Wat vond ik persoonlijk het moeilijkst, en hoe ben ik daarmee omgegaan?*
 
 ## Wat ik leerde
 
@@ -61,8 +54,6 @@ Ik deed **blok 1: netwerk en game**. Dat is alles tussen de gebruiker en de dien
 | Zero trust | Netwerktoegang (Tailscale) en identiteit (Authentik) zijn aparte lagen; offboarding moet in elke laag gebeuren. |
 | Werkwijze | Een stap is pas klaar na een postcheck en een herstarttest; alles opschrijven terwijl het gebeurt, ook de fouten. |
 
-✏️ *Welk inzicht neem ik mee naar mijn stage of job?*
-
 ## Wat ik anders zou doen
 
 - **Vroeg vastleggen of Docker rootless wordt.** Mijn eerste ontwerp (aparte keten vóór Docker, tweede entrypoint) moest ik herzien.
@@ -70,8 +61,6 @@ Ik deed **blok 1: netwerk en game**. Dat is alles tussen de gebruiker en de dien
 - **Het bronadres meten vóór ik firewallregels schrijf.** De NAT van de school-VPN zag ik pas na de eerste meting.
 - **Afspraken over de proceslog**, bijvoorbeeld per dag één blok per persoon, om mergeconflicten te vermijden.
 
-✏️ *Nog iets dat ik anders zou aanpakken?*
-
 ## Tijd
 
-✏️ *Ongeveer hoeveel uur heb ik aan het project gewerkt, en waar ging de meeste tijd naartoe?*
+Ik heb ongeveer 3 dagen aan dit project gewerkt.
