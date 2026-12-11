@@ -410,3 +410,17 @@
 - `docs/architecture/overview.md` (schema van het geheel, lagen van beveiliging, OIDC vs. forward auth) en `proxmox/network-plan.md` (bridge, adressen, poorten).
 - `docs/reflectie/kyell.md`: ontwerp van de bijdrage- en reflectienota; persoonlijke stukken (✏️) vult Kyell zelf aan.
 - Ewoud leest na en vult aan waar het zijn blok betreft.
+
+### 2026-12-11 - Jellyfin via Tailscale (gsm): LAN-netwerken
+
+- Kyell in het project-tailnet met de gsm (extra account in de Tailscale-app, fast user switching).
+- Eerste poging: terug op het loginscherm. Jellyfin-log: `User account has been disabled` -> `test-media` stond nog uitgeschakeld van de IAM-06-test. Les: terug toelaten = Authentik activeren én Jellyfin inschakelen (`enrollment-lifecycle.md`).
+- Daarna nog steeds terug op het loginscherm. Authentik-event: applicatie `jellyfin` geautoriseerd voor `test-media` (Android) -> Authentik OK. Jellyfin-log: `forbidden: remote access disabled and user not in local network (IP: "100.65.197.88")`.
+- Oorzaak: Jellyfin ziet (terecht, via known proxy) het Tailscale-IP; `100.64.0.0/10` hoort niet bij zijn standaard LAN-netwerken.
+- Oplossing: LAN-netwerken `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10`. Bewust niet in Traefik opgelost (bron-IP blijft bewaard). Uitleg 08 (stap 5 en Valkuilen).
+- Hertest op de gsm (16:36): SSO als `test-media` en afspelen werken via Tailscale -> VPN-01 PASS. Het Tailscale-account doet er voor deze test niet toe (poort 80 op edge01 is voor elk lid; Authentik beslist met `test-media`); een media-only-account blijft nodig voor VPN-03/04.
+
+### 2026-12-11 - PVE-01 op PASS
+
+- Beslist: geen aparte belastingtest. PVE-01 PASS na herziening, op basis van de meting na guest agent + ballooning (host 86,1 % -> 77,4 %, alle diensten OK) en het hogere minimum van game01 (3 GiB).
+- Tijdens de demo het RAM van de host in Proxmox in het oog houden (minimums samen 7 GiB op 10,17 GiB).

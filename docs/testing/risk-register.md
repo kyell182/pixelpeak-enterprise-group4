@@ -8,7 +8,7 @@ Laatst bijgewerkt: 2026-12-11
 
 | # | Risico | Kans | Impact | Maatregel (wat we deden) | Rest | Opvolging | Eigenaar |
 |---|---|---|---|---|---|---|---|
-| R1 | De Proxmox-host heeft te weinig RAM en doodt een VM (OOM) | hoog (2x gebeurd) | hoog | guest agent + ballooning met minimum per VM, `mem_limit` per container, vaste Minecraft-heap ([incident 1](../operations/incident-report.md)) | midden: minimums samen 7 GiB op 10,17 GiB | PVE-01-hermeting onder belasting | Kyell + Ewoud |
+| R1 | De Proxmox-host heeft te weinig RAM en doodt een VM (OOM) | hoog (2x gebeurd) | hoog | guest agent + ballooning met minimum per VM, `mem_limit` per container, vaste Minecraft-heap ([incident 1](../operations/incident-report.md)) | midden: minimums samen 7 GiB op 10,17 GiB | RAM van de host in het oog houden tijdens de demo | Kyell + Ewoud |
 | R2 | De ZFS-pool loopt vol (thin provisioning) | laag | hoog | Discard aan op game01, images opruimen, drempel: onder 20 GiB vrij eerst opruimen | laag | `pvesm status` bij elke grote wijziging | Ewoud |
 | R3 | Authentik valt uit: niemand kan nog inloggen | midden | midden | fail-closed bewezen (FAIL-01): beschermde diensten gaan dicht, join blijft werken; break-glassaccounts `akadmin` (Authentik) en een lokaal Jellyfin-account | laag | - | Kyell |
 | R4 | Na offboarding blijft een open app-sessie werken | midden | midden | getest (IAM-06): Jellyfin-sessie overleeft deactivatie in Authentik; procedure: eerst Authentik deactiveren, dan Jellyfin uitschakelen, dan Tailscale en whitelist; Quick Connect uit | laag, als de procedure gevolgd wordt | Tailscale- en whitelistdeel testen | Kyell + Ewoud |

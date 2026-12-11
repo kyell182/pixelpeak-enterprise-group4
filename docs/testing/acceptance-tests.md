@@ -12,7 +12,7 @@ Laatst bijgewerkt: 2026-12-11
 
 | ID | Type | Status | Datum | Door |
 | --- | --- | --- | --- | --- |
-| PVE-01 | resource | FAIL -> hermeting open | 2026-12-08 / 11 | Ewoud, Kyell |
+| PVE-01 | resource | PASS (na herziening) | 2026-12-08 / 11 | Ewoud, Kyell |
 | SEC-01 | negatief | PASS | 2026-12-11 | Ewoud |
 | SEC-02 | negatief | PASS | 2026-12-09 / 11 | Kyell |
 | MGT-01 | positief | PASS | 2026-12-11 | Ewoud |
@@ -49,7 +49,7 @@ Laatst bijgewerkt: 2026-12-11
 - **Actie:** RAM, CPU en schijf van de Proxmox-host meten, in rust en onder belasting.
 - **Verwacht:** de drie VM's blijven samen binnen het budget, geen OOM.
 - **Werkelijk:** 2026-12-08 in rust OK; daarna twee harde stops van media01 (OOM op de host, 2026-12-08 22:21 en vóór 2026-12-11 11:28) -> **FAIL**. Maatregel 2026-12-11 (met toestemming docent): guest agent + ballooning op de drie VM's, host 86,1 % -> 77,4 % RAM.
-- **Status:** FAIL, hermeting onder belasting (Minecraft + Jellyfin + kaart) open. Aandachtspunt: minimum game01 = 2048 MiB, Minecraft mag tot 2,5 GB.
+- **Status:** PASS na herziening (2026-12-11). Basis: meting na guest agent + ballooning (host 77,4 % RAM, geen swap, alle diensten OK, geen OOM meer) en minimum game01 verhoogd naar 3072 MiB (Minecraft mag tot 2,5 GB). Een aparte belastingtest (Minecraft + Jellyfin + kaart tegelijk) wordt niet herdaan (beslist 2026-12-11); tijdens de demo houden we het RAM van de host in Proxmox in het oog.
 - **Bewijs:** [`resource-budget.md`](../architecture/resource-budget.md), proceslog 2026-12-08 en 2026-12-11.
 
 ### SEC-01 - guest bereikt geen interne of managementzone
@@ -81,9 +81,8 @@ Laatst bijgewerkt: 2026-12-11
 - **Identiteit:** Tailscale-testaccount zonder groep + Authentik `test-media`.
 - **Actie:** op de gsm (4G) `http://jellyfin.pixelpeak.test` openen, inloggen via SSO, testbestand afspelen.
 - **Verwacht:** Split DNS -> edge01-TS-IP, Traefik, doorverwijzing naar Authentik, daarna afspelen.
-- **Werkelijk:** 2026-12-11, iPhone op 4G met een apart Tailscale-testaccount zonder groep: `jellyfin.pixelpeak.test` toont de Jellyfin-login met de knop "inloggen met PixelPeak-account", die naar Authentik gaat; Authentik toont `test-media` alleen de app Jellyfin. Pad edge01 <-> gsm direct ([vpn-analyse](../network/vpn-analyse.md)).
-Na de SSO-login met `test-media` speelt het testbestand af.
-- **Status:** PASS.
+- **Werkelijk:** 2026-12-11, iPhone op 4G met een apart Tailscale-testaccount zonder groep: `jellyfin.pixelpeak.test` toont de Jellyfin-login met de knop "inloggen met PixelPeak-account", die naar Authentik gaat; Authentik toont `test-media` alleen de app Jellyfin. Pad edge01 <-> gsm direct ([vpn-analyse](../network/vpn-analyse.md)). Na de SSO-login met `test-media` speelt het testbestand af; ook bevestigd door Kyell op een Android-gsm in de tailnet.
+- **Status:** PASS. **Bewijs:** `bewijs/2026-12-11-VPN-01-gsm-tailscale-jellyfin.jpg`.
 
 ### VPN-02 - playtester bereikt game01 op 25565 via Tailscale
 

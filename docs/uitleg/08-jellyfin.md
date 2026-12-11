@@ -122,7 +122,7 @@ flowchart LR
 | Instelling | Waarde | Waarom |
 |---|---|---|
 | Dashboard -> **Netwerken** -> **Bekende proxy's** | `10.20.27.131` | Jellyfin vertrouwt `X-Forwarded-For` alleen van Traefik en ziet zo het echte IP van de gebruiker. Werkt alleen omdat rootless Docker het bron-IP bewaart ([18](18-rootless-docker.md)) |
-| **LAN-netwerken** | leeg | dan gelden alle private adressen als lokaal |
+| **LAN-netwerken** | `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10` (sinds 2026-12-11; eerst leeg) | welke bronnen Jellyfin als **lokaal** ziet. Leeg = alleen de private reeksen; het tailnet (`100.64.0.0/10`) valt daar buiten, en externe toegang staat uit. Zie Valkuilen: "Via Tailscale terug op het loginscherm" |
 | `extra_hosts` in `compose.yml` | `auth.pixelpeak.test:10.20.27.131` | de VM's gebruiken DNS `10.20.0.1`, die `pixelpeak.test` niet kent; de SSO-plugin moet Authentik vinden |
 
 Controle als je eigen account:
@@ -260,9 +260,24 @@ Het gewone loginformulier blijft: dat is de weg voor `breakglass-admin`. SSO-geb
 | FAIL-01 | Authentik gestopt (2026-12-11) | open sessie blijft werken; nieuwe SSO-login: "Error processing request." (uitleg 15, stap 9) |
 | WebSocket via Traefik | `test-media`, F12 -> Network -> Socket (2026-12-11) | `socket?...` -> `101 Switching Protocols`, `KeepAlive`-berichten; de `api_key` in de URL is een sessietoken: weggewerkt in het bewijs, daarna uitgelogd |
 | IAM-06 (open sessie) | `test-media` gedeactiveerd in Authentik (2026-12-11) | open sessie blijft werken; eindigt pas na "Deze gebruiker uitschakelen" in Jellyfin (uitleg 14) |
+| VPN-01 | gsm via Tailscale, `test-media` via SSO (2026-12-11) | PASS: afspelen werkt, na `100.64.0.0/10` bij de LAN-netwerken |
 | VPN-04 | | volgt |
 
 ## Valkuilen
+
+**Via Tailscale terug op het loginscherm** (2026-12-11, gsm via Tailscale)
+
+| Stap | Wat we zagen |
+|---|---|
+| Symptoom | op de gsm (Tailscale): knop "Inloggen met PixelPeak-account" -> inloggen als `test-media` lukt in Authentik -> terug op het loginscherm van Jellyfin, zonder foutmelding |
+| Authentik | event "Geautoriseerde applicatie" `jellyfin` voor `test-media`, Android: Authentik deed zijn werk |
+| Jellyfin-log | `Authentication request for "test-media" forbidden: remote access disabled and user not in local network (IP: "100.65.197.88")` en bij de SSO-poging `CustomAuthentication was forbidden` |
+| Oorzaak | Traefik geeft het echte IP door (`X-Forwarded-For`), Jellyfin vertrouwt dat (known proxy) en ziet een **Tailscale-adres**. Dat valt niet in de standaard LAN-netwerken van Jellyfin -> "op afstand" -> geweigerd. Vanaf de pc werkte het wel: via de school-VPN komt die binnen als `10.21.2.100` (in `10.0.0.0/8`) |
+| Oplossing | Dashboard -> Netwerken -> **LAN-netwerken**: `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10` (de standaard + het tailnet; een ingevuld veld vervangt de standaard), opslaan, eventueel `docker compose restart jellyfin` als `dockersvc` |
+| Bewust niet in Traefik | het echte IP niet doorgeven zou iedereen "lokaal" maken, de logs waardeloos maken en het werk rond het bron-IP (uitleg 18) ongedaan maken |
+
+Eerder die middag gaf dezelfde gsm `User account has been disabled`: `test-media` stond nog uitgeschakeld in Jellyfin van de IAM-06-test. Wie een gebruiker terug toelaat, zet hem in **Authentik én Jellyfin** weer aan.
+
 
 **Login blijft hangen op "Logging in..."** (2026-12-08, opgelost)
 

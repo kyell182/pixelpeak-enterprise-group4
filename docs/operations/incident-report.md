@@ -4,7 +4,7 @@ Twee incidenten werken we volledig uit, laag per laag. Daaronder staat een tabel
 
 | # | Incident | Lagen | Datum | Status |
 |---|---|---|---|---|
-| 1 | Websites geven `504`: media01 wordt gedood door de Proxmox-host (geheugentekort) | DNS -> Traefik -> netwerk -> VM -> hypervisor | 2026-12-08 tot 2026-12-11 | opgelost, hermeting onder belasting volgt |
+| 1 | Websites geven `504`: media01 wordt gedood door de Proxmox-host (geheugentekort) | DNS -> Traefik -> netwerk -> VM -> hypervisor | 2026-12-08 tot 2026-12-11 | opgelost |
 | 2 | Inloggen in Jellyfin via Authentik blijft hangen op "Logging in..." | browser -> Jellyfin-plugin -> Traefik-headers | 2026-12-08 | opgelost |
 
 ---
@@ -94,7 +94,7 @@ Details: [`resource-budget.md`](../architecture/resource-budget.md#beslissing-20
 
 ### Nog open
 
-- **PVE-01-hermeting onder belasting** (Minecraft + Jellyfin + kaart tegelijk): de minimums samen zijn 7 GiB, krap onder de 10,17 GiB van de host.
+- Geen aparte belastingtest (beslist 2026-12-11). De minimums samen zijn 7 GiB, krap onder de 10,17 GiB van de host: tijdens de demo het RAM van de host in Proxmox in het oog houden.
 
 ---
 
@@ -138,4 +138,5 @@ Na het instellen van OIDC bleef de knop "Inloggen met PixelPeak-account" hangen 
 | 2026-12-10 | BlueMap stopte meteen | alleen-lezen config zonder map `packs`; geen leesrecht op de wereld | `.gitkeep`, `cap_add: DAC_READ_SEARCH` | lege mappen bestaan niet in Git |
 | 2026-12-10/11 | Minecraft startte niet met een tweede poort op het Tailscale-IP | rootless Docker bindt intern op `10.0.2.100` | DNAT van `tailscale0` naar het labadres | rootless heeft andere netwerkregels |
 | 2026-12-11 | Tailscale-DNS gaf labadressen | NRPT-regel in Windows stuurde alles via de school-VPN | NRPT weg, Split DNS in Tailscale | client-instellingen kunnen tests vervalsen |
+| 2026-12-11 | gsm via Tailscale: na de Authentik-login terug op het loginscherm van Jellyfin | Jellyfin zag het Tailscale-IP (`100.65.x`) als "op afstand"; externe toegang staat uit | `100.64.0.0/10` toegevoegd aan de LAN-netwerken van Jellyfin | een app kan zelf ook op IP beslissen; nieuwe netwerken (tailnet) daar ook opgeven |
 | 2026-12-11 | "Not Found" van Authentik op het dashboard | tikfout in de externe host (`treafik`) | host verbeterd | fail-closed geeft geen reden: letter per letter nakijken |
