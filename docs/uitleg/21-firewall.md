@@ -248,7 +248,7 @@ Verwacht: `table inet pixelpeak` staat er weer, containers draaien (`healthy`), 
 | admin via Traefik | edge01 | `302` naar de login (forward auth bereikt Authentik) | OK |
 | 8080 op edge01 vanaf de pc | edge01 | `False` | OK |
 | blijvend na herstart | game01 | tabel er weer, `minecraft` `healthy`, 25565 `True` | OK |
-| blijvend na herstart | edge01 | tabel er weer, Traefik + CoreDNS draaien | volgt |
+| blijvend na herstart | edge01 | tabel er weer, Traefik + CoreDNS draaien | OK 2026-12-11 (twee keer: herstart door Kyell en na `apt full-upgrade`, kernel `6.12.121`): `nftables` `active`, 2 DNAT-regels, `traefik` `healthy`, `coredns` `Up`, join `200`, auth `302` |
 | voorcontrole + laden (2026-12-11, Ewoud) | media01 | geen regels, `nftables` disabled; poorten via `slirp4netns` | OK; geladen met vangnet, blijvend (`.debian-orig`, `install`, `enable`) |
 | backends rechtstreeks vanaf de pc (PRX-02) | media01 | 8082 en 8096 `False` | OK 2026-12-11 |
 | IAM-02c: `:8082` met valse `X-Authentik-Username` | media01 | geen antwoord | OK 2026-12-11 (`curl` exit 28, time-out) |

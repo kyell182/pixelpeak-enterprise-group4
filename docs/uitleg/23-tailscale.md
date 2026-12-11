@@ -16,7 +16,7 @@
 | media01 | `100.84.254.74` | `tag:media` | alleen 22 (diensten via Traefik) |
 | game01 | `100.83.233.91` | `tag:game` | 25565 (Minecraft), 22 |
 
-- **Beheer:** Ewoud (beslist 2026-12-10), gratis plan, tailnet onder een projectaccount. Geen loginnamen of e-mailadressen in Git.
+- **Beheer:** Ewoud (beslist 2026-12-10), gratis plan. Het tailnet staat op een gedeeld **teamaccount** dat Ewoud en Kyell allebei gebruiken voor beheer en voor hun eigen toestel; docent en testidentiteiten krijgen een eigen account via een uitnodiging ([tailscale-policy.md](../access/tailscale-policy.md)). Geen loginnamen of e-mailadressen in Git.
 - **Policy:** [docs/access/tailscale-policy.md](../access/tailscale-policy.md) (ADR-B1-07). Geen subnetrouter, geen exit node: niemand komt via Tailscale in het labnet.
 - De VM's zelf gebruiken **geen** Tailscale-DNS (`--accept-dns=false`): ze blijven op `10.20.0.1`.
 
@@ -40,7 +40,7 @@ flowchart LR
 
 ### 1. Tailnet en policy
 
-1. Tailnet aanmaken met het projectaccount.
+1. Tailnet aanmaken met het teamaccount.
 2. Access controls -> **JSON editor**: de standaardpolicy (alles mag) volledig vervangen door de policy uit [tailscale-policy.md](../access/tailscale-policy.md), met de echte loginnaam. Bij **Save** voert Tailscale de `tests` uit; een policy die een test breekt wordt geweigerd.
 3. MagicDNS aan laten.
 
@@ -179,4 +179,5 @@ Resultaten 2026-12-11 (Ewoud, beheer-pc in het tailnet):
 | tabellen `ip filter`, `ip nat`, `ip mangle` erbij | die maakt `tailscaled` zelf (ketens `ts-*`) | laten staan; daarom nooit `flush ruleset` |
 | `Unit pp-fw-rollback.timer not loaded` | timer al gestopt of afgegaan | `sudo nft list tables` toont of de tabel er nog is |
 | Docker-commando's als Ewoud of met `sudo` geven `/var/run/docker.sock` | Docker draait rootless als `dockersvc` | eerst `sudo machinectl shell dockersvc@` (alleen), wachten op de prompt |
+| na een herstart: `failed to connect to the docker API at unix:///run/user/1004/docker.sock` | de rootless daemon van `dockersvc` start pas ±1 minuut na het opstarten (gebruikersdienst via linger) | even wachten; controle `systemctl --user is-active docker` als `dockersvc`, `loginctl show-user dockersvc -p Linger` = `yes` |
 | login-URL van `tailscale up` in de terminal | eenmalige aanmeldlink | nooit in docs of proceslog zetten |
