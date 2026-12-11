@@ -33,10 +33,16 @@ Authentik-groepen geven **geen** Minecraft-netwerktoegang. Bij goedkeuring en of
 | Recht | Waar | Bij goedkeuring | Bij offboarding |
 |---|---|---|---|
 | Netwerk naar TCP/25565 | Tailscale-gebruikersgroep | toevoegen | verwijderen |
-| Spelen op de server | Minecraft-whitelist (game01) | `sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam` | `sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam` + `... kick JavaNaam` |
+| Spelen op de server | Minecraft-whitelist (game01) | `sudo machinectl shell dockersvc@ /bin/bash -lc 'docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam'` | idem met `whitelist remove JavaNaam` + `kick JavaNaam` (rootless sinds 2026-12-08) |
 | VPN-toestel | Tailscale | - | toestel/gebruiker verwijderen |
 
-Whitelist live, zonder herstart (uitleg 17, stap 4). `JavaNaam` = de Java-profielnaam (3-16 tekens, geen spaties), geen Xbox-/Bedrock-gamertag. Antwoord in `sudo docker compose logs --tail 3 minecraft` (in `/opt/pixelpeak-enterprise-group4/game01`): `Added ... to the whitelist` of `That player does not exist`.
+Whitelist live, zonder herstart (uitleg 17, stap 4). `JavaNaam` = de Java-profielnaam (3-16 tekens, geen spaties), geen Xbox-/Bedrock-gamertag. Antwoord in `docker compose logs --tail 3 minecraft` als `dockersvc` (in `/opt/pixelpeak-enterprise-group4/game01`): `Added ... to the whitelist` of `That player does not exist`.
+
+## Offboarding van een media-gebruiker (volgorde)
+
+1. Authentik: gebruiker **deactiveren**: geen nieuwe logins, Authentik-sessie weg.
+2. Jellyfin: gebruiker **uitschakelen** (Gebruikers -> Gebruiker bewerken -> "Deze gebruiker uitschakelen"): de open sessie eindigt meteen. Een open Jellyfin-sessie overleeft stap 1, want Jellyfin houdt na de OIDC-login een eigen token bij (getest 2026-12-11).
+3. Tailscale-groep en Minecraft-whitelist (blok 1).
 
 ## Regels
 
@@ -52,4 +58,6 @@ Whitelist live, zonder herstart (uitleg 17, stap 4). `JavaNaam` = de Java-profie
 | IAM-03 geldige uitnodiging -> pending | PASS |
 | IAM-04 geen / ongeldig / hergebruikt / verlopen / al ingelogd | PASS |
 | IAM-05 pending ziet geen toepassingen | PASS (deel 1, 2026-12-05); deel 2 PASS 2026-12-11: `test-pending` geweigerd voor Jellyfin, kaart en adminapp |
-| IAM-06 goedkeuring + offboarding in Authentik | PASS (Tailscale, whitelist en Jellyfin-sessie volgen) |
+| IAM-06 goedkeuring + offboarding in Authentik | PASS (2026-12-05) |
+| IAM-06 open Jellyfin-sessie | PASS (2026-12-11): blijft werken na deactivatie in Authentik; eindigt pas als de gebruiker in Jellyfin uitgeschakeld wordt (uitleg 14) |
+| IAM-06 Tailscale-groep en whitelist | volgt (blok 1) |

@@ -6,7 +6,7 @@
 > |---|---|
 > | **Voorkennis** | [13](13-authentik-enrollment.md) |
 > | **Kernbegrippen** | lifecycle, offboarding, audit-event (`model_updated`, `login_failed`), sessie beëindigen |
-> | **Tests** | IAM-06 (Authentik-deel PASS 2026-12-05; Jellyfin-sessie en Tailscale volgen) |
+> | **Tests** | IAM-06 (Authentik-deel PASS 2026-12-05; Jellyfin-sessie PASS 2026-12-11; Tailscale en whitelist volgen) |
 
 ## Wat
 
@@ -61,7 +61,28 @@ Een Authentik-groep geeft **geen** Minecraft-toegang; die twee moeten apart behe
 | 7. Audit deactivatie | `model_updated` op gebruiker 15 (`kandidaat een`), `PATCH /api/v3/core/users/15/`, door `kyell`, 22:42:34 | [bewijs](../testing/bewijs/2026-12-05-IAM-06-audit-deactivatie.png) |
 | 7. Audit mislukte login | `login_failed` voor `kandidaat1` in fase `default-authentication-password`; wachtwoord gemaskeerd in de log | [bewijs](../testing/bewijs/2026-12-05-IAM-06-audit-login-mislukt.png) |
 
-**Status IAM-06:** Authentik-deel **PASS**. Nog te doen: Tailscale-groep en whitelist (met blok 1), en een **bestaande app-sessie** (Jellyfin) na deactivatie, zodra Jellyfin via OIDC werkt.
+**Status IAM-06:** Authentik-deel **PASS**. Jellyfin-sessie **PASS** (2026-12-11, zie hieronder). Nog te doen: Tailscale-groep en whitelist (met blok 1).
+
+### Een open Jellyfin-sessie na deactivatie (2026-12-11)
+
+Jellyfin geeft na de OIDC-login een **eigen** sessietoken. Daarna vraagt Jellyfin Authentik niets meer. Deactiveren in Authentik stopt dus nieuwe logins, maar geen sessie die al open is (zelfde inzicht als bij FAIL-01, uitleg 15 stap 9).
+
+| Stap | Actie | Resultaat | Bewijs |
+|---|---|---|---|
+| 1 | `test-media` logt in Jellyfin in via Authentik, filmpje open | speelt af | - |
+| 2 | als `kyell` in Authentik: `test-media` deactiveren | "Actief: Nee" | `2026-12-11-IAM-06-test-media-gedeactiveerd.png` |
+| 3 | het open Jellyfin-venster gebruiken | **blijft werken** (Jellyfin weet niets van Authentik) | - |
+| 4 | nieuwe login via de knop "Inloggen met PixelPeak-account" | geweigerd: "Ongeldig wachtwoord" (bewust algemene melding) | `2026-12-11-IAM-06-nieuwe-login-geweigerd.png` |
+| 5 | `test-media` weer actief, opnieuw ingelogd in Jellyfin; dan als break-glass-admin in Jellyfin: Gebruikers -> `test-media` -> Gebruiker bewerken -> **"Deze gebruiker uitschakelen"** | het venster van `test-media` valt na verversen terug op het loginscherm (`/login?...url=/video`) | `2026-12-11-IAM-06-jellyfin-sessie-beeindigd.png` |
+| 6 | opruimen | vinkje "uitschakelen" in Jellyfin weer uit; `test-media` actief (nodig voor de VPN-tests) | - |
+
+**Offboarding van een media-gebruiker, in deze volgorde:**
+
+1. Authentik: gebruiker **deactiveren** (geen nieuwe logins, Authentik-sessie weg).
+2. Jellyfin: gebruiker **uitschakelen** (open sessie eindigt meteen). Niet verwijderen: dan maakt de SSO-plugin bij een latere login gewoon een nieuw account aan.
+3. Blok 1: Tailscale-groep en Minecraft-whitelist (zie `docs/access/enrollment-lifecycle.md`).
+
+Alleen stap 1 is dus niet genoeg: dat is een bewust gedocumenteerd risico van OIDC met apps die eigen sessies bijhouden.
 
 ## Waarom
 

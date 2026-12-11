@@ -365,3 +365,10 @@
 
 - Jellyfin: Quick Connect uitgeschakeld (Dashboard -> Algemeen). Geen extra aanmeldweg buiten Authentik meer.
 - IAM-05 deel 2 PASS: `test-pending` (alleen `pp-pending-players`) krijgt "Toestemming geweigerd" voor Jellyfin (SSO), kaart en adminapp. Een geregistreerde maar niet goedgekeurde gebruiker heeft dus nergens toegang.
+
+### 2026-12-11 - IAM-06: open Jellyfin-sessie
+
+- `test-media` ingelogd in Jellyfin via Authentik; daarna in Authentik gedeactiveerd. De open Jellyfin-sessie bleef werken; een nieuwe login gaf "Ongeldig wachtwoord".
+- Eerst geprobeerd: het toestel verwijderen onder Jellyfin -> Apparaten. Het venster bleef toch werken (cache/gebufferd filmpje, of het toestel meldde zich opnieuw). Doorslaggevend: "Deze gebruiker uitschakelen" in Jellyfin -> na verversen terug op het loginscherm.
+- Offboarding-volgorde vastgelegd: Authentik deactiveren -> Jellyfin uitschakelen -> Tailscale en whitelist (`enrollment-lifecycle.md`, uitleg 14).
+- Opruimen: `test-media` weer actief in Authentik en ingeschakeld in Jellyfin (nodig voor VPN-01/04).
