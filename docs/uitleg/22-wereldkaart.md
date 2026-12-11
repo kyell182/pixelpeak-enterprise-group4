@@ -131,7 +131,7 @@ Laat de SSH-sessie open tot de render klaar is. Een volgende render werkt alleen
 
 ### Stap 5 - Route via Traefik
 
-De route `map.pixelpeak.test` -> `http://10.20.27.133:8080` met middleware `protected` bestond al sinds fase 2 ([uitleg 19](19-traefik.md), `edge01/traefik/dynamic/map.yml`). De firewall van game01 laat 8080 alleen toe vanaf `10.20.27.131` ([uitleg 21](21-firewall.md)). Voor de toegang zelf maakt Kyell in Authentik een proxy provider (forward auth) voor `map.pixelpeak.test` met de juiste groep.
+De route `map.pixelpeak.test` -> `http://10.20.27.133:8080` met middleware `protected` bestond al sinds fase 2 ([uitleg 19](19-traefik.md), `edge01/traefik/dynamic/map.yml`). De firewall van game01 laat 8080 alleen toe vanaf `10.20.27.131` ([uitleg 21](21-firewall.md)). Voor de toegang zelf maakte Kyell in Authentik een proxy provider (forward auth) voor `map.pixelpeak.test`: `pp-map-forward`, groepen `pp-map-viewers` en `pp-it-admins` (2026-12-11, details in [uitleg 15](15-adminapp.md), stap 7).
 
 ## Waarom
 
@@ -156,7 +156,7 @@ Resultaten 2026-12-10 (Ewoud):
 | Juiste webapp | `curl -s .../settings.json` | `"version":"5.31"`, `"useCookies":false` | OK |
 | MAP-03 backend dicht | 8080 vanaf de pc (`Test-NetConnection`) | `False` | OK (uitleg 21) |
 | Route fail-closed | `curl -sI -H "Host: map.pixelpeak.test" http://10.20.27.131/` | geen kaart zonder login | `404`, `X-Powered-By: authentik`: provider bestaat nog niet, niemand komt binnen |
-| MAP-01 / MAP-02 | browser met map-viewer / met ander account | kaart / geweigerd | volgt na provider (Kyell, fase 8) |
+| MAP-01 / MAP-02 | browser met map-viewer / met ander account | kaart / geweigerd | 2026-12-11 (Kyell): `test-map` ziet de kaart; `test-playtester` en `test-media` krijgen "Toestemming geweigerd" -> PASS |
 | Coördinatenbewijs | herkenbaar bouwwerk op de kaart vs. F3 in het spel | zelfde x/z | volgt |
 
 ## Valkuilen

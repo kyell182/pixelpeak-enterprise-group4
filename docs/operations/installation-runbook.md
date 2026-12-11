@@ -114,12 +114,13 @@ Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.
   - groepen, testidentiteiten, registratie met uitnodiging, lifecycle (uitleg 12-14)
   - Jellyfin: OIDC-provider `pp-jellyfin-oidc`, binding `pp-media-users` (uitleg 08)
   - adminapp: proxy provider `pp-admin-forward` (forward auth), flow `pp-admin-authorization` met stage `pp-admin-totp-validation` (alleen TOTP, weigeren zonder TOTP), binding `pp-it-admins`, embedded outpost (uitleg 15)
+  - wereldkaart: proxy provider `pp-map-forward` (forward auth, implicit consent, 8 uur), bindingen `pp-map-viewers` + `pp-it-admins`, embedded outpost (uitleg 15, stap 7)
 
 ### Controle
 
 - `ip -br a`: ens18 10.20.27.132/16; SSH werkt (kyell, Ewoud, docent met sleutel)
 - `sudo docker compose ps`: alle diensten up, Authentik healthy (2026-12-05); na rootless: `sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/media01 && docker compose ps'`
-- JEL-01/02 PASS (2026-12-08), IAM-01 PASS en IAM-02 via Traefik PASS (2026-12-09)
+- JEL-01/02 PASS (2026-12-08), IAM-01 en IAM-02 PASS (2026-12-09; IAM-02c na de firewall 2026-12-11)
 
 ### Firewall en Tailscale (2026-12-11, Ewoud)
 

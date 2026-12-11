@@ -42,7 +42,7 @@ edge01 en media01 zijn opgezet door Kyell, game01 door Ewoud, in onderling overl
 
 ## Status
 
-Laatst bijgewerkt: 2026-12-09.
+Laatst bijgewerkt: 2026-12-11.
 
 | Onderdeel | Status |
 |---|---|
@@ -51,15 +51,16 @@ Laatst bijgewerkt: 2026-12-09.
 | Uitnodigingspagina | ✅ via Traefik (`join.pixelpeak.test`), contactsectie, `server_tokens off` |
 | Jellyfin | ✅ via Traefik, login via Authentik (OIDC): JEL-01 en JEL-02 PASS |
 | Authentik: groepen, accounts, registratie met uitnodiging, lifecycle | ✅ IAM-03, IAM-04, IAM-05 (deel 1), IAM-06 (Authentik-deel) PASS |
-| Adminapp | ✅ forward auth + TOTP-step-up: IAM-01 PASS, IAM-02 via Traefik PASS; rechtstreeks :8082 wacht op firewall |
+| Adminapp | ✅ forward auth + TOTP-step-up: IAM-01 en IAM-02 PASS (rechtstreeks :8082 dicht sinds de firewall, 2026-12-11) |
 | Docker op alle VM's | ✅ rootless (`dockersvc`) op edge01, media01 en game01; bron-IP bewaard |
 | Docenttoegang | ✅ SSH-sleutel op edge01, media01 en game01, Authentik-account, GitHub |
-| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1); admin met provider, map en dashboard wachten op provider |
-| DNS (CoreDNS), firewall, Tailscale | 🔧 DNS bezig, rest te doen (blok 1); firewall media01 nodig voor IAM-02c |
+| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1); admin en map met provider; dashboard wacht op een provider in Authentik |
+| Firewall (nftables) | ✅ op edge01, media01 en game01 (blok 1, uitleg 21); media01: webpoorten alleen vanaf edge01 |
+| Tailscale + Split DNS | ✅ drie VM's met tags, policy en Split DNS (blok 1, uitleg 23); accounts voor teamleden en testgebruikers volgen |
 | SSH-hardening | ⏳ iedereen heeft een sleutel; `PasswordAuthentication no` nog samen te doen |
 | RAM per VM | ⏳ OOM-incident media01; voorstel 7 GiB in `resource-budget.md`, wacht op docent |
 | Minecraft | 🔧 draait, lokale join OK; Tailscale volgt (blok 1) |
-| Wereldkaart | ⏳ te doen (blok 1) |
+| Wereldkaart | ✅ BlueMap op game01 (blok 1, uitleg 22), achter forward auth: MAP-01..03 PASS |
 
 ## Waar vind je wat
 

@@ -332,9 +332,9 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 ### Fase 8 - forward auth (samen)
 
-- [ ] Kyell: 3 Proxy Providers (admin, map, traefik) + embedded outpost, groepen `pp-it-admins` (+ TOTP) en `pp-map-viewers`. Admin gedaan 2026-12-09 (`pp-admin-forward`, TOTP-step-up, uitleg 15); map en traefik volgen.
+- [ ] Kyell: 3 Proxy Providers (admin, map, traefik) + embedded outpost, groepen `pp-it-admins` (+ TOTP) en `pp-map-viewers`. Admin gedaan 2026-12-09 (`pp-admin-forward`, TOTP-step-up, uitleg 15); map gedaan 2026-12-11 (`pp-map-forward`, MAP-01..03 PASS); traefik volgt.
 - [ ] Positief: admin alleen IT met TOTP, map alleen map-viewers, dashboard alleen IT.
-- [ ] Negatief: andere groep geweigerd, valse header werkt niet. Admin: IAM-01 PASS, IAM-02 via Traefik PASS (2026-12-09); rechtstreeks :8082 wacht op firewall.
+- [ ] Negatief: andere groep geweigerd, valse header werkt niet. Admin: IAM-01 PASS, IAM-02 PASS (via Traefik 2026-12-09, rechtstreeks dicht na de firewall 2026-12-11).
 - [ ] Fail-closed: Authentik stoppen -> map/admin dicht, join werkt nog.
 - [ ] Tests: MAP-01..03, IAM-02, FAIL-01, PRX-03.
 

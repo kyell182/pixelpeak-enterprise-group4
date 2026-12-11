@@ -323,3 +323,9 @@
 - media01: firewall eindelijk geladen en blijvend. IAM-02c PASS (valse header op `:8082` -> time-out).
 - Twee keer bijna vergeten het vangnet te stoppen, en Docker-commando's als Ewoud i.p.v. `dockersvc` -> stappen in de uitleg gesplitst.
 - Les: geen login-URL's, auth keys of loginnamen in docs of chat.
+
+### 2026-12-11 - Wereldkaart achter forward auth (MAP-01..03)
+
+- Authentik: provider `pp-map-forward` (forward auth single application, `http://map.pixelpeak.test`, implicit consent, token 8 uur), applicatie `Wereldkaart` (slug `map`) met bindingen `pp-map-viewers` en `pp-it-admins`, toegevoegd aan de embedded outpost. Geen TOTP: de kaart is geen beheer. Uitleg 15 stap 7.
+- MAP-01 PASS (`test-map` ziet de kaart), MAP-02 PASS (`test-playtester` en ook `test-media` geweigerd), MAP-03 PASS (8080 rechtstreeks dicht, test Ewoud).
+- Bewijs: in de screenshot van de weigering stond de authorize-URL in de adresbalk; die is weggewerkt.

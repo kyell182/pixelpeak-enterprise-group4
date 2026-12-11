@@ -23,7 +23,7 @@ flowchart LR
     U -. "rechtstreeks :8082<br/>geblokkeerd door firewall" .-x W
 ```
 
-Stand 2026-12-09: de route `admin.pixelpeak.test` van Ewoud (uitleg [19](19-traefik.md)) staat achter forward auth, en in Authentik hebben we de provider `pp-admin-forward` gemaakt, met een eigen autorisatie-flow die **altijd opnieuw TOTP** vraagt (stap 4). IAM-01 is PASS en IAM-02 is PASS via Traefik. Rechtstreeks naar `:8082` werkt nog tot de firewall er is (open punt).
+Stand 2026-12-09: de route `admin.pixelpeak.test` van Ewoud (uitleg [19](19-traefik.md)) staat achter forward auth, en in Authentik hebben we de provider `pp-admin-forward` gemaakt, met een eigen autorisatie-flow die **altijd opnieuw TOTP** vraagt (stap 4). IAM-01 en IAM-02 zijn PASS. Sinds de firewall op media01 (Ewoud, 2026-12-11, uitleg [21](21-firewall.md)) kan niemand behalve edge01 nog rechtstreeks naar `:8082`.
 
 ## Hoe
 
@@ -143,7 +143,7 @@ Elke test in een nieuw privévenster, zodat er geen oude sessie meespeelt.
 | IAM-01 (positief) | `test-admin` met TOTP | 2x code, daarna whoami met `test-admin` / `pp-it-admins` | PASS |
 | IAM-02a | `curl.exe -i` met valse `X-Authentik-Username: akadmin`, zonder sessie | `302` naar de login | PASS |
 | IAM-02b | `curl.exe` met de sessiecookie van `test-admin` + valse `akadmin` / `superuser` | whoami toont alleen `test-admin` / `pp-it-admins` | PASS |
-| IAM-02c | `curl.exe -m 5` rechtstreeks naar `10.20.27.132:8082` | na de firewall: time-out | **OPEN**: antwoordt nog, `akadmin` komt aan |
+| IAM-02c | `curl.exe -m 5` rechtstreeks naar `10.20.27.132:8082` | na de firewall: time-out | 2026-12-09: antwoordde nog (`akadmin` kwam aan). Hertest na de firewall (Ewoud, 2026-12-11): time-out -> PASS |
 
 Commando's (PowerShell op de laptop; `curl.exe`, want `curl` is daar een alias):
 
@@ -167,6 +167,28 @@ Bewijs: `docs/testing/bewijs/2026-12-09-IAM-0*`.
 ### 6. Uitleg voor de demo
 
 **Authenticatie = wie ben je, autorisatie = mag je hier in.** De gewone login vraagt TOTP aan wie een authenticator heeft. Voor de adminapp loopt daarna nog een eigen autorisatie-flow (step-up) die **altijd** opnieuw een TOTP-code vraagt. Wie geen TOTP heeft, komt er niet in, ook niet met het juiste wachtwoord en de juiste groep.
+
+### 7. Dezelfde aanpak voor de wereldkaart (2026-12-11)
+
+De kaart van Ewoud (uitleg [22](22-wereldkaart.md)) staat achter dezelfde middleware `protected`. In Authentik is het eenvoudiger dan bij de adminapp: **geen eigen flow en geen TOTP-stage**, want de kaart is geen beheer.
+
+| Onderdeel | Waarde | Waarom |
+|---|---|---|
+| Provider | `pp-map-forward`, forward auth (enkele toepassing), `http://map.pixelpeak.test` | zelfde modus als admin |
+| Authorization flow | `default-provider-authorization-implicit-consent` | gewone autorisatie, geen step-up |
+| Token validity | `hours=8` | een werkdag; minder gevoelig dan beheer (1 uur) |
+| Applicatie | `Wereldkaart`, slug `map` | aangemaakt met de wizard (applicatie + provider samen) |
+| Bindingen | `pp-map-viewers` en `pp-it-admins`, policy engine mode `any` | volgens de identity-access-matrix; één groep volstaat |
+| Outpost | `Wereldkaart` bij de embedded outpost | anders blijft het `404` |
+
+| Test | Wie | Verwacht | Resultaat |
+|---|---|---|---|
+| MAP-01 | `test-map` (`pp-map-viewers`) | de kaart | BlueMap van de labowereld -> PASS |
+| MAP-02 | `test-playtester` (`pp-playtesters`) | geweigerd | "Toestemming geweigerd" -> PASS |
+| MAP-02 (extra) | `test-media` (`pp-media-users`) | geweigerd | "Toestemming geweigerd" -> PASS |
+| MAP-03 | 8080 rechtstreeks vanaf de pc | dicht | `False` (Ewoud, uitleg 21) -> PASS |
+
+Bewijs: `docs/testing/bewijs/2026-12-11-MAP-*`.
 
 ### Wat de uitvoer van whoami betekent
 
@@ -194,7 +216,7 @@ Bewijs: `docs/testing/bewijs/2026-12-09-IAM-0*`.
 | `curl -s http://10.20.27.132:8082 \| grep -i remoteaddr` vanaf edge01 | `10.20.27.131` | OK, 2026-12-08 |
 | `http://admin.pixelpeak.test` zonder provider | dicht (fail-closed) | OK, 2026-12-08 (test Ewoud) |
 | IAM-01 | alleen `pp-it-admins` met TOTP | PASS, 2026-12-09 (3 scenario's, stap 5) |
-| IAM-02 | valse header omzeilt niets | via Traefik PASS (2026-12-09); rechtstreeks naar :8082 **open** tot de firewall |
+| IAM-02 | valse header omzeilt niets | PASS: via Traefik 2026-12-09, rechtstreeks dicht na de firewall 2026-12-11 |
 
 ## Valkuilen
 
