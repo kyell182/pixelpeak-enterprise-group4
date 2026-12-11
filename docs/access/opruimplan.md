@@ -24,7 +24,7 @@ flowchart TD
 | `kandidaat1`, `kandidaat2`, latere kandidaten | Authentik | verwijderen | gebruikerslijst |
 | Openstaande uitnodigingen | Authentik -> Map -> Uitnodigingen | allemaal verwijderen | lijst leeg |
 | Lokale Jellyfin-gebruikers (buiten break-glass) | Jellyfin -> Dashboard -> Gebruikers | verwijderen | - |
-| Minecraft-whitelist (testspelers) | game01 | `sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam` per speler | `... whitelist list`: leeg of alleen team |
+| Minecraft-whitelist (testspelers) | game01 | `sudo machinectl shell dockersvc@ /bin/bash -lc 'docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam'` per speler | `... whitelist list`: leeg of alleen team |
 
 ## 2. Netwerk (Tailscale)
 
@@ -33,6 +33,7 @@ flowchart TD
 | Testtoestellen en tijdelijke gebruikers | Tailscale-beheer -> Machines / Users -> verwijderen | niet meer in de lijst |
 | VM-nodes edge01, media01, game01 | uit het tailnet verwijderen als de VM's weg gaan | - |
 | Docent | uit het tailnet verwijderen | - |
+| Teamtoestellen (laptops Ewoud en Kyell, teamaccount) | Machines -> verwijderen; daarna het tailnet zelf verwijderen of het wachtwoord van het teamaccount wijzigen | `tailscale status` op een VM toont geen teamtoestellen meer |
 
 ## 3. Sleutels en secrets
 

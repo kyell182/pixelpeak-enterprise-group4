@@ -361,6 +361,13 @@
 - Test vanaf de laptop (via Tailscale): wachtwoordpoging -> `Permission denied (publickey)`, sleutel werkt. edge01, media01 en game01 OK.
 - Docent: inloggen met zijn sleutel; wachtwoord blijft voor `sudo` en de Proxmox-console. `docent-toegang.md` en de inloggegevens (Toledo) aangepast.
 
+### 2026-12-11 - Herstarttest en update edge01 (Ewoud)
+
+- Herstart door Kyell (ballooning + qemu-guest-agent): na 24 min `nftables`, `tailscaled` en `qemu-guest-agent` `active`, 2 DNAT-regels, `traefik` `healthy`, `coredns` `Up`, `virtio_balloon` geladen, 1,4 GiB RAM.
+- Daarna `apt full-upgrade` (kernel `6.12.118` -> `6.12.121`) en herstart. Eerste `docker ps` 1 minuut na het opstarten: `docker.sock` bestaat niet. Oorzaak: de rootless daemon van `dockersvc` (linger) was nog aan het starten; 30 s later `active`, beide containers terug. Pc: `join` -> `100.126.178.81`, join `200`, auth `302`.
+- Bevinding: `authorized_keys` van Ewoud op edge01 bevatte dezelfde sleutel drie keer (onschuldig); ontdubbeld. Geen sleutelparen meer op edge01 (oude deploy key `edge01-Ewoud` alleen nog op GitHub na te kijken).
+- Op de beheer-pc: NRPT-regel van een vroegere tailnet (`.tail71d51.ts.net`) was de effectieve regel, waardoor `*.pixelpeak.test` NXDOMAIN gaf. Verwijderd, Tailscale-DNS opnieuw toegepast (uitleg 23, valkuilen).
+
 ### 2026-12-11 - Quick Connect uit, IAM-05 deel 2
 
 - Jellyfin: Quick Connect uitgeschakeld (Dashboard -> Algemeen). Geen extra aanmeldweg buiten Authentik meer.

@@ -2,7 +2,9 @@
 
 Beheer: Ewoud (beheerder), gratis plan. Beslist 2026-12-10. ADR-B1-07 in [plan-blok1.md](../plan-blok1.md).
 
-**Geen e-mailadressen of loginnamen in Git** (opdracht sectie 10). Hieronder staan placeholders (`<ewoud-login>` ...). De echte policy met de echte loginnamen staat alleen in de Tailscale-admin (Access controls).
+**Teamaccount (beslist 2026-12-11):** het tailnet staat op een gedeeld teamaccount (Gmail van het project) dat alleen Ewoud en Kyell kennen. Beide teamleden beheren het tailnet met dit account en verbinden er ook hun eigen toestel mee. Zo kan elk teamlid het tailnet beheren als de ander er niet is, zonder een extra admin te moeten aanmaken. In de policy staat dit account als `<team-login>` in `group:it-admins` en `group:minecraft`. Iedereen buiten het team (docent, playtester, media-only) krijgt een **eigen** account via een uitnodiging, zodat hun rechten apart toegekend, getest en ingetrokken kunnen worden.
+
+**Geen e-mailadressen of loginnamen in Git** (opdracht sectie 10). Hieronder staan placeholders (`<team-login>` ...). De echte policy met de echte loginnamen staat alleen in de Tailscale-admin (Access controls).
 
 ## Principe
 
@@ -23,8 +25,8 @@ Beheer: Ewoud (beheerder), gratis plan. Beslist 2026-12-10. ADR-B1-07 in [plan-b
 {
   // Echte loginnamen alleen in de Tailscale-admin, nooit in Git.
   "groups": {
-    "group:it-admins": ["<ewoud-login>", "<kyell-login>", "<docent-login>"],
-    "group:minecraft": ["<ewoud-login>", "<docent-login>", "<playtester-login>"],
+    "group:it-admins": ["<team-login>", "<docent-login>"],
+    "group:minecraft": ["<team-login>", "<docent-login>", "<playtester-login>"],
   },
 
   // Alleen de beheerder mag tags uitdelen (via een auth key met tag).
@@ -46,7 +48,7 @@ Beheer: Ewoud (beheerder), gratis plan. Beslist 2026-12-10. ADR-B1-07 in [plan-b
   // Tailscale controleert deze tests bij elke wijziging; een policy die ze breekt wordt geweigerd.
   "tests": [
     {
-      "src": "<ewoud-login>",
+      "src": "<team-login>",
       "accept": ["tag:edge:80", "tag:edge:22", "tag:media:22", "tag:game:22", "tag:game:25565"],
     },
     {
@@ -85,4 +87,4 @@ Zie [opruimplan.md](opruimplan.md): gebruiker uit de groepen halen, toestel en g
 | media01 | `tag:media` | `100.84.254.74` |
 | game01 | `tag:game` | `100.83.233.91` |
 
-Split DNS: `pixelpeak.test` -> `100.126.178.81`. In de groepen staat voorlopig alleen de beheerder; Kyell, de docent en de testidentiteiten volgen (met hun tests).
+Split DNS: `pixelpeak.test` -> `100.126.178.81`. Toestellen van het team: de laptop van Ewoud en die van Kyell, beide onder het teamaccount. In de groepen staat voorlopig alleen het teamaccount; de docent en de testidentiteiten volgen (met hun tests).

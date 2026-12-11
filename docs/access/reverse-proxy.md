@@ -58,7 +58,7 @@ Waarom gescheiden: de basis (poorten, logs) verandert zelden en vraagt een herst
 
 ## Logging
 
-- Accesslog naar stdout (`sudo docker compose logs traefik`), **zonder headers** (geen cookies of `Authorization`).
+- Accesslog naar stdout (als `dockersvc`: `docker compose logs traefik`, uitleg 18), **zonder headers** (geen cookies of `Authorization`).
 - Router `jellyfin`: **geen accesslog** (`observability.accessLogs: false`), omdat Jellyfin tokens in de URL zet (`?api_key=...`). Fouten blijven zichtbaar in de gewone Traefik-log en in de log van Jellyfin.
 - Een fout opsporen: in de accesslog staan per regel bronadres, status, routernaam (`join@file`) en backend-URL. `502` + backend-URL = Traefik bereikt de backend niet (zie incident 2026-12-08 in de proceslog: containers op media01 waren aan het herstarten).
 
