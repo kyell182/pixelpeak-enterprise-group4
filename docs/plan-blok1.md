@@ -205,7 +205,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 
 ### Fase 10 - Integratie, testen, dossier (doorlopend + ±4 u op het einde)
 
-- [ ] `docs/testing/acceptance-tests.md`: centrale matrix met datum, uitvoerder, identiteit, actie, verwacht, werkelijk, PASS/FAIL/BLOCKED, geredigeerd bewijs. Blok 1 voert ook minstens enkele blok-2-tests uit (kruiscontrole, sectie 4).
+- [x] `docs/testing/acceptance-tests.md` (2026-12-11): centrale matrix met datum, uitvoerder, identiteit, actie, verwacht, werkelijk, PASS/FAIL/BLOCKED, geredigeerd bewijs. Blok 1 voert ook minstens enkele blok-2-tests uit (kruiscontrole, sectie 4).
 - [ ] Incidentrapport (`docs/operations/incident-report.md`) over meerdere lagen, bv. de Minecraft- of kaartketen uit sectie 6.12.
 - [ ] `docs/testing/risk-register.md`, `docs/architecture/overview.md` (schema), `proxmox/network-plan.md`.
 - [ ] Bijdrage- en reflectienota Ewoud.

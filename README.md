@@ -68,6 +68,7 @@ Laatst bijgewerkt: 2026-12-11.
 | Map / bestand | Inhoud |
 |---|---|
 | [`docs/uitleg/`](docs/uitleg/README.md) | **start hier**: elke stap met wat, hoe, waarom, controle en valkuilen; uitleg per commando en schema's |
+| [`docs/testing/acceptance-tests.md`](docs/testing/acceptance-tests.md) | **testmatrix**: alle tests met wie, identiteit, verwacht, werkelijk, resultaat en bewijs |
 | [`docs/process-log.md`](docs/process-log.md) | chronologisch proceslog: wat er gebeurde, ook fouten en oplossingen |
 | [`docs/network/ip-plan.md`](docs/network/ip-plan.md) | IP-adressen en adrescontrole |
 | [`docs/access/identity-access-matrix.md`](docs/access/identity-access-matrix.md) | wie mag wat, enforcement point en test per dienst |

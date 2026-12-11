@@ -205,4 +205,4 @@ Uitleg: `docs/uitleg/22-wereldkaart.md`.
 ## Alle VM's
 
 - 2026-12-11 (Kyell): SSH alleen met sleutels: `/etc/ssh/sshd_config.d/10-pixelpeak-hardening.conf` met `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no` (uitleg 05 stap 8). Controle: wachtwoordpoging geeft `Permission denied (publickey)`.
-- 2026-12-11 (Kyell, toestemming docent): `qemu-guest-agent` + ballooning met minimum (edge01 1 GiB, media01 3 GiB, game01 2 GiB), Shutdown + Start (`resource-budget.md`).
+- 2026-12-11 (Kyell, toestemming docent): `qemu-guest-agent` + ballooning met minimum (edge01 1 GiB, media01 3 GiB, game01 3 GiB; game01 eerst 2 GiB, dezelfde dag verhoogd), Shutdown + Start (`resource-budget.md`).

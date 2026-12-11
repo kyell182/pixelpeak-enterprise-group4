@@ -33,7 +33,7 @@ Laatst bijgewerkt: 2026-12-11
 | IAM-03 | enrollment | PASS | 2026-12-05 | Kyell |
 | IAM-04 | negatief | PASS | 2026-12-05 | Kyell |
 | IAM-05 | least privilege | PASS | 2026-12-05 / 11 | Kyell |
-| IAM-06 | lifecycle | DEELS | 2026-12-05 | Kyell |
+| IAM-06 | lifecycle | DEELS | 2026-12-05 / 11 | Kyell |
 | MAP-01 | positief | PASS | 2026-12-11 | Kyell |
 | MAP-02 | negatief | PASS | 2026-12-11 | Kyell |
 | MAP-03 | segmentatie | PASS | 2026-12-10 / 11 | Ewoud |
@@ -156,7 +156,8 @@ Laatst bijgewerkt: 2026-12-11
 
 ### IAM-06 - lifecycle
 
-- **Werkelijk:** Authentik-deel PASS (2026-12-05: goedkeuring en deactivatie, sessie beëindigd). Bevinding 2026-12-11: een open Jellyfin-sessie blijft werken na deactivatie.
+- **Werkelijk:** Authentik-deel PASS (2026-12-05: goedkeuring en deactivatie, sessie beëindigd). Jellyfin-deel PASS (2026-12-11, `test-media`): een open Jellyfin-sessie blijft werken na deactivatie in Authentik (Jellyfin houdt een eigen token bij), een nieuwe login wordt geweigerd; na "Deze gebruiker uitschakelen" in Jellyfin valt de sessie terug op het loginscherm. Offboarding-volgorde: Authentik deactiveren -> Jellyfin uitschakelen -> Tailscale en whitelist (uitleg 14, `enrollment-lifecycle.md`).
+- **Bewijs:** `bewijs/2026-12-05-IAM-06-*`, `bewijs/2026-12-11-IAM-06-*`.
 - **Open:** Tailscale-deel (testaccount uit `group:minecraft` / uit het tailnet) en whitelist-deel (naam eraf -> gekickt; lokaal al getest 2026-12-08).
 - **Status:** DEELS.
 

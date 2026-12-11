@@ -379,3 +379,15 @@
 - Eerst geprobeerd: het toestel verwijderen onder Jellyfin -> Apparaten. Het venster bleef toch werken (cache/gebufferd filmpje, of het toestel meldde zich opnieuw). Doorslaggevend: "Deze gebruiker uitschakelen" in Jellyfin -> na verversen terug op het loginscherm.
 - Offboarding-volgorde vastgelegd: Authentik deactiveren -> Jellyfin uitschakelen -> Tailscale en whitelist (`enrollment-lifecycle.md`, uitleg 14).
 - Opruimen: `test-media` weer actief in Authentik en ingeschakeld in Jellyfin (nodig voor VPN-01/04).
+
+### 2026-12-11 - Testmatrix aangevuld (IAM-06)
+
+- `docs/testing/acceptance-tests.md` (van Ewoud) aangevuld met het Jellyfin-deel van IAM-06 en het bewijs; status blijft DEELS tot het Tailscale- en whitelist-deel getest is.
+- Les: vóór een nieuw bestand aanmaken eerst `git pull` en kijken of het al bestaat (een eerste versie van de matrix overschreef per ongeluk die van Ewoud; meteen teruggezet uit Git).
+
+### 2026-12-11 - Minimum game01 naar 3 GiB
+
+- Vraag Ewoud: na zijn herstartcontrole had game01 nog maar 1,8 GiB (minimum 2048 MiB), 412 MiB available, al wat swap. Minecraft mag tot 2,5 GB -> OOM-risico met spelers online.
+- Minimum naar 3072 MiB in Proxmox. Opgeslagen ("3.00 GiB/3.50 GiB"), maar de VM bleef op 1,8 GiB: de balloon-dienst paste het doel niet vanzelf aan.
+- Oplossing zonder herstart: VM 102 -> Monitor -> `balloon 3072` -> `free -h` total 2,8 Gi.
+- Minimums samen nu 7 GiB; PVE-01-hermeting onder belasting samen met Ewoud.

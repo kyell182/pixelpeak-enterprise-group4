@@ -18,7 +18,7 @@ Bron: [`proxmox/vm-inventory.md`](../../proxmox/vm-inventory.md).
 | ---------- | ----- | ------------ | ---------- | ---------------- | ------------------------------------ |
 | edge01     | 1     | 1,5 GiB      | aan, min 1 GiB (sinds 2026-12-11) | 10 GiB           | 4,97 GiB                             |
 | media01    | 2     | 5,5 GiB      | aan, min 3 GiB (sinds 2026-12-11) | 28 GiB           | 8,40 GiB                             |
-| game01     | 2     | 3,5 GiB      | aan, min 2 GiB (sinds 2026-12-11) | 12 GiB (Discard) | 2,83 GiB                             |
+| game01     | 2     | 3,5 GiB      | aan, min 3 GiB (2 GiB op 2026-12-11, verhoogd dezelfde dag) | 12 GiB (Discard) | 2,83 GiB                             |
 | **Totaal** | **5** | **10,5 GiB** |            | **50 GiB**       | **16,2 GiB**                         |
 
 ## Meting op de host (2026-12-08, alle drie VM's actief)
@@ -179,7 +179,7 @@ Met toestemming van de docent (2026-12-11) hebben we op de drie VM's de QEMU gue
 | edge01 | 100 | 1500 MiB | 1024 MiB | 14:16: agent `active`, `virtio_balloon` geladen, total al 1,1 Gi (meteen teruggenomen: host > 80 %) |
 | media01 | 101 | 5632 MiB | 3072 MiB | 14:20: agent `active`, `virtio_balloon`, total 5,3 Gi; alle containers terug `healthy` |
 | game01 | 102 | 3584 MiB | 2048 MiB | 14:25: agent `active`, `virtio_balloon`, total 3,2 Gi, 1,9 Gi available; `minecraft` en `world-map` `healthy` |
-| **Samen** | | **10,5 GiB** | **6 GiB** | minimums + ARC (1,3) + Proxmox (±1,5) ≈ 8,8 GiB < 10 GiB |
+| **Samen** | | **10,5 GiB** | **7 GiB** (na aanpassing game01) | minimums + ARC (1,3) + Proxmox (±1,5) ≈ 9,8 GiB, krap onder 10,17 GiB |
 
 Werkwijze per VM (uitgevoerd door Kyell, één VM per keer):
 
@@ -206,5 +206,14 @@ Werkwijze per VM (uitgevoerd door Kyell, één VM per keer):
 | Diensten (statuscode via Traefik) | join 200, rest 302 | join 200, rest 302 |
 
 Bewijs: `docs/testing/bewijs/2026-12-11-proxmox-geheugen-voor-ballooning.png` en `-na-ballooning.png`.
+
+**Aanpassing game01 (2026-12-11, 15:55, vraag van Ewoud):** na de herstart had Proxmox game01 al teruggeduwd tot zijn minimum: `free -h` total 1,8 Gi, 412 Mi available, al wat swap in gebruik. Minecraft mag tot 2,5 GB gebruiken, dus met spelers online dreigde een OOM in de VM. Minimum van game01 naar **3072 MiB**. Het nieuwe minimum werd wel opgeslagen, maar de VM kreeg niet vanzelf meer RAM; via Proxmox -> VM 102 -> **Monitor**: `info balloon` (toonde de huidige waarde) en `balloon 3072` -> `free -h` total 2,8 Gi, zonder herstart.
+
+| Commando (Monitor van de VM) | Betekenis |
+|---|---|
+| `info balloon` | hoeveel RAM de VM nu echt heeft (MiB) |
+| `balloon 3072` | het doel meteen op 3072 MiB zetten; de VM krijgt het geheugen terug |
+
+Gevolg: de minimums samen zijn nu 7 GiB. Dat laat weinig over voor de host; de PVE-01-hermeting onder belasting (Minecraft + Jellyfin + kaart tegelijk) moet uitwijzen of het volstaat.
 
 Risico dat blijft: als alle VM's tegelijk hun maximum echt nodig hebben, helpt ballooning niet (de minimums zijn dan te laag voor wat er draait). Daarom blijven de `mem_limit`s per container en de Minecraft-heap belangrijk.
