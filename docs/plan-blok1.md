@@ -144,7 +144,7 @@ Per stap: wat, welke bestanden, controle (test-ID). Elke afgeronde stap: uitlegb
 - [x] *(regels in `media01/firewall/nftables.conf`, Kyell past toe)* Afstemmen met Kyell vóór media01 (zijn diensten).
 - [ ] Positieve én negatieve tests vanaf edge01 en vanaf een testclient: `curl -m 3 http://10.20.27.132:8096/health` (client: timeout, edge01: `Healthy`), `nc -zv` op 5432 en 25575 (dicht).
 - [ ] **Listener-inventaris na installatie** bijwerken.
-- [ ] SSH-hardening (samen): `PasswordAuthentication no`, `PermitRootLogin no` zodra iedereen (ook docent, zie `docs/access/docent-toegang.md`) een sleutel of console heeft.
+- [x] SSH-hardening (samen): `PasswordAuthentication no`, `PermitRootLogin no` zodra iedereen (ook docent, zie `docs/access/docent-toegang.md`) een sleutel of console heeft. Gedaan 2026-12-11 door Kyell op de drie VM's (uitleg 05 stap 8).
 - Bestanden: `edge01/firewall/nftables.conf`, `media01/firewall/nftables.conf` (na akkoord Kyell), `game01/firewall/nftables.conf`, `docs/uitleg/NN-firewall.md`, `docs/network/zones-access-matrix.md` (**minstens 12 stromen**: bron, doel, proto/poort, actie, reden, enforcement point, test-ID).
 - Controle: `WEB-02`, `PRX-02`, `PRX-03`, `SEC-01`, `SEC-02`, `MGT-01`.
 
@@ -306,7 +306,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 - [ ] Negatieve tests: backends (8081/8082/8096/9000/8080) niet bereikbaar vanaf de pc, wel vanaf edge01; 5432 en 25575 dicht.
 - [ ] Listeners opnieuw meten op alle drie VM's.
 - [x] Docs: `docs/uitleg/21-firewall.md`, `docs/network/zones-access-matrix.md` (23 stromen).
-- [ ] Samen: SSH-hardening (`PasswordAuthentication no`, `PermitRootLogin no`) zodra iedereen, ook de docent, een sleutel heeft.
+- [x] Samen: SSH-hardening (`PasswordAuthentication no`, `PermitRootLogin no`) zodra iedereen, ook de docent, een sleutel heeft. Gedaan 2026-12-11.
 
 ### Fase 5 - Tailscale
 

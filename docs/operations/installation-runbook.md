@@ -201,3 +201,8 @@ Uitleg: `docs/uitleg/22-wereldkaart.md`.
 - `tailscale up --hostname=game01 --accept-dns=false`, tag `tag:game`, IP `100.83.233.91`.
 - Firewall: DNAT `tailscale0:25565` -> `10.20.27.133`; input `tailscale0` 22; UDP 41641. Minecraft blijft alleen op het labadres gepubliceerd.
 - Controle: TS 25565 en 22 `True`, TS 8080 `False`, lab 25565 `True`, `tailscale ping` direct.
+
+## Alle VM's
+
+- 2026-12-11 (Kyell): SSH alleen met sleutels: `/etc/ssh/sshd_config.d/10-pixelpeak-hardening.conf` met `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no` (uitleg 05 stap 8). Controle: wachtwoordpoging geeft `Permission denied (publickey)`.
+- 2026-12-11 (Kyell, toestemming docent): `qemu-guest-agent` + ballooning met minimum (edge01 1 GiB, media01 3 GiB, game01 2 GiB), Shutdown + Start (`resource-budget.md`).

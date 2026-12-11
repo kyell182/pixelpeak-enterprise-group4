@@ -220,6 +220,46 @@ sudo ssh-keygen -lf /home/docent/.ssh/authorized_keys
 
 **Waarom niet in Git:** een publieke sleutel is geen geheim, maar hoort niet in de repo: ze is persoonlijk en heeft daar geen functie. De documentatie vermeldt alleen *dat* ze is toegevoegd.
 
+### 8. Inloggen met een wachtwoord uitzetten (2026-12-11, alle drie de VM's)
+
+Zodra iedereen (kyell, Ewoud en de docent) op elke VM een sleutel had, hebben we wachtwoordlogin over SSH uitgezet. Per VM, met een tweede SSH-sessie open als vangnet:
+
+```bash
+sudo sh -c 'for f in /home/*/.ssh/authorized_keys; do echo "$f: $(grep -c "^ssh-" "$f") sleutel(s)"; done'
+sudo tee /etc/ssh/sshd_config.d/10-pixelpeak-hardening.conf >/dev/null <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo sshd -t && sudo systemctl reload ssh
+sudo sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin)'
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `for f in /home/*/.ssh/authorized_keys` | eerst tellen: heeft elke gebruiker minstens één sleutel? Zo niet, niet verder (anders buitengesloten) |
+| `sshd_config.d/10-...conf` | eigen bestand; sshd leest de map alfabetisch en de **eerste** waarde wint, dus `10-` gaat vóór een eventuele `50-cloud-init.conf` |
+| `PasswordAuthentication no` | geen wachtwoordlogin meer |
+| `KbdInteractiveAuthentication no` | ook geen "toetsenbord-interactieve" omweg naar een wachtwoord |
+| `PermitRootLogin no` | root mag nooit rechtstreeks inloggen |
+| `sshd -t` | configuratie controleren; alleen als ze klopt volgt de reload |
+| `systemctl reload ssh` | nieuwe instellingen laden; open sessies blijven werken |
+| `sshd -T` | de instellingen die echt gelden |
+
+Test vanaf de laptop, in een nieuw venster:
+
+```powershell
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password kyell@edge01
+ssh kyell@edge01
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `-o PubkeyAuthentication=no` | doe alsof je geen sleutel hebt |
+| `-o PreferredAuthentications=password` | probeer alleen een wachtwoord |
+
+Resultaat op edge01, media01 en game01: de eerste geeft `Permission denied (publickey)` (de server biedt geen wachtwoord meer aan), de tweede werkt met de sleutel. Het wachtwoord van een account blijft nodig voor `sudo` en voor de Proxmox-console.
+
 ## Waarom
 
 - **De opdracht vraagt SSH-sleutels voor beheer** (sectie 6.1).
