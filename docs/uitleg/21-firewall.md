@@ -249,8 +249,12 @@ Verwacht: `table inet pixelpeak` staat er weer, containers draaien (`healthy`), 
 | 8080 op edge01 vanaf de pc | edge01 | `False` | OK |
 | blijvend na herstart | game01 | tabel er weer, `minecraft` `healthy`, 25565 `True` | OK |
 | blijvend na herstart | edge01 | tabel er weer, Traefik + CoreDNS draaien | volgt |
-| backends rechtstreeks vanaf de pc (IAM-02c, PRX-02) | media01 | `curl -m 3 http://10.20.27.132:8082/` time-out | volgt (Kyell past de regels toe) |
-| Tailscale (41641/udp, tailnet-bronnen) | alle | regels uitgebreid | fase 5 |
+| voorcontrole + laden (2026-12-11, Ewoud) | media01 | geen regels, `nftables` disabled; poorten via `slirp4netns` | OK; geladen met vangnet, blijvend (`.debian-orig`, `install`, `enable`) |
+| backends rechtstreeks vanaf de pc (PRX-02) | media01 | 8082 en 8096 `False` | OK 2026-12-11 |
+| IAM-02c: `:8082` met valse `X-Authentik-Username` | media01 | geen antwoord | OK 2026-12-11 (`curl` exit 28, time-out) |
+| backends vanaf edge01 | media01 | 8081 `200`, 9000 `302` | OK 2026-12-11 |
+| join / admin via Traefik na firewall media01 | edge01 -> media01 | `200` / `302` naar Authentik | OK 2026-12-11 |
+| Tailscale (`tailscale0`, DNAT, 41641/udp) | alle | zie uitleg 23 | OK 2026-12-11 |
 
 ## Valkuilen
 

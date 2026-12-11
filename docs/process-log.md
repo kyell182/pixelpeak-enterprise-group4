@@ -310,3 +310,16 @@
 - Bevinding: bij de mislukte eerste run downloadde BlueMap de client-jar van 26.4 (nieuwste die het kent); die blijft in `map-data` en wordt hergebruikt.
 - Resultaat: render ±5 min (ETA zei eerst 1 uur), 172,4 MB, `world-map` `healthy`, Minecraft terug `healthy`. Vanaf edge01: `200`, `Server: nginx`, `settings.json` versie 5.31. Via Traefik `map.pixelpeak.test`: `404` met `X-Powered-By: authentik` = fail-closed, provider volgt (Kyell). Testconfig `~dockersvc/bluemap-test` opgeruimd.
 - Les: `sudo machinectl shell dockersvc@` alleen uitvoeren en wachten op de nieuwe prompt; `git pull` als eigen account, niet als `dockersvc`.
+
+### 2026-12-10/11 - Tailscale op de drie VM's (Ewoud)
+
+- Beslissing: Ewoud beheert het tailnet (gratis plan, projectaccount) en doet Tailscale en de firewall op alle drie de VM's, ook media01. Policy met tags, groepen, grants en tests (`docs/access/tailscale-policy.md`, uitleg 23).
+- Probleem 1: `game01-1` in het tailnet = edge01 (hostname verkeerd overgenomen). Opgelost in de admin (naam + tags). Zonder tag was alles geblokkeerd: bewijs dat de grants alleen voor tags gelden.
+- Probleem 2: op edge01 gaf `ssh game01` een onbekende host key van `10.20.234.157`. Oorzaak: geen alias, de lab-DNS kent een `game01` van een andere groep. Niet verbonden. Les: in het gedeelde labnet altijd IP of eigen naam.
+- Probleem 3: tweede publicatie `100.83.233.91:25565` -> `failed to bind host port 10.0.2.100:25565/tcp: address already in use`; Minecraft startte niet. Oorzaak: rootless Docker (slirp4netns) bindt intern op `10.0.2.100:<hostpoort>`. Oplossing: DNAT op `tailscale0` naar het labadres (keten `prerouting` in `inet pixelpeak`); `ip_nonlocal_bind` teruggedraaid. Postcheck: TS 25565 `True`.
+- Probleem 4: `Resolve-DnsName -Server <edge01-TS>` gaf labadressen. Log: alle vragen van `10.21.2.100` -> de NRPT-regel stuurde ze via de school-VPN. `nslookup` (negeert NRPT) bevestigde de view; NRPT-regel weg, Split DNS in de admin. Postcheck: `join` -> `100.126.178.81`, `curl http://join.pixelpeak.test/` `200`.
+- Bevinding: `tailscale ping game01` ging via `DERP(fra)`; na de regel voor UDP 41641 direct (input voor fase 9).
+- Bevinding: tijdens de tests gaf Traefik `504` voor join: media01 stond uit (niet door Tailscale).
+- media01: firewall eindelijk geladen en blijvend. IAM-02c PASS (valse header op `:8082` -> time-out).
+- Twee keer bijna vergeten het vangnet te stoppen, en Docker-commando's als Ewoud i.p.v. `dockersvc` -> stappen in de uitleg gesplitst.
+- Les: geen login-URL's, auth keys of loginnamen in docs of chat.

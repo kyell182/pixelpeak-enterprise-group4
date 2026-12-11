@@ -81,6 +81,15 @@ Controle (2026-12-08):
 - Vanaf de beheer-pc (`Resolve-DnsName -Server 10.20.27.131 -DnsOnly`): OK, bron `10.21.2.100` in de log.
 - Vanaf een niet-toegelaten bron (`dig -b 172.18.0.1`): `REFUSED`.
 
+### Tailscale (2026-12-11, Ewoud)
+
+Uitleg: `docs/uitleg/23-tailscale.md`.
+
+- `install.sh` (officiële repo), `tailscale up --hostname=edge01 --accept-dns=false`, tag `tag:edge` (admin). Tailscale-IP `100.126.178.81`.
+- Firewall: DNAT `tailscale0` 80 en 53 -> `10.20.27.131`; input `tailscale0` 22 en 53; UDP 41641.
+- CoreDNS: view `tailnet` (`100.64.0.0/10`) met `db.pixelpeak.test.tailnet`; Split DNS in de admin naar `100.126.178.81`.
+- Controle: split horizon OK (`join` -> `100.126.178.81` via TS, `10.20.27.131` via lab), `curl http://join.pixelpeak.test/` `200` via tailnet, 22 `True`, 8080 `False`.
+
 ## media01
 
 Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.md`.
@@ -111,6 +120,12 @@ Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.
 - `ip -br a`: ens18 10.20.27.132/16; SSH werkt (kyell, Ewoud, docent met sleutel)
 - `sudo docker compose ps`: alle diensten up, Authentik healthy (2026-12-05); na rootless: `sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/media01 && docker compose ps'`
 - JEL-01/02 PASS (2026-12-08), IAM-01 PASS en IAM-02 via Traefik PASS (2026-12-09)
+
+### Firewall en Tailscale (2026-12-11, Ewoud)
+
+- `media01/firewall/nftables.conf`: SSH vanaf labnet/school-VPN en `tailscale0`, 8081/8082/8096/9000 alleen vanaf `10.20.27.131`, UDP 41641. Geladen met vangnet, blijvend (`/etc/nftables.conf.debian-orig`, `install`, `enable`).
+- Tailscale: `tailscale up --hostname=media01 --accept-dns=false --advertise-tags=tag:media`, IP `100.84.254.74`.
+- Controle: 8082/8096 vanaf de pc `False`, IAM-02c time-out, vanaf edge01 8081 `200` en 9000 `302`, join/admin via Traefik `200`/`302`, TS 22 `True`, TS 8096 `False`.
 
 ## game01
 
@@ -178,3 +193,9 @@ Uitleg: `docs/uitleg/22-wereldkaart.md`.
 - Diensten in `game01/compose.yml`: `map-render` (profiel `render`, wereld `:ro`, `cap_drop ALL` + `DAC_READ_SEARCH`, 1 GB/1 CPU) en `world-map` (nginx, `10.20.27.133:8080`, read-only, 64 MB).
 - Renderen (als `dockersvc`, in `/opt/pixelpeak-enterprise-group4/game01`): `docker compose stop minecraft`, `docker compose --profile render run --rm map-render`, `docker compose start minecraft`.
 - Controle: render ±5 min, uitvoer 172,4 MB, `world-map` `healthy`, `curl -sI http://10.20.27.133:8080/` vanaf edge01 `200`.
+
+### Tailscale (2026-12-11, Ewoud)
+
+- `tailscale up --hostname=game01 --accept-dns=false`, tag `tag:game`, IP `100.83.233.91`.
+- Firewall: DNAT `tailscale0:25565` -> `10.20.27.133`; input `tailscale0` 22; UDP 41641. Minecraft blijft alleen op het labadres gepubliceerd.
+- Controle: TS 25565 en 22 `True`, TS 8080 `False`, lab 25565 `True`, `tailscale ping` direct.

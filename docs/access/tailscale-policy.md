@@ -76,3 +76,13 @@ Per VM één key, met de hand aangemaakt in de admin (Settings -> Keys): **niet 
 ## Offboarding
 
 Zie [opruimplan.md](opruimplan.md): gebruiker uit de groepen halen, toestel en gebruiker verwijderen in de admin, ongebruikte auth keys intrekken.
+
+## Toestand (2026-12-11)
+
+| Machine | Tag | Tailscale-IP |
+| --- | --- | --- |
+| edge01 | `tag:edge` | `100.126.178.81` |
+| media01 | `tag:media` | `100.84.254.74` |
+| game01 | `tag:game` | `100.83.233.91` |
+
+Split DNS: `pixelpeak.test` -> `100.126.178.81`. In de groepen staat voorlopig alleen de beheerder; Kyell, de docent en de testidentiteiten volgen (met hun tests).

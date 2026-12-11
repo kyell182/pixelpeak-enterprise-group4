@@ -71,9 +71,9 @@ Blok 2 **wacht op Traefik + DNS**: Authentik-setup, Jellyfin-OIDC (redirect-URI'
 |---|---|---|---|
 | ADR-B1-01 | Firewalltool | **nftables** met één eigen tabel `inet pixelpeak` per VM, persistent via `/etc/nftables.conf` | ufw (botst met Docker, minder controle) |
 | ADR-B1-02 | Backendpoorten afschermen ondanks Docker | Gepubliceerde poorten lopen via DNAT en slaan de `input`-keten over. Daarom op media01/game01 een nftables-keten `hook prerouting priority -150` (vóór Docker's DNAT op -100) die `daddr .13x` + backendpoort dropt als `saddr != 10.20.27.131`. **Eerst testen, dan vastleggen.** **Vervallen (2026-12-10):** Docker draait rootless op alle VM's; gepubliceerde poorten lopen dan via `slirp4netns` door de gewone `input`-keten (uitleg 21). | regels in de `DOCKER-USER`-keten met `conntrack --ctorigdstport` |
-| ADR-B1-03 | Traefik-netwerk | Bridge-netwerk + poorten gebonden op labadres én Tailscale-adres van edge01, **twee entrypoints** (`web-lan`, `web-ts`) zodat de accesslog toont via welke weg iemand binnenkwam | `network_mode: host` (eenvoudiger firewall, minder isolatie) |
+| ADR-B1-03 | Traefik-netwerk | Bridge-netwerk + poorten gebonden op labadres én Tailscale-adres van edge01, **twee entrypoints** (`web-lan`, `web-ts`) zodat de accesslog toont via welke weg iemand binnenkwam. **Gewijzigd (2026-12-11):** één entrypoint; verkeer via Tailscale komt binnen met DNAT op `tailscale0` naar het labadres (rootless Docker kan niet twee keer dezelfde poort publiceren). Het bronadres `100.x` in de accesslog toont de weg (uitleg 23) | `network_mode: host` (eenvoudiger firewall, minder isolatie) |
 | ADR-B1-04 | Static vs dynamic config | `edge01/traefik/traefik.yml` (static: entrypoints, providers, log, api) en `edge01/traefik/dynamic/*.yml` (routers, services, middlewares) via file provider met `watch` | labels (kan niet: backends staan op andere VM's) |
-| ADR-B1-05 | Interne DNS | **CoreDNS** in Docker op edge01 met de `view`-plugin: clients uit `100.64.0.0/10` krijgen Tailscale-adressen, de rest labadressen; alles buiten `pixelpeak.test` doorsturen naar `10.20.0.1` | dnsmasq (split horizon lastiger), `/etc/hosts` op elke client (geen echte DNS) |
+| ADR-B1-05 | Interne DNS | **CoreDNS** in Docker op edge01 met de `view`-plugin (**gebouwd 2026-12-11**: view `tailnet` op `100.64.0.0/10`, zonebestand `db.pixelpeak.test.tailnet`; Split DNS in de admin): clients uit `100.64.0.0/10` krijgen Tailscale-adressen, de rest labadressen; alles buiten `pixelpeak.test` doorsturen naar `10.20.0.1` | dnsmasq (split horizon lastiger), `/etc/hosts` op elke client (geen echte DNS) |
 | ADR-B1-06 | "Publieke buitenzijde" | Een testclient in het labnet (10.20.0.0/16) **zonder** Tailscale en zonder login, met DNS-server 10.20.27.131 (of hosts-bestand). Te bevestigen met docent. | - |
 | ADR-B1-07 | Tailscale-policy | Tags `tag:edge`, `tag:media`, `tag:game`; groepen `group:minecraft`, `group:it-admins`; **grants** alleen: members -> edge:80,53 ; minecraft -> game:25565 ; it-admins -> alle tags:22. Geen subnetrouter, geen exit node. Ingebouwde `tests` in de policy. | brede `*:*` (verboden door opgave) |
 | ADR-B1-08 | Minecraft-image | `itzg/minecraft-server` met **vaste image-tag** en vaste `VERSION`, `TYPE=VANILLA` | officiële server-jar in eigen Dockerfile (meer werk, zelfde resultaat) |
@@ -310,13 +310,13 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 ### Fase 5 - Tailscale
 
-- [ ] Met Kyell: beheerder + reservebeheerder tailnet; aantal gebruikers in het gratis plan nagaan.
-- [ ] Policy eerst: tags, `group:minecraft`, grants (members -> edge:80,53; minecraft -> game:25565; IT -> 22), `tests`-blok; geen subnet routes of exit nodes.
-- [ ] Tailscale op de 3 VM's met een getagde, eenmalige auth key (nooit in Git).
-- [ ] edge01: Traefik-entrypoint `web-ts` op het Tailscale-IP, CoreDNS op het Tailscale-IP, view `tailnet` + `100.64.0.0/10` in de `acl`, Docker pas na `tailscaled` starten.
-- [ ] game01: Minecraft-poort ook op het Tailscale-IP.
-- [ ] Split DNS in de Tailscale-admin: `pixelpeak.test` -> edge01.
-- [ ] NRPT-regel `.pixelpeak.test` op de beheer-pc **weghalen** vóór de tests.
+- [x] Beheerder tailnet: Ewoud, gratis plan, projectaccount (2026-12-10).
+- [x] Policy eerst: tags, `group:minecraft`, grants (members -> edge:80,53; minecraft -> game:25565; IT -> 22), `tests`-blok; geen subnet routes of exit nodes.
+- [x] Tailscale op de 3 VM's, getagd (`tag:edge`, `tag:media`, `tag:game`), `--accept-dns=false` (2026-12-11).
+- [x] edge01: DNAT `tailscale0` 80/53 naar het labadres (i.p.v. `web-ts`; rootless kan niet dubbel publiceren), view `tailnet` in CoreDNS.
+- [x] game01: Minecraft via DNAT `tailscale0:25565` -> `10.20.27.133`.
+- [x] Split DNS in de Tailscale-admin: `pixelpeak.test` -> `100.126.178.81`.
+- [x] NRPT-regel `.pixelpeak.test` op de beheer-pc weggehaald (2026-12-11).
 - [ ] Test-identiteiten: playtester + media-only.
 - [ ] Tests: VPN-01..04, DNS-01 (tailnet), WEB-01 (tailnet), MC-02 extern.
 - [ ] Docs: `docs/access/tailscale-policy.md` (zonder e-mailadressen), uitleg Tailscale, offboardingprocedure.

@@ -19,7 +19,7 @@ flowchart TB
         U09["09 Authentik opzetten"] --> U12["12 Groepen en accounts"] --> U13["13 Registratie met uitnodiging"] --> U14["14 Lifecycle"]
     end
     subgraph C["C. Ingang: edge01"]
-        U19["19 Traefik"] --> U20["20 Interne DNS"] --> U21["21 Firewall"]
+        U19["19 Traefik"] --> U20["20 Interne DNS"] --> U21["21 Firewall"] --> U23["23 Tailscale"]
     end
     subgraph D["D. Diensten"]
         U07["07 Uitnodigingspagina"]
@@ -45,7 +45,7 @@ flowchart TB
 | ------------- | ---------------------------------------------------------------------------------------- | ----------------- |
 | A. Basis      | drie Debian-VM's met vast IP, DNS, tijd, SSH-sleutels, Docker en de repo in `/opt`       | 01-06, 10, 11, 16 |
 | B. Identiteit | Authentik beslist wie wie is en wie waar binnen mag: groepen, uitnodigingen, offboarding | 09, 12, 13, 14    |
-| C. Ingang     | Traefik is de enige deur voor webverkeer; CoreDNS maakt de namen `*.pixelpeak.test`; de firewall houdt de backends dicht | 19, 20, 21 |
+| C. Ingang     | Traefik is de enige deur voor webverkeer; CoreDNS maakt de namen `*.pixelpeak.test`; de firewall houdt de backends dicht | 19, 20, 21, 23 |
 | D. Diensten   | wat gebruikers zien: uitnodigingspagina, Jellyfin, adminpagina, Minecraft, wereldkaart   | 07, 08, 15, 17, 22 |
 | Verbetering   | Docker zonder root op de drie VM's                                                       | 18                |
 
@@ -75,6 +75,7 @@ flowchart TB
 | 20  | [Interne DNS op edge01 (CoreDNS)](20-dns.md)                         | Ewoud | zone `pixelpeak.test`, acl; Split DNS volgt                             |
 | 21  | [Firewall op de drie VM's (nftables)](21-firewall.md)               | Ewoud | game01 en edge01 actief + blijvend (2026-12-10); media01 volgt (Kyell) |
 | 22  | [Wereldkaart van de labowereld (BlueMap)](22-wereldkaart.md)        | Ewoud | render + nginx OK (2026-12-10); route fail-closed, provider volgt (Kyell) |
+| 23  | [Tailscale: toegang van buiten het lab](23-tailscale.md)          | Ewoud | 3 VM's getagd, policy, DNAT, Split DNS OK (2026-12-11); gebruikerstests volgen |
 
 ## Hoe een uitleg is opgebouwd
 
