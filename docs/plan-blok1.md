@@ -336,7 +336,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 - [ ] Positief: admin alleen IT met TOTP, map alleen map-viewers, dashboard alleen IT.
 - [ ] Negatief: andere groep geweigerd, valse header werkt niet. Admin: IAM-01 PASS, IAM-02 PASS (via Traefik 2026-12-09, rechtstreeks dicht na de firewall 2026-12-11).
 - [ ] Fail-closed: Authentik stoppen -> map/admin dicht, join werkt nog.
-- [ ] Tests: MAP-01..03, IAM-02, FAIL-01, PRX-03.
+- [ ] Tests: MAP-01..03, IAM-02, FAIL-01, PRX-03. Alle vijf PASS op 2026-12-11 (Kyell; uitleg 15).
 
 ### Fase 9 - VPN-analyse
 

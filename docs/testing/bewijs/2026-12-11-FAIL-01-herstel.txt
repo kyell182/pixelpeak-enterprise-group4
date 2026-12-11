@@ -1,0 +1,31 @@
+# FAIL-01 - Authentik uit en weer aan (2026-12-11, Kyell, laptop via Tailscale/school-VPN, PowerShell)
+
+# 0. Nulmeting (13:52)
+join -> 200
+auth -> 302
+jellyfin -> 302
+admin -> 302
+map -> 302
+traefik -> 302
+
+# 1. Op media01 (13:53): docker compose stop authentik-server  (db, worker, jellyfin, join, adminapp blijven Up)
+
+# 2. Tijdens de uitval (13:54)
+join -> 200        # uitnodigingspagina blijft werken
+auth -> 502        # Traefik krijgt geen antwoord van Authentik
+jellyfin -> 302    # Jellyfin zelf draait; open sessie blijft werken, nieuwe SSO-login: "Error processing request."
+admin -> 500       # forward auth faalt -> dicht
+map -> 500         # dicht
+traefik -> 500     # dicht
+
+# 3. Herstel (13:58): docker compose start authentik-server -> na ±1 min "Up About a minute (healthy)"
+# 4. Na herstel (14:02)
+join -> 200
+auth -> 302
+jellyfin -> 302
+admin -> 302
+map -> 302
+traefik -> 302
+
+# Resultaat: fail-closed (geen enkele 200 voor een beschermde dienst tijdens de uitval), join blijft werken,
+# alles herstelt zonder ingreep na de start van authentik-server -> PASS

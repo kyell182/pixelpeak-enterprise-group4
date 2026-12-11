@@ -54,7 +54,7 @@ flowchart LR
 - **Deny by omission**: wie niet uitdrukkelijk toegelaten is, wordt geweigerd.
 - **Eén groep = één recht**: `pp-playtesters` geeft geen Jellyfin of kaart; `pp-media-users` geen kaart; enz. Testgebruikers zitten elk in precies één groep om dat te bewijzen.
 - **Identity-headers alleen van Traefik**: backends (adminapp, kaart) zijn niet rechtstreeks bereikbaar; Authentik vertrouwt `X-Forwarded-*` alleen van `10.20.27.131`.
-- **Fail-closed**: valt Authentik of de outpost uit, dan gaan Jellyfin-login, adminapp en kaart dicht; de uitnodigingspagina blijft werken (FAIL-01).
+- **Fail-closed**: valt Authentik of de outpost uit, dan gaan Jellyfin-login, adminapp en kaart dicht; de uitnodigingspagina blijft werken (FAIL-01, PASS 2026-12-11: admin/map/traefik `500`, join `200`). Een al open Jellyfin-sessie blijft werken; nieuwe logins niet.
 
 ## Verwijzingen
 

@@ -335,3 +335,11 @@
 - Provider `pp-traefik-forward` (forward auth, `http://traefik.pixelpeak.test`, flow `pp-admin-authorization` = TOTP-step-up zoals de adminapp, 1 uur), applicatie `Traefik-dashboard` met binding `pp-it-admins`, embedded outpost. Uitleg 15 stap 8.
 - Probleem: eerst "Not Found" van Authentik. Oorzaak: tikfout in de externe host (`treafik`). Opgelost; les bij de valkuilen.
 - PRX-03 (dashboard) PASS: `test-media` geweigerd, `test-admin` ziet het dashboard (8 routers, alle groen).
+
+### 2026-12-11 - FAIL-01: Authentik uit en weer aan
+
+- 13:53 `docker compose stop authentik-server` op media01 (alleen de server met de embedded outpost; db en worker bleven draaien). Vooraf een Jellyfin-sessie als `test-media` geopend.
+- Tijdens de uitval: join `200`, auth `502`, admin/map/traefik `500` (fail-closed), jellyfin `302`. Open Jellyfin-sessie bleef werken; nieuwe SSO-login gaf "Error processing request.".
+- 13:58 `start`: na ±1 min `healthy`, alle statuscodes terug zoals de nulmeting. FAIL-01 PASS. Uitleg 15 stap 9.
+- Inzicht voor IAM-06: Jellyfin houdt een eigen sessie bij; deactiveren in Authentik sluit die niet.
+- Opgemerkt: alle containers op media01 stonden op "Up 2 hours" -> media01 werd rond 12:00 herstart. Oorzaak nog na te gaan (Ewoud of opnieuw OOM).

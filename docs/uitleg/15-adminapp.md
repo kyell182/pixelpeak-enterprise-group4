@@ -211,6 +211,36 @@ Het dashboard zelf staat op `/dashboard/` (met `/` op het einde); `/` geeft een 
 
 Bewijs: `docs/testing/bewijs/2026-12-11-PRX-03-*`.
 
+### 9. FAIL-01: wat als Authentik uitvalt? (2026-12-11)
+
+We stopten alleen `authentik-server` (daarin draait ook de embedded outpost); database en worker bleven draaien. Op een rustig moment, want ook de Jellyfin-login gaat dan even plat.
+
+```bash
+sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/media01 && docker compose stop authentik-server && docker compose ps'
+```
+
+```powershell
+foreach ($h in "join","auth","jellyfin","admin","map","traefik") { $c = curl.exe -s -m 10 -o NUL -w "%{http_code}" "http://$h.pixelpeak.test/"; "$h -> $c" }
+```
+
+| Onderdeel | Betekenis |
+|---|---|
+| `docker compose stop authentik-server` | alleen deze container stilzetten (`down` zou hem verwijderen) |
+| `foreach ($h in ...)` | elke hostnaam na elkaar testen |
+| `-o NUL -w "%{http_code}"` | de pagina weggooien, alleen de statuscode tonen |
+| `-m 10` | na 10 seconden opgeven |
+
+| Host | Normaal | Authentik uit | Betekenis |
+|---|---|---|---|
+| join | 200 | **200** | uitnodigingspagina blijft werken |
+| auth | 302 | 502 | Authentik zelf is weg |
+| admin, map, traefik | 302 | **500** | forward auth kan niet beslissen -> Traefik laat niemand door (fail-closed) |
+| jellyfin | 302 | 302 | Jellyfin draait; zie hieronder |
+
+**Jellyfin:** een al **open** sessie bleef werken (Jellyfin heeft na de OIDC-login een eigen sessietoken), een **nieuwe** login via de knop gaf "Error processing request.". Gevolg voor offboarding (IAM-06): deactiveren in Authentik sluit een open Jellyfin-sessie niet; die moet ook in Jellyfin ingetrokken worden.
+
+**Herstel:** `docker compose start authentik-server`, na ±1 minuut `healthy`, alle statuscodes terug zoals ervoor, zonder verdere ingreep. FAIL-01 PASS. Bewijs: `docs/testing/bewijs/2026-12-11-FAIL-01-*`.
+
 ### Wat de uitvoer van whoami betekent
 
 | Regel | Betekenis |
@@ -237,6 +267,7 @@ Bewijs: `docs/testing/bewijs/2026-12-11-PRX-03-*`.
 | `curl -s http://10.20.27.132:8082 \| grep -i remoteaddr` vanaf edge01 | `10.20.27.131` | OK, 2026-12-08 |
 | `http://admin.pixelpeak.test` zonder provider | dicht (fail-closed) | OK, 2026-12-08 (test Ewoud) |
 | IAM-01 | alleen `pp-it-admins` met TOTP | PASS, 2026-12-09 (3 scenario's, stap 5) |
+| FAIL-01 | Authentik uit: admin/kaart/dashboard dicht, join werkt | PASS, 2026-12-11 (stap 9) |
 | IAM-02 | valse header omzeilt niets | PASS: via Traefik 2026-12-09, rechtstreeks dicht na de firewall 2026-12-11 |
 
 ## Valkuilen

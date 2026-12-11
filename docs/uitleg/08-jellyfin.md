@@ -257,7 +257,8 @@ Het gewone loginformulier blijft: dat is de weg voor `breakglass-admin`. SSO-geb
 | gebruikers in Jellyfin | alleen `breakglass-admin` en `test-media` | OK ([bewijs](../testing/bewijs/2026-12-08-jellyfin-gebruikers-na-sso.png)) |
 | loginknop | knop zichtbaar, login via knop werkt | OK ([bewijs](../testing/bewijs/2026-12-08-jellyfin-login-knop.png)) |
 | PRX-02 | `http://10.20.27.132:8096` niet bereikbaar vanaf een gewone client | wacht op de firewall (blok 1) |
-| FAIL-01, IAM-06 (open sessie), VPN-04 | | volgen |
+| FAIL-01 | Authentik gestopt (2026-12-11) | open sessie blijft werken; nieuwe SSO-login: "Error processing request." (uitleg 15, stap 9) |
+| IAM-06 (open sessie), VPN-04 | | volgen |
 
 ## Valkuilen
 
