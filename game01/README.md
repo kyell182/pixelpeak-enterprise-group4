@@ -41,23 +41,40 @@ Minecraft gaat **niet** via Traefik (geen HTTP). RCON staat uit; poort 25575 bes
 
 ## Dagelijks gebruik
 
+Docker draait **rootless** als `dockersvc` (uitleg 18). `git pull` als je eigen account, Docker-commando's als `dockersvc`:
+
 ```bash
-git -C /opt/pixelpeak-enterprise-group4 pull          # zonder sudo
+git -C /opt/pixelpeak-enterprise-group4 pull          # als jezelf, zonder sudo
+sudo machinectl shell dockersvc@                      # ALLEEN dit, wacht op de prompt dockersvc@game01
+```
+
+Daarna, in de `dockersvc`-shell (zonder sudo):
+
+```bash
 cd /opt/pixelpeak-enterprise-group4/game01
-sudo docker compose up -d                             # wijzigingen toepassen
-sudo docker compose ps                                # status (healthy?)
-sudo docker compose logs --tail 50 minecraft          # laatste logregels
-sudo docker exec --user 1000 minecraft mc-send-to-console list    # console zonder RCON
+docker compose up -d                                  # wijzigingen toepassen
+docker compose ps                                     # status (healthy?)
+docker compose logs --tail 50 minecraft               # laatste logregels
+docker exec --user 1000 minecraft mc-send-to-console list    # console zonder RCON
+exit                                                  # terug naar je eigen account
 ```
 
-Whitelist live beheren (zonder herstart):
+Whitelist live beheren (zonder herstart), in de `dockersvc`-shell:
 
 ```bash
-sudo docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
-sudo docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam
-sudo docker exec --user 1000 minecraft mc-send-to-console whitelist list
-sudo docker compose logs --tail 3 minecraft                # antwoord van de server
+docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam
+docker exec --user 1000 minecraft mc-send-to-console whitelist remove JavaNaam
+docker exec --user 1000 minecraft mc-send-to-console whitelist list
+docker compose logs --tail 3 minecraft                     # antwoord van de server
 ```
+
+Of in één regel vanaf je eigen account:
+
+```bash
+sudo machinectl shell dockersvc@ /bin/bash -lc 'docker exec --user 1000 minecraft mc-send-to-console whitelist add JavaNaam'
+```
+
+Wereldkaart opnieuw renderen: zie [22 - Wereldkaart](../docs/uitleg/22-wereldkaart.md), stap 4.
 
 Alleen Java-profielnamen (3-16 tekens, geen spaties). Een Bedrock-/Xbox-gamertag werkt niet.
 

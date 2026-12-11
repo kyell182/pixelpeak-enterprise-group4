@@ -345,7 +345,7 @@ Wat nog open staat voor blok 1, in de volgorde van het plan. Afvinken bij afrond
 
 ### Fase 10 - dossier en verdediging
 
-- [ ] ADR's uitschrijven in `docs/architecture/decisions/` (ADR-B1-01..09 staan nu alleen in §3).
+- [x] ADR's uitschrijven in `docs/architecture/decisions/` (ADR-B1-01..10, 2026-12-11).
 - [ ] `docs/testing/acceptance-tests.md`: centrale testmatrix, ook enkele blok-2-tests als kruiscontrole.
 - [ ] Incidentrapport over meerdere lagen (bv. DNS -> Traefik -> Authentik -> kaart).
 - [ ] `docs/testing/risk-register.md`, `docs/architecture/overview.md`, `proxmox/network-plan.md`, `.env.example` (`EDGE_TS_IP`, `GAME_TS_IP`).
