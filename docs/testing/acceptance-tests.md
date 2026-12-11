@@ -16,10 +16,10 @@ Laatst bijgewerkt: 2026-12-11
 | SEC-01 | negatief | PASS | 2026-12-11 | Ewoud |
 | SEC-02 | negatief | PASS | 2026-12-09 / 11 | Kyell |
 | MGT-01 | positief | PASS | 2026-12-11 | Ewoud |
-| VPN-01 | positief | OPEN | - | Ewoud + Kyell |
-| VPN-02 | positief | DEELS | 2026-12-11 | Ewoud |
-| VPN-03 | negatief | OPEN | - | Ewoud |
-| VPN-04 | gelaagd | OPEN | - | Ewoud + Kyell |
+| VPN-01 | positief | DEELS | 2026-12-11 | Ewoud + Kyell |
+| VPN-02 | positief | PASS | 2026-12-11 | Ewoud |
+| VPN-03 | negatief | PASS | 2026-12-11 | Ewoud |
+| VPN-04 | gelaagd | DEELS | 2026-12-11 | Ewoud + Kyell |
 | DNS-01 | positief | PASS | 2026-12-08 / 11 | Ewoud |
 | PRX-01 | positief | PASS | 2026-12-08 | Ewoud |
 | PRX-02 | negatief | PASS | 2026-12-11 | Ewoud |
@@ -33,13 +33,13 @@ Laatst bijgewerkt: 2026-12-11
 | IAM-03 | enrollment | PASS | 2026-12-05 | Kyell |
 | IAM-04 | negatief | PASS | 2026-12-05 | Kyell |
 | IAM-05 | least privilege | PASS | 2026-12-05 / 11 | Kyell |
-| IAM-06 | lifecycle | DEELS | 2026-12-05 / 11 | Kyell |
+| IAM-06 | lifecycle | PASS | 2026-12-05 / 11 | Kyell, Ewoud |
 | MAP-01 | positief | PASS | 2026-12-11 | Kyell |
 | MAP-02 | negatief | PASS | 2026-12-11 | Kyell |
 | MAP-03 | segmentatie | PASS | 2026-12-10 / 11 | Ewoud |
 | FAIL-01 | uitval | PASS | 2026-12-11 | Kyell |
 | MC-01 | positief | PASS | 2026-12-08 / 11 | Ewoud |
-| MC-02 | negatief | DEELS | 2026-12-08 | Ewoud |
+| MC-02 | negatief | PASS | 2026-12-08 / 11 | Ewoud |
 
 ## Details
 
@@ -81,28 +81,31 @@ Laatst bijgewerkt: 2026-12-11
 - **Identiteit:** Tailscale-testaccount zonder groep + Authentik `test-media`.
 - **Actie:** op de gsm (4G) `http://jellyfin.pixelpeak.test` openen, inloggen via SSO, testbestand afspelen.
 - **Verwacht:** Split DNS -> edge01-TS-IP, Traefik, doorverwijzing naar Authentik, daarna afspelen.
-- **Status:** OPEN (testaccount volgt). Netwerkdeel met de beheer-pc al OK: `jellyfin` `302` via Tailscale.
+- **Werkelijk:** 2026-12-11, iPhone op 4G met een apart Tailscale-testaccount zonder groep: `jellyfin.pixelpeak.test` toont de Jellyfin-login met de knop "inloggen met PixelPeak-account", die naar Authentik gaat; Authentik toont `test-media` alleen de app Jellyfin. Pad edge01 <-> gsm direct ([vpn-analyse](../network/vpn-analyse.md)).
+- **Status:** DEELS: afspelen na de SSO-login nog bevestigen.
 
 ### VPN-02 - playtester bereikt game01 op 25565 via Tailscale
 
 - **Identiteit:** Tailscale-account in `group:minecraft`.
 - **Actie:** `Test-NetConnection mc.pixelpeak.test -Port 25565` en joinen.
 - **Verwacht:** `True`, join lukt (whitelist).
-- **Werkelijk:** met het teamaccount (in `group:minecraft`): `True` en join OK via `mc.pixelpeak.test` (2026-12-11).
-- **Status:** DEELS: herhalen met het aparte testaccount.
+- **Werkelijk:** met het teamaccount (in `group:minecraft`): `True` en join OK via `mc.pixelpeak.test` (2026-12-11). Met het aparte testaccount (iPhone, 4G) na toevoegen aan `group:minecraft`: `100.83.233.91:25565` open, `:22` en `:8080` dicht; pad game01 <-> gsm direct (2026-12-11). Joinen kon niet vanaf de gsm (geen Java-client).
+- **Status:** PASS. **Bewijs:** [vpn-analyse](../network/vpn-analyse.md).
 
 ### VPN-03 - media-only bereikt Minecraft niet
 
 - **Identiteit:** Tailscale-testaccount zonder `group:minecraft`.
 - **Actie:** `Test-NetConnection 100.83.233.91 -Port 25565`.
 - **Verwacht:** `False` (policy: geen grant).
-- **Status:** OPEN. Policy-test (`deny tag:game:25565`) staat klaar in [tailscale-policy.md](../access/tailscale-policy.md).
+- **Werkelijk:** 2026-12-11, iPhone op 4G, testaccount zonder groep: game01 `100.83.233.91` alle poorten dicht (ook 25565), media01 `100.84.254.74` alle poorten dicht, edge01 alleen 53 en 80 open. Policy-test (`deny tag:game:25565`) in [tailscale-policy.md](../access/tailscale-policy.md).
+- **Status:** PASS. **Bewijs:** [vpn-analyse](../network/vpn-analyse.md).
 
 ### VPN-04 - playtester: proxy ja, Jellyfin nee, SSH nee
 
 - **Identiteit:** Tailscale-testaccount in `group:minecraft` + Authentik `test-playtester`.
 - **Actie:** `join.pixelpeak.test` (200), `jellyfin.pixelpeak.test` inloggen (geweigerd), `ssh` naar game01-TS-IP (geweigerd).
-- **Status:** OPEN.
+- **Werkelijk:** netwerkdeel 2026-12-11 (testaccount in `group:minecraft`): join werkt, game01 `:22` dicht. Authentik-deel (`test-playtester` geweigerd voor Jellyfin) via Tailscale nog niet gedaan; via het lab al PASS (JEL-02).
+- **Status:** DEELS.
 
 ### DNS-01 - Split DNS
 
@@ -158,8 +161,8 @@ Laatst bijgewerkt: 2026-12-11
 
 - **Werkelijk:** Authentik-deel PASS (2026-12-05: goedkeuring en deactivatie, sessie beëindigd). Jellyfin-deel PASS (2026-12-11, `test-media`): een open Jellyfin-sessie blijft werken na deactivatie in Authentik (Jellyfin houdt een eigen token bij), een nieuwe login wordt geweigerd; na "Deze gebruiker uitschakelen" in Jellyfin valt de sessie terug op het loginscherm. Offboarding-volgorde: Authentik deactiveren -> Jellyfin uitschakelen -> Tailscale en whitelist (uitleg 14, `enrollment-lifecycle.md`).
 - **Bewijs:** `bewijs/2026-12-05-IAM-06-*`, `bewijs/2026-12-11-IAM-06-*`.
-- **Open:** Tailscale-deel (testaccount uit `group:minecraft` / uit het tailnet) en whitelist-deel (naam eraf -> gekickt; lokaal al getest 2026-12-08).
-- **Status:** DEELS.
+- **Werkelijk (Tailscale, 2026-12-11, Ewoud):** testaccount uit `group:minecraft` -> `25565` meteen dicht; toestel verwijderd uit het tailnet -> `join` en edge01 `:80` niet meer bereikbaar, toestel weg uit `tailscale status` op edge01 ([vpn-analyse](../network/vpn-analyse.md)). Whitelist-deel: naam verwijderd -> speler meteen gekickt (2026-12-08, [uitleg 17](../uitleg/17-minecraft.md)).
+- **Status:** PASS.
 
 ### MAP-03 - kaartbackend niet rechtstreeks, geen header-vertrouwen
 
@@ -174,5 +177,5 @@ Laatst bijgewerkt: 2026-12-11
 ### MC-02 - niet-toegelaten externe gebruiker en RCON
 
 - **Werkelijk:** RCON uit, 25575 `False` (2026-12-10); niet-gewhiteliste speler geweigerd, verwijderen = gekickt (lokaal, 2026-12-08).
-- **Open:** extern via Tailscale met een account zonder `group:minecraft` (= VPN-03).
-- **Status:** DEELS.
+- **Werkelijk (extern, 2026-12-11):** testaccount zonder `group:minecraft` op 4G: `25565` op game01 dicht (= VPN-03).
+- **Status:** PASS.

@@ -2,7 +2,7 @@
 
 Fase 9 van `docs/plan-blok1.md`. De vraag: welk pad neemt het Tailscale-verkeer echt (direct, peer relay of DERP), en wie ziet wat onderweg? We forceren niets (Ch7): we meten wat Tailscale zelf kiest.
 
-Status: **meting op school klaar (2026-12-11)**. De meting vanaf een extern toestel (gsm op 4G, thuis) volgt nog.
+Status: **meting op school en meting op 4G gedaan (2026-12-11)**. Pad naar game01 en Minecraft-join volgen nog.
 
 ## Begrippen
 
@@ -65,16 +65,57 @@ Les: een direct pad hangt niet alleen van de NAT af, ook van de eigen hostfirewa
 
 Opmerking: de beheer-pc zit via de school-VPN (NetBird, `wt0`) ook in het lab. Het direct pad op school loopt dus over het schoolnetwerk. Een meting vanaf een echt extern netwerk is nodig om te zien wat een speler thuis krijgt.
 
-## Meting 2: extern toestel (nog uit te voeren)
+## Meting 2: extern toestel (2026-12-11)
 
-Op de gsm via 4G, aangemeld met een testaccount (geen schoolwifi, geen school-VPN).
+Een iPhone via 4G (wifi uit, geen school-VPN), aangemeld met een apart testaccount in de tailnet (eerst zonder groep, dus alleen `autogroup:member`). Het publieke adres van de gsm noteren we als `<4G-ip>`.
+
+Op edge01:
+
+```bash
+tailscale status | grep -v '^#'
+tailscale ping -c 5 100.65.197.88
+```
+
+| Onderdeel | Betekenis |
+| --------- | --------- |
+| `grep -v '^#'` | verbergt de commentaarregels van `tailscale status` |
+| `tailscale ping -c 5 <ip>` | maximaal 5 pings over Tailscale; stopt zodra er een direct pad is |
 
 | Controle | Resultaat |
 | -------- | --------- |
-| `netcheck` (of de app: Network diagnostics) | _nog in te vullen_ |
-| Pad naar game01 (direct / DERP / regio) | _nog in te vullen_ |
-| Pad naar edge01 | _nog in te vullen_ |
+| Pad edge01 ↔ gsm | `pong from iphone-14-pro (100.65.197.88) via <4G-ip>:64755 in 147ms` = **direct**, geen DERP |
+| Pad beheer-pc ↔ edge01 (op dat moment niet via school-VPN) | `direct 10.10.227.63:41641` |
+| Pad game01 ↔ gsm (na toevoegen aan `group:minecraft`) | `via <4G-ip>:64755 in 196ms` = **direct** |
 | Minecraft join via `mc.pixelpeak.test` | _nog in te vullen_ |
+
+Verklaring: ook achter de NAT van de mobiele operator lukt hole punching, omdat edge01 achter de easy NAT van de school zit en UDP 41641 binnen mag. De 147 ms is de eerste ping, inclusief het opzetten van het pad; 4G voegt zelf al vertraging toe.
+
+### Wat de gsm mag (VPN-03, zelfde meting)
+
+| Doel (Tailscale-adres) | Resultaat | Verklaring |
+| ---------------------- | --------- | ---------- |
+| edge01 `100.126.178.81` | alleen 53 en 80 open | grant `autogroup:member` -> `tag:edge` tcp 80, tcp/udp 53 |
+| game01 `100.83.233.91` | alles dicht | testaccount (nog) niet in `group:minecraft` |
+| media01 `100.84.254.74` | alles dicht | geen grant naar `tag:media`: Jellyfin alleen via Traefik |
+
+Daarna het testaccount in de admin toegevoegd aan `group:minecraft` (rol playtester, VPN-02):
+
+| Doel | Resultaat | Verklaring |
+| ---- | --------- | ---------- |
+| game01 `100.83.233.91:25565` | **open** | grant `group:minecraft` -> `tag:game` tcp 25565 |
+| game01 `:22`, `:8080` | dicht | geen grant; de kaart loopt alleen via Traefik en forward auth |
+
+### Offboarding (IAM-06, Tailscale-deel)
+
+| # | Actie in de admin | Controle | Resultaat |
+| - | ----------------- | -------- | --------- |
+| 1 | testaccount uit `group:minecraft` | gsm -> `100.83.233.91:25565` | weer dicht |
+| 2 | toestel iphone-14-pro verwijderd | gsm -> `join.pixelpeak.test`, `100.126.178.81:80` | niet meer bereikbaar |
+| 3 | - | `tailscale status` op edge01 | gsm staat niet meer in de lijst |
+
+Een rol intrekken (stap 1) en een toestel verwijderen (stap 2) werken dus meteen, zonder iets op de VM's te wijzigen.
+
+Via de browser (vóór de groepswijziging): `join.pixelpeak.test` werkt, `jellyfin.pixelpeak.test` toont de Jellyfin-login met de knop naar Authentik, `admin.pixelpeak.test` stuurt naar Authentik en weigert `test-media`. Authentik toont `test-media` alleen de Jellyfin-app.
 
 ## Zichtbaarheidstabel
 
@@ -93,4 +134,4 @@ Wat ziet elke partij als een speler via Tailscale naar `mc.pixelpeak.test` of `j
 
 - Op school is het pad direct dankzij easy NAT en de regel voor UDP 41641. DERP is alleen het vangnet.
 - De DERP-regio's in de buurt (Amsterdam, Frankfurt, Parijs) houden de vertraging laag als er toch via de relay gegaan wordt.
-- Na meting 2 vullen we aan: krijgt een extern toestel ook een direct pad?
+- Ook een extern toestel op 4G krijgt een direct pad naar edge01 (meting 2). DERP was in geen enkele meting nodig, behalve vóór de 41641-regel.
