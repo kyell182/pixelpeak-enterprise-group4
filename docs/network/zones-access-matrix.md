@@ -46,7 +46,7 @@ Enforcement point: **nft** = host-firewall `table inet pixelpeak` op de doel-VM;
 | 13 | lab, school-VPN | game01 | TCP 8080 | weigeren | kaart alleen via Traefik + forward auth | nft game01 | MAP-03 | OK 2026-12-10 (log `DPT=8080` gedropt) |
 | 14 | edge01 | game01 | TCP 8080 | toelaten | kaart achter Traefik (`pp-map-viewers`) | nft game01 + Traefik/Authentik | MAP-01, MAP-02 | firewall + kaart OK 2026-12-10 (`200` vanaf edge01); route fail-closed tot provider bestaat |
 | 15 | lab, school-VPN | edge01 | TCP 8080 | weigeren | intern entrypoint/API van Traefik nooit open | bind (niet gepubliceerd) + nft | PRX-03 | OK 2026-12-10 |
-| 16 | lab, school-VPN | `traefik.pixelpeak.test` | TCP 80 (HTTP) | alleen `pp-it-admins` | dashboard toont alle routes | Traefik (forward auth) + Authentik | PRX-03 | fail-closed OK 2026-12-08; provider volgt |
+| 16 | lab, school-VPN | `traefik.pixelpeak.test` | TCP 80 (HTTP) | alleen `pp-it-admins` | dashboard toont alle routes | Traefik (forward auth) + Authentik | PRX-03 | fail-closed OK 2026-12-08; provider + TOTP 2026-12-11: `test-media` geweigerd, `test-admin` binnen |
 | 17 | media01 (Jellyfin) | edge01 | TCP 80 (`auth.pixelpeak.test`) | toelaten | OIDC: Jellyfin praat met Authentik via de naam | nft edge01 (80 open), `extra_hosts` | JEL-01 | PASS 2026-12-08 |
 | 18 | alle VM's | internet, `10.20.0.1` | uitgaand (apt, GitHub, Mojang, DNS) | toelaten | updates, deploy, Minecraft-login | geen output-filter | - | OK |
 | 19 | alle | alle VM's | forward (doorsturen) | weigeren | geen enkele VM is router | nft `forward` policy drop | - | OK alle drie |

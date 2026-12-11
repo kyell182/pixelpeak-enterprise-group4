@@ -54,7 +54,7 @@ Laatst bijgewerkt: 2026-12-11.
 | Adminapp | ✅ forward auth + TOTP-step-up: IAM-01 en IAM-02 PASS (rechtstreeks :8082 dicht sinds de firewall, 2026-12-11) |
 | Docker op alle VM's | ✅ rootless (`dockersvc`) op edge01, media01 en game01; bron-IP bewaard |
 | Docenttoegang | ✅ SSH-sleutel op edge01, media01 en game01, Authentik-account, GitHub |
-| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1); admin en map met provider; dashboard wacht op een provider in Authentik |
+| Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1); admin, map en dashboard achter Authentik (dashboard alleen `pp-it-admins` + TOTP) |
 | Firewall (nftables) | ✅ op edge01, media01 en game01 (blok 1, uitleg 21); media01: webpoorten alleen vanaf edge01 |
 | Tailscale + Split DNS | ✅ drie VM's met tags, policy en Split DNS (blok 1, uitleg 23); accounts voor teamleden en testgebruikers volgen |
 | SSH-hardening | ⏳ iedereen heeft een sleutel; `PasswordAuthentication no` nog samen te doen |

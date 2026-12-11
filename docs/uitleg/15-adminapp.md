@@ -190,6 +190,27 @@ De kaart van Ewoud (uitleg [22](22-wereldkaart.md)) staat achter dezelfde middle
 
 Bewijs: `docs/testing/bewijs/2026-12-11-MAP-*`.
 
+### 8. Het Traefik-dashboard (2026-12-11)
+
+Het dashboard toont alle routes, services en middlewares: dat is beheer. Daarom dezelfde regel als de adminapp: **alleen `pp-it-admins`, met TOTP-step-up**. De route van Ewoud (`dashboard.yml`, `api@internal`) zat al achter `protected`.
+
+| Onderdeel | Waarde |
+|---|---|
+| Provider | `pp-traefik-forward`, forward auth (enkele toepassing), `http://traefik.pixelpeak.test` |
+| Authorization flow | `pp-admin-authorization` (dezelfde TOTP-step-up als de adminapp) |
+| Token validity | `hours=1` |
+| Applicatie | `Traefik-dashboard`, slug `traefik`, binding alleen `pp-it-admins` |
+| Outpost | `Traefik-dashboard` bij de embedded outpost |
+
+Het dashboard zelf staat op `/dashboard/` (met `/` op het einde); `/` geeft een `404` van Traefik.
+
+| Test | Wie | Verwacht | Resultaat |
+|---|---|---|---|
+| PRX-03 (dashboard, negatief) | `test-media` | geweigerd | "Toestemming geweigerd" -> PASS |
+| PRX-03 (dashboard, positief) | `test-admin` (wachtwoord + TOTP) | dashboard | HTTP Routers (8 routers, alle groen) -> PASS |
+
+Bewijs: `docs/testing/bewijs/2026-12-11-PRX-03-*`.
+
 ### Wat de uitvoer van whoami betekent
 
 | Regel | Betekenis |
@@ -225,4 +246,5 @@ Bewijs: `docs/testing/bewijs/2026-12-11-MAP-*`.
 - **Twee keer TOTP** voor wie al een authenticator heeft: één keer in de login, één keer in onze step-up. Bewust zo gelaten (`seconds=0`). Met `minutes=5` zou de tweede vraag wegvallen als je net met TOTP inlogde; we kozen voor elke keer vers bevestigen.
 - **De wizard "Create with provider"** maakt een eigen provider. Bestaat de provider al, gebruik dan de gewone knop Create, anders heb je er twee.
 - **Een testaccount kan al TOTP hebben**: `test-admin` had al een apparaat (niet genoteerd). Voor de test zonder TOTP hebben we het apparaat verwijderd en daarna opnieuw gekoppeld (via Imiteren, gelogd als `impersonation_started`). Imiteren gebruiken we niet om tests zelf te doen: dat slaat de echte login over.
+- **Tikfout in de externe host** (`treafik` i.p.v. `traefik`): Authentik toont gewoon "Not Found" (fail-closed), zonder te zeggen waarom. De outpost kent dan geen provider voor die hostnaam. Eerst de externe host letter per letter nakijken.
 - **De whoami-pagina toont de sessiecookie** (`authentik_proxy_*`). Werk die weg in screenshots; staat ze toch ergens, beëindig dan de sessies van die gebruiker.

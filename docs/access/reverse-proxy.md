@@ -26,7 +26,7 @@ flowchart LR
 | `jellyfin.pixelpeak.test` | `jellyfin` | `http://10.20.27.132:8096` | security headers, **geen accesslog** | Jellyfin-login, later OIDC via Authentik | `302` naar `/web/`, geen accesslogregel (2026-12-08); WebSocket-test volgt |
 | `admin.pixelpeak.test` | `admin` | `http://10.20.27.132:8082` | forward auth (`protected`) | `pp-it-admins` + TOTP (Authentik) | werkt: provider `pp-admin-forward` + TOTP-step-up, IAM-01/02 PASS (2026-12-09) |
 | `map.pixelpeak.test` | `map` | `http://10.20.27.133:8080` | forward auth (`protected`) | `pp-map-viewers` (Authentik) | werkt: provider `pp-map-forward` (`pp-map-viewers` + `pp-it-admins`), MAP-01..03 PASS (2026-12-11) |
-| `traefik.pixelpeak.test` | `dashboard` | `api@internal` | forward auth (`protected`) | `pp-it-admins` (Authentik) | router actief; fail-closed OK; wacht op provider |
+| `traefik.pixelpeak.test` | `dashboard` | `api@internal` | forward auth (`protected`) | `pp-it-admins` (Authentik) | werkt: provider `pp-traefik-forward` + TOTP-step-up, PRX-03 (dashboard) PASS (2026-12-11) |
 | `admin`/`map`/`traefik` + pad `/outpost.goauthentik.io/` | `protected-outpost` (prioriteit 100) | `http://10.20.27.132:9000/outpost.goauthentik.io` | geen forward auth (anders lus) | - | actief |
 | elke andere host | - | - | - | - | `404` |
 

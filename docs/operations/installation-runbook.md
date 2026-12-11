@@ -115,6 +115,7 @@ Datum: 2026-12-04 - uitgevoerd door: Kyell. Details: `docs/uitleg/11-media01-vm.
   - Jellyfin: OIDC-provider `pp-jellyfin-oidc`, binding `pp-media-users` (uitleg 08)
   - adminapp: proxy provider `pp-admin-forward` (forward auth), flow `pp-admin-authorization` met stage `pp-admin-totp-validation` (alleen TOTP, weigeren zonder TOTP), binding `pp-it-admins`, embedded outpost (uitleg 15)
   - wereldkaart: proxy provider `pp-map-forward` (forward auth, implicit consent, 8 uur), bindingen `pp-map-viewers` + `pp-it-admins`, embedded outpost (uitleg 15, stap 7)
+  - Traefik-dashboard: proxy provider `pp-traefik-forward` (forward auth, flow `pp-admin-authorization`, 1 uur), binding `pp-it-admins`, embedded outpost (uitleg 15, stap 8)
 
 ### Controle
 

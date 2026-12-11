@@ -329,3 +329,9 @@
 - Authentik: provider `pp-map-forward` (forward auth single application, `http://map.pixelpeak.test`, implicit consent, token 8 uur), applicatie `Wereldkaart` (slug `map`) met bindingen `pp-map-viewers` en `pp-it-admins`, toegevoegd aan de embedded outpost. Geen TOTP: de kaart is geen beheer. Uitleg 15 stap 7.
 - MAP-01 PASS (`test-map` ziet de kaart), MAP-02 PASS (`test-playtester` en ook `test-media` geweigerd), MAP-03 PASS (8080 rechtstreeks dicht, test Ewoud).
 - Bewijs: in de screenshot van de weigering stond de authorize-URL in de adresbalk; die is weggewerkt.
+
+### 2026-12-11 - Traefik-dashboard achter Authentik (PRX-03)
+
+- Provider `pp-traefik-forward` (forward auth, `http://traefik.pixelpeak.test`, flow `pp-admin-authorization` = TOTP-step-up zoals de adminapp, 1 uur), applicatie `Traefik-dashboard` met binding `pp-it-admins`, embedded outpost. Uitleg 15 stap 8.
+- Probleem: eerst "Not Found" van Authentik. Oorzaak: tikfout in de externe host (`treafik`). Opgelost; les bij de valkuilen.
+- PRX-03 (dashboard) PASS: `test-media` geweigerd, `test-admin` ziet het dashboard (8 routers, alle groen).
