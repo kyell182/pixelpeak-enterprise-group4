@@ -286,4 +286,4 @@ Traefik herlaadt `dynamic/` live; na `git pull` op edge01 enkele seconden wachte
 - **Rechtstreeks `10.20.27.132:8096` vanaf een laptop via VPN** (`wt0`, bron `100.78.x`) gaf sinds rootless geen HTTP-antwoord; vanaf edge01 wel. Niet verder onderzocht: rechtstreekse toegang gaat toch dicht. Gebruik `http://jellyfin.pixelpeak.test`.
 - **Het mediabestand hoort niet in Git** (`.gitignore` sluit `*.mp4` uit).
 - **Screenshots** zonder client secret en zonder `code=` of `api_key=` in de adresbalk.
-- **Verbetering**: Quick Connect uitzetten als het niet gebruikt wordt (minder manieren om in te loggen).
+- **Quick Connect uit** (2026-12-11, Dashboard -> Algemeen -> "Quick Connect inschakelen op deze server" uitgevinkt): daarmee kon een ingelogde gebruiker met een code van 6 tekens een ander toestel aanmelden, buiten Authentik om. Een extra sessie die je bij offboarding makkelijk vergeet. Bewijs `2026-12-11-jellyfin-quick-connect-uit.png`.
