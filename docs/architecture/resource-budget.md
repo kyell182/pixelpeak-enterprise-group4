@@ -178,7 +178,7 @@ Met toestemming van de docent (2026-12-11) hebben we op de drie VM's de QEMU gue
 |---|---|---|---|---|
 | edge01 | 100 | 1500 MiB | 1024 MiB | 14:16: agent `active`, `virtio_balloon` geladen, total al 1,1 Gi (meteen teruggenomen: host > 80 %) |
 | media01 | 101 | 5632 MiB | 3072 MiB | 14:20: agent `active`, `virtio_balloon`, total 5,3 Gi; alle containers terug `healthy` |
-| game01 | 102 | 3584 MiB | 2048 MiB | 14:25: agent `active`, `virtio_balloon`, total 3,2 Gi, 1,9 Gi available |
+| game01 | 102 | 3584 MiB | 2048 MiB | 14:25: agent `active`, `virtio_balloon`, total 3,2 Gi, 1,9 Gi available; `minecraft` en `world-map` `healthy` |
 | **Samen** | | **10,5 GiB** | **6 GiB** | minimums + ARC (1,3) + Proxmox (±1,5) ≈ 8,8 GiB < 10 GiB |
 
 Werkwijze per VM (uitgevoerd door Kyell, één VM per keer):
@@ -195,5 +195,16 @@ Werkwijze per VM (uitgevoerd door Kyell, één VM per keer):
 | `balloon=0` | ballooning uit: de VM houdt altijd zijn volledige RAM vast |
 | Minimum memory | zoveel RAM houdt de VM altijd; daaronder neemt Proxmox niets terug |
 | `virtio_balloon` | het stuurprogramma in de VM dat RAM teruggeeft aan de host |
+
+**Voor en na** (Proxmox, host `EnterpriseNetworking`):
+
+| Meting | Voor (14:06) | Na (14:32) |
+|---|---|---|
+| RAM host | 86,1 % | **77,4 %** (7,87 van 10,17 GiB) |
+| KSM sharing | - | 731 MiB (identieke geheugenpagina's tussen de VM's worden gedeeld) |
+| Swap host | geen | geen (N/A) |
+| Diensten (statuscode via Traefik) | join 200, rest 302 | join 200, rest 302 |
+
+Bewijs: `docs/testing/bewijs/2026-12-11-proxmox-geheugen-voor-ballooning.png` en `-na-ballooning.png`.
 
 Risico dat blijft: als alle VM's tegelijk hun maximum echt nodig hebben, helpt ballooning niet (de minimums zijn dan te laag voor wat er draait). Daarom blijven de `mem_limit`s per container en de Minecraft-heap belangrijk.
