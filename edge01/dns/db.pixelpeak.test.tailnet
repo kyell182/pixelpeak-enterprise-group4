@@ -1,0 +1,28 @@
+; Zonebestand pixelpeak.test (tailnet-view), gelezen door CoreDNS (plugin file, view tailnet).
+; Zelfde namen als db.pixelpeak.test, maar met de Tailscale-adressen van edge01 en game01.
+; Na een wijziging: SERIAL verhogen (JJJJMMDDnn), anders herlaadt CoreDNS de zone niet.
+; Tailscale-IP's blijven vast zolang een node niet opnieuw wordt aangemeld.
+
+$ORIGIN pixelpeak.test.
+$TTL 300
+
+@        IN SOA ns1.pixelpeak.test. it.pixelpeak.test. (
+                2026121101 ; serial
+                3600       ; refresh
+                600        ; retry
+                86400      ; expire
+                300 )      ; negatieve cache (NXDOMAIN)
+
+@        IN NS  ns1.pixelpeak.test.
+ns1      IN A   100.126.178.81
+
+; Via Traefik (edge01, Tailscale-IP)
+join     IN A   100.126.178.81
+auth     IN A   100.126.178.81
+jellyfin IN A   100.126.178.81
+admin    IN A   100.126.178.81
+map      IN A   100.126.178.81
+traefik  IN A   100.126.178.81
+
+; Rechtstreeks (game01, Tailscale-IP, TCP 25565)
+mc       IN A   100.83.233.91

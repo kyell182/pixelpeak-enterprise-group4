@@ -5,11 +5,26 @@
 # Twee server blocks:
 #  - pixelpeak.test: CoreDNS antwoordt zelf uit het zonebestand (authoritative).
 #  - . (alle andere namen): doorsturen naar de lab-DNS 10.20.0.1.
-# Fase 5: view voor tailnet-clients (Tailscale-adressen) komt erbij.
+#
+# Split horizon (fase 5, plugin view): pixelpeak.test bestaat twee keer.
+#  - view tailnet: clients uit 100.64.0.0/10 (Tailscale; via DNAT blijft hun adres bewaard)
+#    krijgen de Tailscale-adressen (db.pixelpeak.test.tailnet).
+#  - zonder view: labnet en school-VPN krijgen de labadressen (db.pixelpeak.test).
+# Het block met de view moet EERST staan; CoreDNS probeert de blocks in volgorde.
+
+pixelpeak.test:53 {
+    view tailnet {
+        expr incidr(client_ip(), '100.64.0.0/10')
+    }
+    file /etc/coredns/db.pixelpeak.test.tailnet
+    log
+    errors
+    reload
+}
 
 pixelpeak.test:53 {
     # Alleen clients uit het labnet en de school-VPN (NAT-adres 10.21.2.100); de rest krijgt REFUSED.
-    # Tailscale (100.64.0.0/10) volgt in fase 5.
+    # Tailscale-clients komen in het block hierboven (view tailnet).
     acl {
         allow net 10.20.0.0/16 10.21.0.0/16
         block
