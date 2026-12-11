@@ -58,7 +58,7 @@ Laatst bijgewerkt: 2026-12-11.
 | Traefik | ✅ alle routes actief, beveiligde routes fail-closed (blok 1); admin, map en dashboard achter Authentik (dashboard alleen `pp-it-admins` + TOTP) |
 | Firewall (nftables) | ✅ op edge01, media01 en game01 (blok 1, uitleg 21); media01: webpoorten alleen vanaf edge01 |
 | Tailscale + Split DNS | ✅ drie VM's met tags, policy en Split DNS (blok 1, uitleg 23); accounts voor teamleden en testgebruikers volgen |
-| SSH-hardening | ⏳ iedereen heeft een sleutel; `PasswordAuthentication no` nog samen te doen |
+| SSH-hardening | ✅ alleen sleutels, geen root-login op de drie VM's (2026-12-11) |
 | RAM per VM | ✅ guest agent + ballooning op alle VM's (min 1/3/2 GiB), met toestemming van de docent (2026-12-11) |
 | Minecraft | 🔧 draait, lokale join OK; Tailscale volgt (blok 1) |
 | Wereldkaart | ✅ BlueMap op game01 (blok 1, uitleg 22), achter forward auth: MAP-01..03 PASS |

@@ -354,6 +354,13 @@
 - Les: een reboot in de VM laadt nieuwe hardware niet; altijd Shutdown + Start in Proxmox.
 - `resource-budget.md` (beslissing), `proxmox/vm-inventory.md` bijgewerkt.
 
+### 2026-12-11 - SSH alleen nog met sleutels (alle VM's)
+
+- Voorwaarde gecontroleerd: kyell, Ewoud en docent hebben op elke VM minstens één sleutel in `authorized_keys`.
+- Per VM `/etc/ssh/sshd_config.d/10-pixelpeak-hardening.conf`: `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no`; `sshd -t`, `reload ssh`, `sshd -T` ter controle. Telkens een tweede sessie open als vangnet.
+- Test vanaf de laptop (via Tailscale): wachtwoordpoging -> `Permission denied (publickey)`, sleutel werkt. edge01, media01 en game01 OK.
+- Docent: inloggen met zijn sleutel; wachtwoord blijft voor `sudo` en de Proxmox-console. `docent-toegang.md` en de inloggegevens (Toledo) aangepast.
+
 ### 2026-12-11 - Herstarttest en update edge01 (Ewoud)
 
 - Herstart door Kyell (ballooning + qemu-guest-agent): na 24 min `nftables`, `tailscaled` en `qemu-guest-agent` `active`, 2 DNAT-regels, `traefik` `healthy`, `coredns` `Up`, `virtio_balloon` geladen, 1,4 GiB RAM.

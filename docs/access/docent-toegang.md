@@ -4,7 +4,7 @@ Dit document beschrijft **waar** de docent kan inloggen, **met welk account** en
 
 > Er staan bewust **geen wachtwoorden, sleutels, tokens of uitnodigingslinks** in dit bestand. Volgens sectie 10 van de opdracht horen die niet in Git of in het dossier. Inloggegevens worden apart en eenmalig bezorgd (zie onderaan).
 
-Laatst bijgewerkt: 2026-12-09
+Laatst bijgewerkt: 2026-12-11
 
 ## Overzicht
 
@@ -12,7 +12,7 @@ Laatst bijgewerkt: 2026-12-09
 | ---------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- | ----------------------- |
 | GitHub-repo            | https://github.com/kyell182/pixelpeak-enterprise-group4 | eigen GitHub-account docent (collaborator, leesrechten) | uitnodiging via GitHub                            | gedaan            |
 | Proxmox                | https://10.20.27.5:8006                                 | bestaand docentaccount                                  | -                                                 | door docent beheerd     |
-| edge01 (SSH)           | `ssh <gebruiker>@10.20.27.131`                          | `docent` (sudo)                                         | publieke ed25519-sleutel docent (of wachtwoord via Toledo) | aangemaakt (2026-12-04) |
+| edge01 (SSH)           | `ssh <gebruiker>@10.20.27.131`                          | `docent` (sudo)                                         | publieke ed25519-sleutel docent (SSH met wachtwoord uit sinds 2026-12-11; wachtwoord voor `sudo` en console via Toledo) | aangemaakt (2026-12-04) |
 | media01 (SSH)          | `ssh <gebruiker>@10.20.27.132`                          | `docent` (sudo)                                         | idem                                              | aangemaakt (2026-12-05) |
 | game01 (SSH)           | `ssh <gebruiker>@10.20.27.133`                          | `docent` (sudo)                                         | idem                                              | account `docent` + sleutel aangemaakt (2026-12-08) |
 | Authentik (beheer) | http://auth.pixelpeak.test (voorlopig http://10.20.27.132:9000) | `docent`, lid van `pp-it-admins` | wachtwoord apart via Toledo, eigen TOTP bij eerste login | aangemaakt (2026-12-05) |
@@ -51,6 +51,7 @@ De concrete inloggegevens worden **apart ingediend via Toledo**, in een afzonder
 - Op vraag van de docent: een **eenvoudig wachtwoord**, zonder verplichte wijziging bij de eerste login (geen `chage -d 0`).
 - Het wachtwoord staat niet in deze repo; het wordt apart bezorgd bij de indiening via Toledo.
 - Bewust aanvaard risico: zwakker wachtwoord op een beheeraccount. Beperkt doordat SSH-login met wachtwoord wordt uitgeschakeld zodra alle teamleden met een sleutel werken; dan heeft de docent een SSH-sleutel nodig of logt hij in via de Proxmox-console.
+- **Sinds 2026-12-11 uitgevoerd** op alle drie de VM's (`PasswordAuthentication no`, uitleg 05 stap 8). De docent logt in met zijn ed25519-sleutel; het wachtwoord werkt nog voor `sudo` en de Proxmox-console.
 
 ## Intrekken na de beoordeling
 
