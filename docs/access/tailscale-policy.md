@@ -87,4 +87,4 @@ Zie [opruimplan.md](opruimplan.md): gebruiker uit de groepen halen, toestel en g
 | media01 | `tag:media` | `100.84.254.74` |
 | game01 | `tag:game` | `100.83.233.91` |
 
-Split DNS: `pixelpeak.test` -> `100.126.178.81`. Toestellen van het team: de laptop van Ewoud en die van Kyell, beide onder het teamaccount. In de groepen staat voorlopig alleen het teamaccount; de docent en de testidentiteiten volgen (met hun tests).
+Split DNS: `pixelpeak.test` -> `100.126.178.81`. Toestellen van het team: de laptop van Ewoud en die van Kyell, beide onder het teamaccount. In de groepen staat het teamaccount. Testidentiteit (2026-12-11): een apart account op een iPhone via 4G, eerst zonder groep (media-only), daarna in `group:minecraft` (playtester), daarna eruit gehaald en het toestel verwijderd (offboarding). Resultaten: VPN-01..04 en IAM-06 PASS, zie `docs/network/vpn-analyse.md` en `docs/testing/acceptance-tests.md`. De docent volgt (uitnodiging + groepen).
