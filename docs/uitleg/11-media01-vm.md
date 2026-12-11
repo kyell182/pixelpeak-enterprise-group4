@@ -1,11 +1,11 @@
 # 11 - media01: VM, Debian en baseline
 
-> **In het kort:** onze tweede VM, media01, met dezelfde basis als edge01. We herhaalden de baseline en geven media01 de meeste resources. Hier staat ook wat ballooning en geheugenovercommit betekenen, en wat er misliep.
+> In het kort: onze tweede VM, media01, met dezelfde basis als edge01. We herhaalden de baseline en geven media01 de meeste resources. Hier staat ook wat ballooning en geheugenovercommit betekenen, en wat er misliep.
 >
 > | | |
 > |---|---|
-> | **Voorkennis** | [03](03-edge01-vm-en-debian.md), [04](04-edge01-netwerk-dns-tijd.md), [05](05-ssh-sleutels.md), [06](06-docker.md), [10](10-repo-op-vm.md) |
-> | **Kernbegrippen** | baseline, ballooning, geheugenovercommit, OOM-killer, `pgrep -a dhcpcd` |
+> | Voorkennis | [03](03-edge01-vm-en-debian.md), [04](04-edge01-netwerk-dns-tijd.md), [05](05-ssh-sleutels.md), [06](06-docker.md), [10](10-repo-op-vm.md) |
+> | Kernbegrippen | baseline, ballooning, geheugenovercommit, OOM-killer, `pgrep -a dhcpcd` |
 
 ## Wat
 
@@ -32,7 +32,7 @@ Verschillen met edge01:
 | Disks   | Disk size         | 28 GB                              |
 | CPU     | Cores             | 2                                  |
 | Memory  | Memory            | 5632 MB                            |
-| Memory  | Ballooning Device | **uit**                            |
+| Memory  | Ballooning Device | uit                            |
 | Network | Bridge / Model    | `vmbr0` / VirtIO (paravirtualized) |
 
 ### 2. Debian installeren (tekstinstaller "Install")
@@ -154,12 +154,12 @@ Zie [05 - SSH met sleutels](05-ssh-sleutels.md), stap 5 (tijdelijk wachtwoord me
 
 ## Waarom
 
-- **Zelfde baseline als edge01**: elke VM moet aan dezelfde eisen voldoen (sectie 6.1). Door de uitleg van edge01 te hergebruiken, blijft het reproduceerbaar.
-- **2 vCPU en 5,5 GB RAM**: media01 is de zwaarste VM. Jellyfin (max. 1,5 GB), Authentik server (1 GB), worker (768 MB) en PostgreSQL (512 MB) moeten samen passen, met ruimte voor Debian zelf.
-- **28 GB disk**: Docker-images van Jellyfin en Authentik, de database en max. 1 GB testmedia.
-- **Ballooning uit**: met ballooning kan Proxmox geheugen terugnemen van een VM en meer RAM uitdelen dan er is. De opdracht verbiedt geheugenovercommit die de host laat swappen. Met ballooning uit krijgt media01 vast 5,5 GB.
-- **Maar de som moet passen op de host**: op 2026-12-08 had de host nog maar 10 GiB RAM (zonder swap) voor 10,5 GiB vast toegewezen VM-geheugen. De OOM-killer van de host doodde toen media01, de grootste VM. Zie `docs/architecture/resource-budget.md` en het proceslog.
-- **DNS meteen in `/etc/resolv.conf`**: les uit het incident op edge01.
+- Zelfde baseline als edge01: elke VM moet aan dezelfde eisen voldoen (sectie 6.1). Door de uitleg van edge01 te hergebruiken, blijft het reproduceerbaar.
+- 2 vCPU en 5,5 GB RAM: media01 is de zwaarste VM. Jellyfin (max. 1,5 GB), Authentik server (1 GB), worker (768 MB) en PostgreSQL (512 MB) moeten samen passen, met ruimte voor Debian zelf.
+- 28 GB disk: Docker-images van Jellyfin en Authentik, de database en max. 1 GB testmedia.
+- Ballooning uit: met ballooning kan Proxmox geheugen terugnemen van een VM en meer RAM uitdelen dan er is. De opdracht verbiedt geheugenovercommit die de host laat swappen. Met ballooning uit krijgt media01 vast 5,5 GB.
+- Maar de som moet passen op de host: op 2026-12-08 had de host nog maar 10 GiB RAM (zonder swap) voor 10,5 GiB vast toegewezen VM-geheugen. De OOM-killer van de host doodde toen media01, de grootste VM. Zie `docs/architecture/resource-budget.md` en het proceslog.
+- DNS meteen in `/etc/resolv.conf`: les uit het incident op edge01.
 
 ## Controle
 
@@ -177,6 +177,6 @@ Zie [05 - SSH met sleutels](05-ssh-sleutels.md), stap 5 (tijdelijk wachtwoord me
 ## Valkuilen
 
 - Op media01 de prompt nakijken voor `docker compose`: alleen in de map `media01/`.
-- Op edge01 nooit de compose van media01 starten (is ons één keer overkomen; mislukte omdat 10.20.27.132 daar niet bestaat).
-- Na de installatie van media01 de som van alle VM's nakijken: samen maximaal 5 vCPU, ~10,5 GB RAM, 50 GB disk (PVE-01). Controleer ook het **werkelijke** RAM van de host (`free -h` op Proxmox): dat kan veranderen.
-- **Achtergebleven DHCP-client** (2026-12-08): `dhcpcd` van de installatie draaide nog, gaf een tweede adres `10.20.247.103` en herschreef `resolv.conf`. Opgelost met een herstart. Zie uitleg [04](04-edge01-netwerk-dns-tijd.md) en `docs/network/listeners.md`.
+- Op edge01 nooit de compose van media01 starten (is ons één keer overkomen. Mislukte omdat 10.20.27.132 daar niet bestaat).
+- Na de installatie van media01 de som van alle VM's nakijken: samen maximaal 5 vCPU, ~10,5 GB RAM, 50 GB disk (PVE-01). Controleer ook het werkelijke RAM van de host (`free -h` op Proxmox): dat kan veranderen.
+- Achtergebleven DHCP-client (2026-12-08): `dhcpcd` van de installatie draaide nog, gaf een tweede adres `10.20.247.103` en herschreef `resolv.conf`. Opgelost met een herstart. Zie uitleg [04](04-edge01-netwerk-dns-tijd.md) en `docs/network/listeners.md`.

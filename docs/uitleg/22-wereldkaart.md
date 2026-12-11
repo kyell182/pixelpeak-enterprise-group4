@@ -1,12 +1,12 @@
 # 22 - Wereldkaart van de labowereld (BlueMap)
 
-> **In het kort:** de Minecraft-wereld van game01 wordt met de hand gerenderd tot een statische webkaart (BlueMap CLI) en daarna door nginx geserveerd op `10.20.27.133:8080`. Alleen Traefik op edge01 mag die poort bereiken; gebruikers gaan via `map.pixelpeak.test` en forward auth. De renderer leest de wereld alleen-lezen en draait nooit samen met de server.
+> In het kort: de Minecraft-wereld van game01 wordt met de hand gerenderd tot een statische webkaart (BlueMap CLI) en daarna door nginx geserveerd op `10.20.27.133:8080`. Alleen Traefik op edge01 mag die poort bereiken; gebruikers gaan via `map.pixelpeak.test` en forward auth. De renderer leest de wereld alleen-lezen en draait nooit samen met de server.
 >
 > | | |
 > |---|---|
-> | **Voorkennis** | [17](17-minecraft.md), [18](18-rootless-docker.md), [19](19-traefik.md), [21](21-firewall.md) |
-> | **Kernbegrippen** | statische render, Compose-profiel, named volume, read-only mount, Linux-capability `DAC_READ_SEARCH`, fail-closed |
-> | **Tests** | MAP-01, MAP-02, MAP-03 |
+> | Voorkennis | [17](17-minecraft.md), [18](18-rootless-docker.md), [19](19-traefik.md), [21](21-firewall.md) |
+> | Kernbegrippen | statische render, Compose-profiel, named volume, read-only mount, Linux-capability `DAC_READ_SEARCH`, fail-closed |
+> | Tests | MAP-01, MAP-02, MAP-03 |
 
 ## Wat
 
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Hoe
 
-Alle Docker-commando's als `dockersvc` (uitleg 18): eerst `sudo machinectl shell dockersvc@` **alleen**, wachten op de prompt `dockersvc@game01:~$`, dan de rest. `git pull` doe je vooraf als je eigen account (`dockersvc` zit niet in de groep `pixelpeak`).
+Alle Docker-commando's als `dockersvc` (uitleg 18): eerst `sudo machinectl shell dockersvc@` alleen, wachten op de prompt `dockersvc@game01:~$`, dan de rest. `git pull` doe je vooraf als je eigen account (`dockersvc` zit niet in de groep `pixelpeak`).
 
 ### Stap 0 - Voorcontrole
 
@@ -54,7 +54,7 @@ docker compose exec minecraft du -sh /data/world
 
 ### Stap 1 - Renderer kiezen
 
-Minecraft 26.3 is nieuw; veel renderers kennen die versie (en de nieuwe mapstructuur `world/dimensions/...`) nog niet. **BlueMap** ondersteunt 26.x sinds versie 5.24, heeft een officiële CLI-image met vaste tags en maakt een statische webapp die elke webserver kan serveren. Keuze: `v5.31` (ADR-B1-09 in [plan-blok1.md](../plan-blok1.md)).
+Minecraft 26.3 is nieuw. Veel renderers kennen die versie (en de nieuwe mapstructuur `world/dimensions/...`) nog niet. BlueMap ondersteunt 26.x sinds versie 5.24, heeft een officiële CLI-image met vaste tags en maakt een statische webapp die elke webserver kan serveren. Keuze: `v5.31` (ADR-B1-09 in [plan-blok1.md](../plan-blok1.md)).
 
 ### Stap 2 - Configuratie in Git
 
@@ -94,10 +94,10 @@ Uittreksel `map-render`:
 
 | Onderdeel | Betekenis |
 | --- | --- |
-| `profiles: ["render"]` | de dienst start **niet** mee met `docker compose up -d`; alleen met `--profile render run` |
+| `profiles: ["render"]` | de dienst start niet mee met `docker compose up -d`; alleen met `--profile render run` |
 | `command: ["-g", "-r"]` | `-g` webapp in `web/` zetten, `-r` de kaart renderen; daarna stopt de container |
 | `-Xmx768m` | Java-heap onder de containerlimiet van 1 GB (rest voor Java zelf) |
-| `mc-data:/app/mc:ro` | hetzelfde volume als Minecraft, maar **alleen-lezen**: de renderer kan de wereld niet beschadigen |
+| `mc-data:/app/mc:ro` | hetzelfde volume als Minecraft, maar alleen-lezen: de renderer kan de wereld niet beschadigen |
 | `map-data` | cache, gedownloade client-jar, renderstatus (voor latere, snellere renders) |
 | `map-web` | uitvoer; `world-map` mount hetzelfde volume alleen-lezen |
 | `cap_drop: [ALL]` + `cap_add: [DAC_READ_SEARCH]` | geen enkele bijzondere recht, behalve mappen doorzoeken en bestanden lezen zonder leesrechten. Nodig omdat `/data` van Minecraft `drwxr-x---` (eigenaar uid 1000) is |
@@ -135,11 +135,11 @@ De route `map.pixelpeak.test` -> `http://10.20.27.133:8080` met middleware `prot
 
 ## Waarom
 
-- **Statisch en met de hand:** een live renderer (plugin of mod) is niet toegelaten op een vanilla server en kost permanent CPU en RAM. Een statische render draait alleen wanneer wij dat willen, nooit tijdens de performancetest of de verdediging.
-- **Wereld alleen-lezen:** de renderer heeft geen enkele reden om de wereld te wijzigen. `:ro` maakt dat technisch onmogelijk, ook bij een fout in BlueMap.
-- **Eén capability i.p.v. `user: 1000`:** met `DAC_READ_SEARCH` blijft de wereld ongewijzigd (geen `chmod`) en kan de renderer toch alleen lezen. Draaien als uid 1000 zou de kaartvolumes (eigenaar root) onbeschrijfbaar maken.
-- **nginx apart:** de webserver is klein (64 MB), alleen-lezen en kan het volume niet wijzigen. BlueMap's eigen webserver blijft uit, zodat er geen Java-proces altijd draait.
-- **Achter Traefik + forward auth:** de kaart toont de bouwwerken van de studio en is dus niet publiek (opdracht: alleen voor map-viewers).
+- Statisch en met de hand: een live renderer (plugin of mod) is niet toegelaten op een vanilla server en kost permanent CPU en RAM. Een statische render draait alleen wanneer wij dat willen, nooit tijdens de performancetest of de verdediging.
+- Wereld alleen-lezen: de renderer heeft geen enkele reden om de wereld te wijzigen. `:ro` maakt dat technisch onmogelijk, ook bij een fout in BlueMap.
+- Eén capability i.p.v. `user: 1000`: met `DAC_READ_SEARCH` blijft de wereld ongewijzigd (geen `chmod`) en kan de renderer toch alleen lezen. Draaien als uid 1000 zou de kaartvolumes (eigenaar root) onbeschrijfbaar maken.
+- nginx apart: de webserver is klein (64 MB), alleen-lezen en kan het volume niet wijzigen. BlueMap's eigen webserver blijft uit, zodat er geen Java-proces altijd draait.
+- Achter Traefik + forward auth: de kaart toont de bouwwerken van de studio en is dus niet publiek (opdracht: alleen voor map-viewers).
 
 ## Controle
 

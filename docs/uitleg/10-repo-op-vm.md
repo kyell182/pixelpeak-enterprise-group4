@@ -1,15 +1,15 @@
 # 10 - De repo op de VM's (deploy keys)
 
-> **In het kort:** elke VM leest onze private repo met een **read-only deploy key**. De repo staat in de gedeelde map `/opt`, zodat we allebei met ons eigen account kunnen bijwerken. Stap 1-3 (sleutel maken en in GitHub zetten) blijven geldig; stap 7 is onze huidige werkwijze, stap 4-6 de eerste.
+> In het kort: elke VM leest onze private repo met een read-only deploy key. De repo staat in de gedeelde map `/opt`, zodat we allebei met ons eigen account kunnen bijwerken. Stap 1-3 (sleutel maken en in GitHub zetten) blijven geldig; stap 7 is onze huidige werkwijze, stap 4-6 de eerste.
 >
 > | | |
 > |---|---|
-> | **Voorkennis** | [05](05-ssh-sleutels.md), [06](06-docker.md) |
-> | **Kernbegrippen** | deploy key (read-only), `~/.ssh/config`, groep `pixelpeak`, setgid, standaard-ACL, `core.sharedRepository`, `safe.directory` |
+> | Voorkennis | [05](05-ssh-sleutels.md), [06](06-docker.md) |
+> | Kernbegrippen | deploy key (read-only), `~/.ssh/config`, groep `pixelpeak`, setgid, standaard-ACL, `core.sharedRepository`, `safe.directory` |
 
 ## Wat
 
-Elke VM krijgt een kopie (clone) van de hele repo en gebruikt alleen zijn eigen map (`edge01/`, `media01/`, `game01/`). De VM's lezen de private repo met een **deploy key**: een SSH-sleutel per VM met alleen leesrechten.
+Elke VM krijgt een kopie (clone) van de hele repo en gebruikt alleen zijn eigen map (`edge01/`, `media01/`, `game01/`). De VM's lezen de private repo met een deploy key: een SSH-sleutel per VM met alleen leesrechten.
 
 ```
 beheer-pc  --git push-->  GitHub  --git pull-->  media01 (gebruikt media01/)
@@ -19,7 +19,7 @@ beheer-pc  --git push-->  GitHub  --git pull-->  media01 (gebruikt media01/)
 
 Bestanden worden alleen op de beheer-pc bewerkt. Op de VM wordt niets gewijzigd behalve `.env`.
 
-**Sinds 2026-12-08** staat de repo op elke VM in de gedeelde map `/opt/pixelpeak-enterprise-group4`, zodat elk teamlid met zijn eigen account kan bijwerken: zie [stap 7](#7-gedeelde-map-voor-het-team-opt---vanaf-2026-12-08). Stap 4-6 beschrijven de eerste werkwijze (repo in de thuismap).
+Sinds 2026-12-08 staat de repo op elke VM in de gedeelde map `/opt/pixelpeak-enterprise-group4`, zodat elk teamlid met zijn eigen account kan bijwerken: zie [stap 7](#7-gedeelde-map-voor-het-team-opt---vanaf-2026-12-08). Stap 4-6 beschrijven de eerste werkwijze (repo in de thuismap).
 
 ### Schema
 
@@ -33,13 +33,13 @@ flowchart LR
 
 ## Hoe
 
-Eenmalig per VM. Voorbeeld voor media01; voor andere VM's de naam aanpassen.
+Eenmalig per VM. Voorbeeld voor media01. Voor andere VM's de naam aanpassen.
 
 | Stap | Status |
 |---|---|
 | 1-3: git, deploy key maken, in GitHub zetten | geldig |
-| 4-6: config, clone en bijwerken in de **thuismap** | eerste werkwijze (2026-12-04), vervangen door stap 7 |
-| 7: gedeelde map `/opt` | **huidige werkwijze** (2026-12-08) op de drie VM's |
+| 4-6: config, clone en bijwerken in de thuismap | eerste werkwijze (2026-12-04), vervangen door stap 7 |
+| 7: gedeelde map `/opt` | huidige werkwijze (2026-12-08) op de drie VM's |
 
 ### 1. Git installeren
 
@@ -75,13 +75,13 @@ cat ~/.ssh/deploy_pixelpeak.pub
 | Onderdeel | Betekenis                                    |
 | --------- | -------------------------------------------- |
 | `cat`     | toon de inhoud van het bestand               |
-| `.pub`    | de **publieke** sleutel; die mag naar GitHub |
+| `.pub`    | de publieke sleutel; die mag naar GitHub |
 
-Op GitHub: repo -> **Settings -> Deploy keys -> Add deploy key**
+Op GitHub: repo -> Settings -> Deploy keys -> Add deploy key
 
 - Title: `media01`
 - Key: de uitvoer van hierboven
-- **Allow write access: uit**
+- Allow write access: uit
 
 ### 4. SSH vertellen welke sleutel bij GitHub hoort
 
@@ -165,7 +165,7 @@ sudo docker compose up -d
 
 ### 7. Gedeelde map voor het team (`/opt`) - vanaf 2026-12-08
 
-Stap 4-6 zetten de repo en de deploy key in de thuismap van één persoon. Dan kan alleen die persoon bijwerken: Ewoud kreeg op edge01 `Permission denied (publickey)`. Daarom staat de repo nu op elke VM in **`/opt/pixelpeak-enterprise-group4`**. Elk teamlid werkt met zijn **eigen account** via de groep `pixelpeak`; de deploy key hoort bij de **VM** en staat in `/etc/pixelpeak/deploy_key` (zelfde sleutel als in stap 2-3, in GitHub verandert niets).
+Stap 4-6 zetten de repo en de deploy key in de thuismap van één persoon. Dan kan alleen die persoon bijwerken: Ewoud kreeg op edge01 `Permission denied (publickey)`. Daarom staat de repo nu op elke VM in `/opt/pixelpeak-enterprise-group4`. Elk teamlid werkt met zijn eigen account via de groep `pixelpeak`. De deploy key hoort bij de VM en staat in `/etc/pixelpeak/deploy_key` (zelfde sleutel als in stap 2-3, in GitHub verandert niets).
 
 ```mermaid
 flowchart LR
@@ -198,7 +198,7 @@ sudo usermod -aG pixelpeak Ewoud
 | `groupadd pixelpeak` | maakt de teamgroep |
 | `usermod -aG pixelpeak ...` | voegt een teamlid toe (`-a` = erbij, `-G` = groep) |
 
-Daarna **uitloggen en opnieuw inloggen**: een nieuwe groep geldt pas in een nieuwe sessie. Controle: `id` toont `pixelpeak`.
+Daarna uitloggen en opnieuw inloggen: een nieuwe groep geldt pas in een nieuwe sessie. Controle: `id` toont `pixelpeak`.
 
 #### 7b. Gedeelde sleutel en map
 
@@ -218,7 +218,7 @@ sudo git config --system --add safe.directory /opt/pixelpeak-enterprise-group4
 | `setfacl -d -m g:pixelpeak:rwX` | standaard-ACL: nieuwe bestanden en mappen blijven groep-schrijfbaar, ongeacht de umask van wie pullt (`X` = uitvoeren alleen op mappen) |
 | `git config --system --add safe.directory` | Git weigert anders een repo die niet van de gebruiker is ("dubious ownership") |
 
-SSH aanvaardt de sleutel ondanks rechten `640`: de controle op "te open" rechten geldt alleen voor sleutels die van de gebruiker zelf zijn; deze is van root.
+SSH aanvaardt de sleutel ondanks rechten `640`: de controle op "te open" rechten geldt alleen voor sleutels die van de gebruiker zelf zijn. Deze is van root.
 
 #### 7c. Clonen (eigen account, zonder sudo)
 
@@ -250,15 +250,15 @@ sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-gro
 
 | Onderdeel | Betekenis |
 |---|---|
-| `git -C <map> pull` | bijwerken met je **eigen** account, **zonder** sudo (anders worden bestanden van root) |
+| `git -C <map> pull` | bijwerken met je eigen account, zonder sudo (anders worden bestanden van root) |
 | `machinectl shell dockersvc@ ...` | containers bijwerken via de rootless Docker (edge01, media01; uitleg [18](18-rootless-docker.md)); op game01: `cd ... && sudo docker compose up -d` |
 | `docker compose up -d` | alleen wat veranderd is, wordt opnieuw gemaakt |
 
 #### 7e. Containers overzetten (alleen media01)
 
-Uitgevoerd toen media01 nog rootful Docker draaide (vandaar `sudo docker`); sinds uitleg [18](18-rootless-docker.md) is het rootless.
+Uitgevoerd toen media01 nog rootful Docker draaide (vandaar `sudo docker`). Sinds uitleg [18](18-rootless-docker.md) is het rootless.
 
-Compose noemt het project naar de **map**: zowel de oude als de nieuwe map heet `media01`, dus de volumes (`media01_authentik-db`, `media01_jellyfin-config`, ...) blijven dezelfde.
+Compose noemt het project naar de map: zowel de oude als de nieuwe map heet `media01`, dus de volumes (`media01_authentik-db`, `media01_jellyfin-config`, ...) blijven dezelfde.
 
 ```mermaid
 flowchart LR
@@ -278,9 +278,9 @@ sudo docker volume ls
 | Onderdeel | Betekenis |
 |---|---|
 | `compose exec -T postgresql pg_dump ...` | back-up van de Authentik-database vooraf (`-T` = geen terminal, nodig om door te sturen) |
-| `\| gzip > ~/...sql.gz` | gecomprimeerd in de thuismap; bevat wachtwoord-hashes, **nooit in Git**, na controle verwijderen |
-| `docker compose down` | stopt en verwijdert de containers, **niet** de volumes |
-| `down -v` | zou ook de volumes wissen: **nooit** gebruiken bij een verhuis |
+| `\| gzip > ~/...sql.gz` | gecomprimeerd in de thuismap; bevat wachtwoord-hashes, nooit in Git, na controle verwijderen |
+| `docker compose down` | stopt en verwijdert de containers, niet de volumes |
+| `down -v` | zou ook de volumes wissen: nooit gebruiken bij een verhuis |
 | `docker compose up -d` | start dezelfde diensten vanuit de nieuwe map |
 | `docker volume ls` | moet dezelfde volumenamen tonen, geen nieuwe |
 
@@ -292,20 +292,20 @@ sudo docker volume ls
 | media01 | 2026-12-08 | clone OK, rechten/ACL OK, `.env` gekopieerd (root, 600, identiek); containers overgezet: `down` in de oude map (zonder `-v`), `up -d` in `/opt/.../media01`; dezelfde 4 volumes `media01_*`; alle 6 containers `healthy`; join-page `200`; mount join-page wijst naar `/opt/.../media01/join-page/site`. Pull als Ewoud OK (2026-12-08; eerste poging botste met een gelijktijdige pull van kyell: git stopte zonder iets te wijzigen) |
 | game01 | 2026-12-08 | clone OK (Ewoud); `drwxrwsr-x+ root pixelpeak`, `default:group:pixelpeak:rwx`; pull als Ewoud OK; `push --dry-run` geweigerd (read only). Oude clone + sleutel in /home/Ewoud: opruimen te bevestigen. Pull als kyell: te testen |
 
-Nog te doen na de verhuis (edge01 en media01): oude kopie `~/pixelpeak-enterprise-group4`, persoonlijke kopie van de deploy key (`~/.ssh/deploy_pixelpeak*`) en het `github.com`-blok in `~/.ssh/config` verwijderen; op media01 ook een eventuele database-back-up. Daarna `git -C /opt/pixelpeak-enterprise-group4 pull` opnieuw testen. Ewoud test pull met eigen account.
+Nog te doen na de verhuis (edge01 en media01): oude kopie `~/pixelpeak-enterprise-group4`, persoonlijke kopie van de deploy key (`~/.ssh/deploy_pixelpeak*`) en het `github.com`-blok in `~/.ssh/config` verwijderen. Op media01 ook een eventuele database-back-up. Daarna `git -C /opt/pixelpeak-enterprise-group4 pull` opnieuw testen. Ewoud test pull met eigen account.
 
 ## Waarom
 
-- **Hele repo, eigen map**: eenvoudig en overzichtelijk; elke VM heeft dezelfde versie van alles, maar start alleen zijn eigen `compose.yml`.
-- **Deploy key met alleen leesrechten**: wordt een VM gehackt, dan kan de aanvaller de repo niet aanpassen.
-- **Eén sleutel per VM**: de toegang van één VM kan ingetrokken worden zonder de andere te storen. GitHub laat een deploy key ook maar voor één repo toe. Sinds stap 7 hoort de sleutel bij de VM (`/etc/pixelpeak/deploy_key`), niet bij een persoon: geen tweede sleutel per teamlid nodig.
-- **Geen persoonlijke sleutel of token op de VM**: de VM heeft geen toegang tot onze andere repo's of ons GitHub-account.
-- **Secrets niet in Git**: `.env` wordt op de VM zelf gemaakt. Een clone bevat dus nooit wachtwoorden.
-- **Alles via Git**: precies zichtbaar welke config op een VM staat; goed voor reproduceerbaarheid en het procesdossier.
-- **Gedeelde map `/opt` (stap 7)**: met de repo in één thuismap kan het andere teamlid niet bijwerken. In `/opt` hoort ze bij geen enkele persoon.
-- **Eigen accounts + groep**: elke actie gebeurt onder de eigen naam (sudo-log); geen gedeeld account.
-- **Sleutel hoort bij de VM**: de deploy key geeft de VM leesrechten, niet een persoon; ze blijft werken als iemand vertrekt.
-- **setgid + standaard-ACL**: zonder deze twee maakt een `git pull` van de ene persoon bestanden die de andere niet kan overschrijven.
+- Hele repo, eigen map: eenvoudig en overzichtelijk. Elke VM heeft dezelfde versie van alles, maar start alleen zijn eigen `compose.yml`.
+- Deploy key met alleen leesrechten: wordt een VM gehackt, dan kan de aanvaller de repo niet aanpassen.
+- Eén sleutel per VM: de toegang van één VM kan ingetrokken worden zonder de andere te storen. GitHub laat een deploy key ook maar voor één repo toe. Sinds stap 7 hoort de sleutel bij de VM (`/etc/pixelpeak/deploy_key`), niet bij een persoon: geen tweede sleutel per teamlid nodig.
+- Geen persoonlijke sleutel of token op de VM: de VM heeft geen toegang tot onze andere repo's of ons GitHub-account.
+- Secrets niet in Git: `.env` wordt op de VM zelf gemaakt. Een clone bevat dus nooit wachtwoorden.
+- Alles via Git: precies zichtbaar welke config op een VM staat. Goed voor reproduceerbaarheid en het procesdossier.
+- Gedeelde map `/opt` (stap 7): met de repo in één thuismap kan het andere teamlid niet bijwerken. In `/opt` hoort ze bij geen enkele persoon.
+- Eigen accounts + groep: elke actie gebeurt onder de eigen naam (sudo-log). Geen gedeeld account.
+- Sleutel hoort bij de VM: de deploy key geeft de VM leesrechten, niet een persoon. Ze blijft werken als iemand vertrekt.
+- setgid + standaard-ACL: zonder deze twee maakt een `git pull` van de ene persoon bestanden die de andere niet kan overschrijven.
 
 ## Controle
 
@@ -321,11 +321,11 @@ Nog te doen na de verhuis (edge01 en media01): oude kopie `~/pixelpeak-enterpris
 
 ## Valkuilen
 
-- `Permission denied (publickey)` bij `ssh -T git@github.com`: meestal ontbreekt `~/.ssh/config`, waardoor SSH de deploy key niet gebruikt. Overkwam ons op edge01 (2026-12-04); opgelost door het bestand aan te maken met `cat > ~/.ssh/config <<'EOF' ... EOF`.
+- `Permission denied (publickey)` bij `ssh -T git@github.com`: meestal ontbreekt `~/.ssh/config`, waardoor SSH de deploy key niet gebruikt. Overkwam ons op edge01 (2026-12-04). Opgelost door het bestand aan te maken met `cat > ~/.ssh/config <<'EOF' ... EOF`.
 - Op de VM bestanden wijzigen en dan `git pull`: dan krijg je conflicten. Wijzigingen altijd op de beheer-pc doen.
-- Een deploy key **zonder** "Allow write access" kan niet pushen; dat is de bedoeling.
+- Een deploy key zonder "Allow write access" kan niet pushen. Dat is de bedoeling.
 - Bij het opruimen na de opdracht: de deploy keys op GitHub verwijderen.
 - Alleen een deel van de repo op een VM is mogelijk met `git sparse-checkout`, maar voor deze opdracht niet nodig.
 - Stap 7: na `usermod -aG` niet opnieuw ingelogd -> `Permission denied` op `/etc/pixelpeak/deploy_key`.
-- Stap 7: `git pull` met `sudo` -> bestanden worden van root. Altijd **zonder** sudo pullen.
-- Stap 7: het `.env`-commando geldt alleen voor media01; op edge01 bestaat `media01/.env` niet.
+- Stap 7: `git pull` met `sudo` -> bestanden worden van root. Altijd zonder sudo pullen.
+- Stap 7: het `.env`-commando geldt alleen voor media01. Op edge01 bestaat `media01/.env` niet.

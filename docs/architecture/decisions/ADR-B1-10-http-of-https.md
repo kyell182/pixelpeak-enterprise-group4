@@ -1,7 +1,7 @@
 # ADR-B1-10 - HTTP of HTTPS
 
-**Status:** Aanvaard (2026-12-08)
-**Auteur:** Ewoud (blok 1)
+Status: Aanvaard (2026-12-08)
+Auteur: Ewoud (blok 1)
 
 ## Context
 
@@ -17,7 +17,7 @@ Eerst HTTP, zoals in de workshops. TLS met een interne CA pas als bonus, wanneer
 
 ## Gevolgen
 
-- In het lab (school-VPN) is het verkeer tot Traefik onversleuteld; cookies zijn dan leesbaar voor wie het netwerk kan afluisteren (risico in het risicoregister).
+- In het lab (school-VPN) is het verkeer tot Traefik onversleuteld. Cookies zijn dan leesbaar voor wie het netwerk kan afluisteren (risico in het risicoregister).
 
 ## Meer info
 

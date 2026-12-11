@@ -1,8 +1,8 @@
 # game01
 
-VM voor de **Minecraft-server** van de playtesters en (fase 7) de backend van de **wereldkaart**. Alle diensten draaien als containers via `compose.yml` in deze map.
+VM voor de Minecraft-server van de playtesters en (fase 7) de backend van de wereldkaart. Alle diensten draaien als containers via `compose.yml` in deze map.
 
-> Deze map alleen gebruiken **op game01**. Controleer je prompt: `Ewoud@game01:/opt/pixelpeak-enterprise-group4/game01$`
+> Deze map alleen gebruiken op game01. Controleer je prompt: `Ewoud@game01:/opt/pixelpeak-enterprise-group4/game01$`
 
 ## De VM
 
@@ -22,7 +22,7 @@ VM voor de **Minecraft-server** van de playtesters en (fase 7) de backend van de
 | Minecraft 26.3 (vanilla) | `minecraft` | 10.20.27.133:25565 | rechtstreeks (lab); `mc.pixelpeak.test` via Tailscale (DNAT) | draait (2026-12-08), via Tailscale sinds 2026-12-11 |
 | Wereldkaart (nginx) | `world-map` | 10.20.27.133:8080 | `map.pixelpeak.test` via Traefik + forward auth | fase 7 |
 
-Minecraft gaat **niet** via Traefik (geen HTTP). RCON staat uit; poort 25575 bestaat niet.
+Minecraft gaat niet via Traefik (geen HTTP). RCON staat uit. Poort 25575 bestaat niet.
 
 ## Mappen en bestanden
 
@@ -41,7 +41,7 @@ Minecraft gaat **niet** via Traefik (geen HTTP). RCON staat uit; poort 25575 bes
 
 ## Dagelijks gebruik
 
-Docker draait **rootless** als `dockersvc` (uitleg 18). `git pull` als je eigen account, Docker-commando's als `dockersvc`:
+Docker draait rootless als `dockersvc` (uitleg 18). `git pull` als je eigen account, Docker-commando's als `dockersvc`:
 
 ```bash
 git -C /opt/pixelpeak-enterprise-group4 pull          # als jezelf, zonder sudo
@@ -78,4 +78,4 @@ Wereldkaart opnieuw renderen: zie [22 - Wereldkaart](../docs/uitleg/22-wereldkaa
 
 Alleen Java-profielnamen (3-16 tekens, geen spaties). Een Bedrock-/Xbox-gamertag werkt niet.
 
-**Nooit** `docker compose down -v`: `-v` wist het volume en dus de wereld.
+Nooit `docker compose down -v`: `-v` wist het volume en dus de wereld.

@@ -1,11 +1,11 @@
 # 01 - Git-repository
 
-> **In het kort:** we zetten de repo op volgens de mappenstructuur uit de opdracht (sectie 9). Lege mappen bewaren we met `.gitkeep`, secrets houden we buiten Git met `.gitignore`, en we werken altijd `add` -> `commit` -> `push`.
+> In het kort: we zetten de repo op volgens de mappenstructuur uit de opdracht (sectie 9). Lege mappen bewaren we met `.gitkeep`, secrets houden we buiten Git met `.gitignore`, en we werken altijd `add` -> `commit` -> `push`.
 >
 > | | |
 > |---|---|
-> | **Voorkennis** | geen: dit is het begin |
-> | **Kernbegrippen** | repository, commit, push, `.gitkeep`, `.gitignore`, `.env.example` |
+> | Voorkennis | geen: dit is het begin |
+> | Kernbegrippen | repository, commit, push, `.gitkeep`, `.gitignore`, `.env.example` |
 
 ## Wat
 
@@ -77,7 +77,7 @@ git log --oneline
 
 | Onderdeel           | Betekenis                                                                       |
 | ------------------- | ------------------------------------------------------------------------------- |
-| `git status`        | toon welke bestanden nieuw of gewijzigd zijn; `.env` mag hier **niet** in staan |
+| `git status`        | toon welke bestanden nieuw of gewijzigd zijn; `.env` mag hier niet in staan |
 | `git add docs`      | zet alles in de map `docs` klaar voor de volgende commit                        |
 | `git commit`        | sla de klaargezette wijzigingen op als één stap in de geschiedenis              |
 | `-m "..."`          | message: korte beschrijving van wat er veranderde                               |
@@ -86,9 +86,9 @@ git log --oneline
 
 ## Waarom
 
-- De opdracht vraagt Git **vanaf week 1**; de repo is het bewijs van ons proces.
-- Git bewaart geen lege mappen; het lege bestand `.gitkeep` zorgt dat de structuur toch zichtbaar is.
-- Secrets mogen nooit in Git (sectie 10). `.gitignore` voorkomt dat `.env` mee gaat; `.env.example` toont welke variabelen nodig zijn, zonder waarden.
+- De opdracht vraagt Git vanaf week 1. De repo is het bewijs van ons proces.
+- Git bewaart geen lege mappen. Het lege bestand `.gitkeep` zorgt dat de structuur toch zichtbaar is.
+- Secrets mogen nooit in Git (sectie 10). `.gitignore` voorkomt dat `.env` mee gaat. `.env.example` toont welke variabelen nodig zijn, zonder waarden.
 - Iedereen werkt met een eigen GitHub-account, zodat zichtbaar is wie wat bijdroeg.
 
 ## Valkuilen

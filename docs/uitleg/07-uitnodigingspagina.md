@@ -1,16 +1,16 @@
 # 07 - Uitnodigingspagina (join.pixelpeak.test)
 
-> **In het kort:** een statische webpagina in een nginx-container die uitlegt hoe een kandidaat-playtester toegang krijgt. We stelden de container veilig in (vaste versie, read-only, limieten, healthcheck) en tonen het verschil tussen een publieke **route** en een afgeschermde **backend**. Een uitnodigingslink hoort niet op een publieke pagina.
+> In het kort: een statische webpagina in een nginx-container die uitlegt hoe een kandidaat-playtester toegang krijgt. We stelden de container veilig in (vaste versie, read-only, limieten, healthcheck) en tonen het verschil tussen een publieke route en een afgeschermde backend. Een uitnodigingslink hoort niet op een publieke pagina.
 >
 > | | |
 > |---|---|
-> | **Voorkennis** | [06](06-docker.md), [10](10-repo-op-vm.md), [18](18-rootless-docker.md) voor de Docker-commando's |
-> | **Kernbegrippen** | statische site, bind mount `:ro`, `read_only`, `tmpfs`, healthcheck, `server_tokens` |
-> | **Tests** | WEB-01, WEB-02, FAIL-01 (pagina blijft werken zonder Authentik) |
+> | Voorkennis | [06](06-docker.md), [10](10-repo-op-vm.md), [18](18-rootless-docker.md) voor de Docker-commando's |
+> | Kernbegrippen | statische site, bind mount `:ro`, `read_only`, `tmpfs`, healthcheck, `server_tokens` |
+> | Tests | WEB-01, WEB-02, FAIL-01 (pagina blijft werken zonder Authentik) |
 
 ## Wat
 
-Een statische pagina (HTML + CSS) die uitlegt hoe een kandidaat-playtester toegang krijgt. Ze draait op **media01** in een nginx-container en is bereikbaar via Traefik op edge01, zonder login.
+Een statische pagina (HTML + CSS) die uitlegt hoe een kandidaat-playtester toegang krijgt. Ze draait op media01 in een nginx-container en is bereikbaar via Traefik op edge01, zonder login.
 
 | Bestand | Inhoud |
 |---|---|
@@ -29,7 +29,7 @@ flowchart LR
 
 ### Van kandidaat tot account
 
-De pagina zelf registreert niemand. Ze vertelt **bij wie** je een uitnodiging vraagt; de uitnodiging zelf komt persoonlijk (uitleg [13](13-authentik-enrollment.md)).
+De pagina zelf registreert niemand. Ze vertelt bij wie je een uitnodiging vraagt. De uitnodiging zelf komt persoonlijk (uitleg [13](13-authentik-enrollment.md)).
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ flowchart LR
 
 | Regel | Betekenis |
 |---|---|
-| `image: nginx:1.28-alpine` | webserver nginx, **vaste versie** (geen `latest`), op het kleine Alpine Linux |
+| `image: nginx:1.28-alpine` | webserver nginx, vaste versie (geen `latest`), op het kleine Alpine Linux |
 | `container_name: join-page` | vaste naam, handig in logs en commando's |
 | `restart: unless-stopped` | herstart na een crash of reboot, tenzij wij hem stopten |
 | `ports: "10.20.27.132:8081:80"` | `<IP van media01>:<poort op de VM>:<poort in de container>`; alleen op het labadres |
@@ -74,13 +74,13 @@ sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-gro
 | `docker compose up -d join-page` | maak of vernieuw alleen deze dienst, op de achtergrond (`-d`) |
 | `docker compose ps join-page` | status; na even moet `healthy` staan |
 
-**Alleen HTML of CSS gewijzigd?** Dan volstaat `git pull`: de map `site/` is gekoppeld, nginx toont meteen de nieuwe versie. Herlaad de browser met `Ctrl+F5`. Een **nieuwe mount** (zoals `security.conf`) vraagt wel `docker compose up -d join-page`.
+Alleen HTML of CSS gewijzigd? Dan volstaat `git pull`: de map `site/` is gekoppeld, nginx toont meteen de nieuwe versie. Herlaad de browser met `Ctrl+F5`. Een nieuwe mount (zoals `security.conf`) vraagt wel `docker compose up -d join-page`.
 
 ### 3. Contactsectie
 
 Onderaan `index.html` staat de sectie `Contact` (anker `#contact`) met `it@pixelpeak.test`. Stap 1 van "Hoe krijg je toegang?" linkt ernaar.
 
-- `.test` is gereserveerd (RFC 2606): het adres kan nooit bij een vreemde mailbox uitkomen. Het labo heeft geen mailserver; het toont hoe het in productie zou werken.
+- `.test` is gereserveerd (RFC 2606): het adres kan nooit bij een vreemde mailbox uitkomen. Het labo heeft geen mailserver. Het toont hoe het in productie zou werken.
 - De zin "het IT-team vraagt nooit naar je wachtwoord of authenticator-code" is een kleine maatregel tegen phishing.
 
 ### 4. nginx-versie verbergen
@@ -98,12 +98,12 @@ curl -sI http://10.20.27.132:8081 | grep -i '^server'
 
 ## Waarom
 
-- **Statisch, zonder formulier of database** (sectie 6.7): niets om aan te vallen, geen persoonsgegevens, geen secrets.
-- **Geen uitnodigingslink op de pagina**: een publieke link laat iedereen registreren. Uitnodigingen zijn persoonlijk en eenmalig.
-- **Draait op media01, niet op edge01**: toont het verschil tussen een publieke **route** (Traefik) en een afgeschermde **backend** (WEB-02).
-- **Poort alleen op het labadres + firewall**: eindgebruikers mogen de backend niet rechtstreeks bereiken, alleen edge01.
-- **Vaste versie, limieten, read-only, healthcheck**: kwaliteitsregels uit sectie 6.2.
-- **Blijft werken als Authentik uitvalt** (FAIL-01): de pagina heeft Authentik niet nodig.
+- Statisch, zonder formulier of database (sectie 6.7): niets om aan te vallen, geen persoonsgegevens, geen secrets.
+- Geen uitnodigingslink op de pagina: een publieke link laat iedereen registreren. Uitnodigingen zijn persoonlijk en eenmalig.
+- Draait op media01, niet op edge01: toont het verschil tussen een publieke route (Traefik) en een afgeschermde backend (WEB-02).
+- Poort alleen op het labadres + firewall: eindgebruikers mogen de backend niet rechtstreeks bereiken, alleen edge01.
+- Vaste versie, limieten, read-only, healthcheck: kwaliteitsregels uit sectie 6.2.
+- Blijft werken als Authentik uitvalt (FAIL-01): de pagina heeft Authentik niet nodig.
 
 ## Controle
 
@@ -119,6 +119,6 @@ curl -sI http://10.20.27.132:8081 | grep -i '^server'
 
 ## Valkuilen
 
-- **Rootful Docker omzeilt de host-firewall** voor gepubliceerde poorten (`DOCKER-USER`-keten). Sinds media01 rootless draait, geldt de gewone firewall wel (uitleg [18](18-rootless-docker.md)).
-- **HTML gewijzigd maar niets te zien?** Browsercache: `Ctrl+F5`.
-- **`favicon.ico` geeft 404** in de logs: de pagina heeft geen icoontje. Onschuldig.
+- Rootful Docker omzeilt de host-firewall voor gepubliceerde poorten (`DOCKER-USER`-keten). Sinds media01 rootless draait, geldt de gewone firewall wel (uitleg [18](18-rootless-docker.md)).
+- HTML gewijzigd maar niets te zien? Browsercache: `Ctrl+F5`.
+- `favicon.ico` geeft 404 in de logs: de pagina heeft geen icoontje. Onschuldig.

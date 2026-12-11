@@ -1,6 +1,6 @@
 # Overzicht van de architectuur
 
-PixelPeak draait op **drie Debian-VM's** in één Proxmox-host. **edge01** is de enige ingang voor web en DNS; **media01** en **game01** zijn backends die alleen edge01 (en de Minecraft-spelers) binnenlaten. Wie binnen mag, beslissen telkens **meerdere lagen**: netwerk, proxy, identiteit en de app zelf.
+Dit is een overzicht van hoe onze opstelling in elkaar zit. We hebben drie Debian-VM's op één Proxmox-host. Al het webverkeer en DNS komt binnen op edge01. media01 en game01 zijn de backends: die laten alleen edge01 binnen, plus de Minecraft-spelers op game01. Of iemand ergens bij mag, wordt op meerdere plaatsen gecontroleerd: in het netwerk, in de proxy, in Authentik en in de app zelf.
 
 Laatst bijgewerkt: 2026-12-11
 
@@ -42,7 +42,7 @@ flowchart TB
     A --- PG
 ```
 
-Elke VM heeft **host-firewall** (nftables, `policy drop`), **rootless Docker** (dienstaccount `dockersvc`), **SSH alleen met sleutels** en de **QEMU guest agent** met ballooning.
+Elke VM heeft host-firewall (nftables, `policy drop`), rootless Docker (dienstaccount `dockersvc`), SSH alleen met sleutels en de QEMU guest agent met ballooning.
 
 ## Diensten en wie erin mag
 
@@ -51,15 +51,15 @@ Elke VM heeft **host-firewall** (nftables, `policy drop`), **rootless Docker** (
 | `join.pixelpeak.test` | uitnodigingspagina | media01 | iedereen | geen login nodig (statisch) |
 | `auth.pixelpeak.test` | Authentik | media01 | iedereen kan inloggen; registreren alleen met een uitnodiging | Authentik (flows) |
 | `jellyfin.pixelpeak.test` | Jellyfin | media01 | `pp-media-users` | OIDC: Authentik + groepsbinding |
-| `admin.pixelpeak.test` | adminapp | media01 | `pp-it-admins` **met TOTP** | forward auth: Traefik vraagt Authentik |
+| `admin.pixelpeak.test` | adminapp | media01 | `pp-it-admins` met TOTP | forward auth: Traefik vraagt Authentik |
 | `map.pixelpeak.test` | wereldkaart | game01 | `pp-map-viewers`, `pp-it-admins` | forward auth |
-| `traefik.pixelpeak.test` | Traefik-dashboard | edge01 | `pp-it-admins` **met TOTP** | forward auth |
+| `traefik.pixelpeak.test` | Traefik-dashboard | edge01 | `pp-it-admins` met TOTP | forward auth |
 | Minecraft TCP/25565 | Minecraft | game01 | spelers op de whitelist (extern: ook `group:minecraft` in Tailscale) | Tailscale-policy + whitelist |
 | SSH TCP/22 | beheer | alle VM's | kyell, Ewoud, docent | firewall + sleutels (extern: `group:it-admins`) |
 
-## Verdediging in lagen
+## Beveiliging in lagen
 
-Een geslaagde stap in één laag geeft **nooit** automatisch toegang tot alles.
+We wilden niet dat één laag genoeg is om overal binnen te raken. Daarom controleren we op vier plaatsen:
 
 | Laag | Wat | Voorbeeld |
 |---|---|---|
@@ -68,14 +68,14 @@ Een geslaagde stap in één laag geeft **nooit** automatisch toegang tot alles.
 | 3. Identiteit | Authentik: groepen, uitnodigingen, TOTP | `test-media` komt niet in de adminapp (IAM-01) |
 | 4. Applicatie | rechten in de dienst zelf | Jellyfin: alleen bibliotheek Films; Minecraft: whitelist |
 
-Valt Authentik uit, dan gaan de beschermde diensten **dicht** (fail-closed, FAIL-01), en blijft de uitnodigingspagina werken.
+Als Authentik uitvalt, gaan de beschermde diensten dicht (fail-closed, getest in FAIL-01). De uitnodigingspagina blijft wel werken.
 
-## Twee manieren om met Authentik in te loggen
+## Twee manieren om in te loggen via Authentik
 
 | | OIDC (Jellyfin) | Forward auth (admin, kaart, dashboard) |
 |---|---|---|
 | Wie vraagt de login? | de app zelf, via een plugin | Traefik, vóór de app iets ziet |
-| Wat krijgt de app? | een token, daarna een **eigen** sessie | headers `X-Authentik-Username`, `-Groups` bij elke aanvraag |
+| Wat krijgt de app? | een token, daarna een eigen sessie | headers `X-Authentik-Username`, `-Groups` bij elke aanvraag |
 | Authentik uit? | open sessies werken verder, nieuwe logins niet | alles meteen dicht |
 | Uitleg | [08](../uitleg/08-jellyfin.md) | [15](../uitleg/15-adminapp.md) |
 

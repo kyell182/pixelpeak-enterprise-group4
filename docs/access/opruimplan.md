@@ -2,7 +2,7 @@
 
 Wat na de opdracht verwijderd of ingetrokken wordt, door wie, en hoe je controleert dat het weg is. De opdracht vraagt dit expliciet voor Tailscale-nodes, testdevices en tijdelijke rechten (sectie 6.4).
 
-**Pas uitvoeren na de verdediging en na bevestiging van de docent.** Tot dan blijven test- en docentaccounts nodig voor tests en demo.
+Pas uitvoeren na de verdediging en na bevestiging van de docent. Tot dan blijven test- en docentaccounts nodig voor tests en demo.
 
 ```mermaid
 flowchart TD

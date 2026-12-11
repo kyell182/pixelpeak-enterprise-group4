@@ -1,7 +1,7 @@
 # ADR-B1-03 - Traefik: één entrypoint, Tailscale via DNAT
 
-**Status:** Aanvaard, gewijzigd (2026-12-11)
-**Auteur:** Ewoud (blok 1)
+Status: Aanvaard, gewijzigd (2026-12-11)
+Auteur: Ewoud (blok 1)
 
 ## Context
 
@@ -9,7 +9,7 @@ Traefik op edge01 moet bereikbaar zijn vanaf het labnet én het tailnet. Oorspro
 
 ## Beslissing
 
-Eén entrypoint (`web-lan`, `:80`), gepubliceerd alleen op `10.20.27.131`. Verkeer dat op `tailscale0` binnenkomt voor 80 en 53, stuurt de firewall met **DNAT** naar het labadres (`chain prerouting`, `type nat`). Hetzelfde voor Minecraft op game01 (25565). Het bronadres (`100.x`) blijft bewaard: de accesslog toont de weg, en de CoreDNS-view werkt.
+Eén entrypoint (`web-lan`, `:80`), gepubliceerd alleen op `10.20.27.131`. Verkeer dat op `tailscale0` binnenkomt voor 80 en 53, stuurt de firewall met DNAT naar het labadres (`chain prerouting`, `type nat`). Hetzelfde voor Minecraft op game01 (25565). Het bronadres (`100.x`) blijft bewaard: de accesslog toont de weg, en de CoreDNS-view werkt.
 
 ## Alternatieven
 

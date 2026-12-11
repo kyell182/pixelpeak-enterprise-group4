@@ -1,7 +1,7 @@
 # ADR-B1-01 - Firewalltool: nftables met eigen tabel
 
-**Status:** Aanvaard (2026-12-10)
-**Auteur:** Ewoud (blok 1)
+Status: Aanvaard (2026-12-10)
+Auteur: Ewoud (blok 1)
 
 ## Context
 
@@ -9,7 +9,7 @@ De drie VM's staan in hetzelfde labnet `10.20.0.0/16` zonder router of VLAN ertu
 
 ## Beslissing
 
-Op elke VM een host-firewall met **nftables**, in één eigen tabel `inet pixelpeak` (`policy drop` op `input` en `forward`). Het bestand `<vm>/firewall/nftables.conf` staat in Git en wordt blijvend als `/etc/nftables.conf`. Het bestand begint met `table` + `delete table` + definitie: atomisch en herhaalbaar, zonder `flush ruleset`. Laden altijd met een vangnet (`systemd-run --on-active=300 ... nft delete table inet pixelpeak`).
+Op elke VM een host-firewall met nftables, in één eigen tabel `inet pixelpeak` (`policy drop` op `input` en `forward`). Het bestand `<vm>/firewall/nftables.conf` staat in Git en wordt blijvend als `/etc/nftables.conf`. Het bestand begint met `table` + `delete table` + definitie: atomisch en herhaalbaar, zonder `flush ruleset`. Laden altijd met een vangnet (`systemd-run --on-active=300 ... nft delete table inet pixelpeak`).
 
 ## Alternatieven
 
@@ -18,7 +18,7 @@ Op elke VM een host-firewall met **nftables**, in één eigen tabel `inet pixelp
 
 ## Gevolgen
 
-- Een vergeten poort is standaard dicht; openzetten is een bewuste wijziging in Git.
+- Een vergeten poort is standaard dicht. Openzetten is een bewuste wijziging in Git.
 - Nooit `systemctl stop/restart nftables` (Debian voert dan `flush ruleset` uit).
 - Tailscale-tabellen (`ip filter`, `ip nat`, ...) bestaan naast de onze.
 

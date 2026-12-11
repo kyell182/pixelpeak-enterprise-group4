@@ -1,7 +1,7 @@
 # ADR-B1-09 - Wereldkaart: statische render met BlueMap CLI
 
-**Status:** Aanvaard (2026-12-10)
-**Auteur:** Ewoud (blok 1)
+Status: Aanvaard (2026-12-10)
+Auteur: Ewoud (blok 1)
 
 ## Context
 
@@ -9,7 +9,7 @@ Een kaart van de labowereld, achter login. Een live renderer (plugin of mod) is 
 
 ## Beslissing
 
-**BlueMap CLI `v5.31`** (ondersteunt 26.x) als Compose-dienst `map-render` met profiel `render`, alleen met de hand (`docker compose --profile render run --rm map-render`), terwijl Minecraft stilstaat. Wereld alleen-lezen gemount, `cap_drop ALL` + `DAC_READ_SEARCH`. nginx (`world-map`, read-only, 64 MB) serveert de uitvoer op `10.20.27.133:8080`, alleen voor edge01.
+BlueMap CLI `v5.31` (ondersteunt 26.x) als Compose-dienst `map-render` met profiel `render`, alleen met de hand (`docker compose --profile render run --rm map-render`), terwijl Minecraft stilstaat. Wereld alleen-lezen gemount, `cap_drop ALL` + `DAC_READ_SEARCH`. nginx (`world-map`, read-only, 64 MB) serveert de uitvoer op `10.20.27.133:8080`, alleen voor edge01.
 
 ## Alternatieven
 

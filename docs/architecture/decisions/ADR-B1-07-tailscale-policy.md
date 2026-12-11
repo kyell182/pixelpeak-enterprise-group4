@@ -1,7 +1,7 @@
 # ADR-B1-07 - Tailscale-policy met tags en grants
 
-**Status:** Aanvaard (2026-12-11)
-**Auteur:** Ewoud (blok 1)
+Status: Aanvaard (2026-12-11)
+Auteur: Ewoud (blok 1)
 
 ## Context
 
@@ -9,7 +9,7 @@ Externe gebruikers (playtesters, docent, team) moeten de diensten bereiken zonde
 
 ## Beslissing
 
-Eén project-tailnet, beheerd door Ewoud (gratis plan, projectaccount). VM's als getagde machines (`tag:edge`, `tag:media`, `tag:game`). Grants: `autogroup:member` -> edge 80, 53; `group:minecraft` -> game 25565; `group:it-admins` -> alle tags 22. Ingebouwde `tests` (accept en deny). Geen subnetrouter, geen exit node. Tweede laag: firewallregels op `tailscale0`.
+Eén project-tailnet, beheerd door Ewoud (gratis plan, projectaccount). VM's als getagde machines (`tag:edge`, `tag:media`, `tag:game`). Grants: `autogroup:member` -> edge 80, 53. `group:minecraft` -> game 25565. `group:it-admins` -> alle tags 22. Ingebouwde `tests` (accept en deny). Geen subnetrouter, geen exit node. Tweede laag: firewallregels op `tailscale0`.
 
 ## Alternatieven
 

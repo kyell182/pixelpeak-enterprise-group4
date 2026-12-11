@@ -1,8 +1,8 @@
 # Identity- en toegangsmatrix
 
-Wie mag wat, **welk onderdeel** dwingt het af (enforcement point) en **welke test** het bewijst.
+Wie mag wat, welk onderdeel dwingt het af (enforcement point) en welke test het bewijst.
 
-Laatst bijgewerkt: 2026-12-05. Status: **gebouwd** = getest en werkend; **gepland** = nog te bouwen of te testen.
+Laatst bijgewerkt: 2026-12-05. Status: gebouwd = getest en werkend. Gepland = nog te bouwen of te testen.
 
 ## Lagen
 
@@ -37,24 +37,24 @@ flowchart LR
 
 | Dienst                                   | anoniem                        | pending         | playtesters | map-viewers | media-users | it-admins                                 | Enforcement point                                       | Test                         | Status                                   |
 | ---------------------------------------- | ------------------------------ | --------------- | ----------- | ----------- | ----------- | ----------------------------------------- | ------------------------------------------------------- | ---------------------------- | ---------------------------------------- |
-| Uitnodigingspagina `join.pixelpeak.test` | ✅                              | ✅               | ✅           | ✅           | ✅           | ✅                                         | geen login (statisch); Traefik                          | WEB-01                       | draait op media01; Traefik-route gepland |
-| Registratie `pp-enrollment`              | alleen met geldige uitnodiging | ❌ (al ingelogd) | ❌           | ❌           | ❌           | ❌                                         | Authentik: invitation stage + `require_unauthenticated` | IAM-03, IAM-04               | **gebouwd**                              |
-| Authentik gebruikersdashboard            | ❌                              | ✅ (geen apps)   | ✅           | ✅           | ✅           | ✅                                         | Authentik login                                         | IAM-05                       | **gebouwd**                              |
-| Authentik beheer                         | ❌                              | ❌               | ❌           | ❌           | ❌           | ✅                                         | Authentik superuser (`pp-it-admins`)                    | SEC-02                       | **gebouwd**                              |
-| Jellyfin `jellyfin.pixelpeak.test`       | ❌                              | ❌               | ❌           | ❌           | ✅           | ❌ (tenzij ook media-user)                 | Authentik OIDC + group binding                          | JEL-01, JEL-02, VPN-04       | JEL-01/02 PASS (2026-12-08); VPN-04 volgt |
-| Adminapp `admin.pixelpeak.test`          | ❌                              | ❌               | ❌           | ❌           | ❌           | ✅ + TOTP                                  | Traefik forward auth + Authentik groep + MFA            | IAM-01, IAM-02               | IAM-01 en IAM-02 PASS (2026-12-09; rechtstreeks :8082 dicht 2026-12-11) |
-| Wereldkaart `map.pixelpeak.test`         | ❌                              | ❌               | ❌           | ✅           | ❌           | ✅ (gemotiveerd)                           | Traefik forward auth + Authentik groep                  | MAP-01, MAP-02, MAP-03       | PASS (2026-12-11)                        |
-| Minecraft TCP/25565 (via Tailscale)      | ❌                              | ❌               | ✅*          | ❌           | ❌           | ❌                                         | Tailscale-groep + whitelist (**niet** Authentik)        | VPN-02, VPN-03, MC-01, MC-02 | gepland (blok 1)                         |
-| SSH naar de VM's                         | ❌                              | ❌               | ❌           | ❌           | ❌           | alleen teamleden/docent met Linux-account | Linux-account + SSH-sleutel (**niet** Authentik)        | MGT-01, VPN-04               | **gebouwd** (edge01, media01)            |
+| Uitnodigingspagina `join.pixelpeak.test` | ja                              | ja               | ja           | ja           | ja           | ja                                         | geen login (statisch); Traefik                          | WEB-01                       | draait op media01; Traefik-route gepland |
+| Registratie `pp-enrollment`              | alleen met geldige uitnodiging | nee (al ingelogd) | nee           | nee           | nee           | nee                                         | Authentik: invitation stage + `require_unauthenticated` | IAM-03, IAM-04               | gebouwd                              |
+| Authentik gebruikersdashboard            | nee                              | ja (geen apps)   | ja           | ja           | ja           | ja                                         | Authentik login                                         | IAM-05                       | gebouwd                              |
+| Authentik beheer                         | nee                              | nee               | nee           | nee           | nee           | ja                                         | Authentik superuser (`pp-it-admins`)                    | SEC-02                       | gebouwd                              |
+| Jellyfin `jellyfin.pixelpeak.test`       | nee                              | nee               | nee           | nee           | ja           | nee (tenzij ook media-user)                 | Authentik OIDC + group binding                          | JEL-01, JEL-02, VPN-04       | JEL-01/02 PASS (2026-12-08); VPN-04 volgt |
+| Adminapp `admin.pixelpeak.test`          | nee                              | nee               | nee           | nee           | nee           | + TOTP                                  | Traefik forward auth + Authentik groep + MFA            | IAM-01, IAM-02               | IAM-01 en IAM-02 PASS (2026-12-09; rechtstreeks :8082 dicht 2026-12-11) |
+| Wereldkaart `map.pixelpeak.test`         | nee                              | nee               | nee           | ja           | nee           | ja (gemotiveerd)                           | Traefik forward auth + Authentik groep                  | MAP-01, MAP-02, MAP-03       | PASS (2026-12-11)                        |
+| Minecraft TCP/25565 (via Tailscale)      | nee                              | nee               | ja*          | nee           | nee           | nee                                         | Tailscale-groep + whitelist (niet Authentik)        | VPN-02, VPN-03, MC-01, MC-02 | gepland (blok 1)                         |
+| SSH naar de VM's                         | nee                              | nee               | nee           | nee           | nee           | alleen teamleden/docent met Linux-account | Linux-account + SSH-sleutel (niet Authentik)        | MGT-01, VPN-04               | gebouwd (edge01, media01)            |
 
-\* Lidmaatschap van `pp-playtesters` geeft op zich **geen** Minecraft-toegang: de Tailscale Minecraft-groep en de whitelist worden apart toegekend.
+\* Lidmaatschap van `pp-playtesters` geeft op zich geen Minecraft-toegang: de Tailscale Minecraft-groep en de whitelist worden apart toegekend.
 
 ## Regels
 
-- **Deny by omission**: wie niet uitdrukkelijk toegelaten is, wordt geweigerd.
-- **Eén groep = één recht**: `pp-playtesters` geeft geen Jellyfin of kaart; `pp-media-users` geen kaart; enz. Testgebruikers zitten elk in precies één groep om dat te bewijzen.
-- **Identity-headers alleen van Traefik**: backends (adminapp, kaart) zijn niet rechtstreeks bereikbaar; Authentik vertrouwt `X-Forwarded-*` alleen van `10.20.27.131`.
-- **Fail-closed**: valt Authentik of de outpost uit, dan gaan Jellyfin-login, adminapp en kaart dicht; de uitnodigingspagina blijft werken (FAIL-01, PASS 2026-12-11: admin/map/traefik `500`, join `200`). Een al open Jellyfin-sessie blijft werken; nieuwe logins niet.
+- Deny by omission: wie niet uitdrukkelijk toegelaten is, wordt geweigerd.
+- Eén groep = één recht: `pp-playtesters` geeft geen Jellyfin of kaart. `pp-media-users` geen kaart. Enz. Testgebruikers zitten elk in precies één groep om dat te bewijzen.
+- Identity-headers alleen van Traefik: backends (adminapp, kaart) zijn niet rechtstreeks bereikbaar. Authentik vertrouwt `X-Forwarded-*` alleen van `10.20.27.131`.
+- Fail-closed: valt Authentik of de outpost uit, dan gaan Jellyfin-login, adminapp en kaart dicht. De uitnodigingspagina blijft werken (FAIL-01, PASS 2026-12-11: admin/map/traefik `500`, join `200`). Een al open Jellyfin-sessie blijft werken. Nieuwe logins niet.
 
 ## Verwijzingen
 

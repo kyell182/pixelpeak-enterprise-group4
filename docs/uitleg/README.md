@@ -1,6 +1,6 @@
 # Uitleg: hoe en waarom
 
-Deze map legt per stap uit **wat** we gebouwd hebben, **hoe** (de commando's, met uitleg per onderdeel) en **waarom** (de reden of de eis uit de opdracht). Ze dient om elkaars werk te begrijpen, stappen te herhalen op een andere VM en als voorbereiding op de verdediging.
+In deze map leggen we per stap uit wat we gebouwd hebben, met welke commando's (en wat elk onderdeel doet) en waarom we het zo gedaan hebben. We gebruiken dit om elkaars werk te begrijpen, om stappen opnieuw te doen op een andere VM en om ons voor te bereiden op de verdediging.
 
 Laatst bijgewerkt: 2026-12-08.
 
@@ -81,23 +81,23 @@ flowchart TB
 
 | Deel            | Wat je er vindt                                                            |
 | --------------- | -------------------------------------------------------------------------- |
-| **In het kort** | wat we bouwden en waarom, voorkennis, kernbegrippen en bijhorende tests                |
-| **Wat**         | wat er gebouwd wordt, met een schema                                       |
-| **Hoe**         | de stappen in volgorde; bij elk commando een tabel *Onderdeel / Betekenis* |
-| **Waarom**      | de reden of de eis uit de opdracht                                         |
-| **Controle**    | hoe je nagaat dat het werkt, met de resultaten en datum                    |
-| **Valkuilen**   | wat misliep of kan mislopen, en hoe je het oplost                          |
+| In het kort | wat we bouwden en waarom, voorkennis, kernbegrippen en bijhorende tests                |
+| Wat         | wat er gebouwd wordt, met een schema                                       |
+| Hoe         | de stappen in volgorde; bij elk commando een tabel *Onderdeel / Betekenis* |
+| Waarom      | de reden of de eis uit de opdracht                                         |
+| Controle    | hoe je nagaat dat het werkt, met de resultaten en datum                    |
+| Valkuilen   | wat misliep of kan mislopen, en hoe je het oplost                          |
 
 ## Docker-commando's: let op welke VM
 
 | VM                      | Docker                                     | Hoe je een Docker-commando uitvoert                                                                                                                                                                         |
 | ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| edge01, media01, game01 | **rootless** (sinds 2026-12-08, uitleg 18) | `sudo machinectl shell dockersvc@`, dan `docker compose ...` zonder sudo; of in één regel: `sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/<vm> && docker compose ps'` |
+| edge01, media01, game01 | rootless (sinds 2026-12-08, uitleg 18) | `sudo machinectl shell dockersvc@`, dan `docker compose ...` zonder sudo; of in één regel: `sudo machinectl shell dockersvc@ /bin/bash -lc 'cd /opt/pixelpeak-enterprise-group4/<vm> && docker compose ps'` |
 
-Uitleg die vóór 2026-12-08 geschreven is, toont soms nog `sudo docker`; zo werd het toen uitgevoerd. Op alle drie de VM's gebruik je nu de rootless vorm.
+Uitleg die vóór 2026-12-08 geschreven is, toont soms nog `sudo docker`. Zo werd het toen uitgevoerd. Op alle drie de VM's gebruik je nu de rootless vorm.
 
 ## Regels voor deze map
 
 - nooit wachtwoorden, sleutels, tokens, client secrets of uitnodigingslinks;
 - commando's mogen, uitvoer met gevoelige gegevens niet;
-- elke nieuwe stap krijgt een nieuw nummer en een regel in de tabel; kijk eerst welk nummer vrij is (`git pull`).
+- elke nieuwe stap krijgt een nieuw nummer en een regel in de tabel. Kijk eerst welk nummer vrij is (`git pull`).

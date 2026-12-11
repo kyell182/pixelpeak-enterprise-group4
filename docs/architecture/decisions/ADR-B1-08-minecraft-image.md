@@ -1,7 +1,7 @@
 # ADR-B1-08 - Minecraft-server: itzg-image met vaste versies
 
-**Status:** Aanvaard (2026-12-08)
-**Auteur:** Ewoud (blok 1)
+Status: Aanvaard (2026-12-08)
+Auteur: Ewoud (blok 1)
 
 ## Context
 

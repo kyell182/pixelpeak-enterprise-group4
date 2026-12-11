@@ -1,11 +1,11 @@
 # 16 - game01: VM, Debian en baseline
 
-> **In het kort:** onze derde VM, game01, met dezelfde baseline als edge01 en media01. Hier staan ook de verschillen in resources, het DNS-probleem na de eerste herstart en de negatieve test van de deploy key.
+> In het kort: onze derde VM, game01, met dezelfde baseline als edge01 en media01. Hier staan ook de verschillen in resources, het DNS-probleem na de eerste herstart en de negatieve test van de deploy key.
 >
 > | | |
 > |---|---|
-> | **Voorkennis** | [03](03-edge01-vm-en-debian.md), [04](04-edge01-netwerk-dns-tijd.md), [05](05-ssh-sleutels.md), [06](06-docker.md), [10](10-repo-op-vm.md) |
-> | **Kernbegrippen** | baseline, Discard (ZFS), installeraccount, `graphical.target`, negatieve test (`git push --dry-run`) |
+> | Voorkennis | [03](03-edge01-vm-en-debian.md), [04](04-edge01-netwerk-dns-tijd.md), [05](05-ssh-sleutels.md), [06](06-docker.md), [10](10-repo-op-vm.md) |
+> | Kernbegrippen | baseline, Discard (ZFS), installeraccount, `graphical.target`, negatieve test (`git push --dry-run`) |
 
 ## Wat
 
@@ -57,10 +57,10 @@ Resultaat (2026-12-05): ID 102 vrij, 14 GiB RAM zonder swap, `local-zfs` 64,5 GB
 | OS      | ISO               | Debian 13 netinst (13.7)           |
 | System  | standaard         | -                                  |
 | Disks   | Storage / size    | `local-zfs` / 12 GB                |
-| Disks   | Discard           | **aan**                            |
+| Disks   | Discard           | aan                            |
 | CPU     | Cores             | 2                                  |
 | Memory  | Memory            | 3584 MB                            |
-| Memory  | Ballooning Device | **uit**                            |
+| Memory  | Ballooning Device | uit                            |
 | Network | Bridge / Model    | `vmbr0` / VirtIO (paravirtualized) |
 
 ### 2. Debian installeren (tekstinstaller "Install")
@@ -71,7 +71,7 @@ Resultaat (2026-12-05): ID 102 vrij, 14 GiB RAM zonder swap, `local-zfs` 64,5 GB
 | Root-wachtwoord   | leeg laten (dan krijgt de eerste gebruiker sudo)              |
 | Gebruiker         | `admintmp` (tijdelijk, zie Waarom)                            |
 | Partitionering    | guided, hele schijf                                           |
-| Software          | **alleen** SSH server + standard system utilities             |
+| Software          | alleen SSH server + standard system utilities             |
 | GRUB              | Yes, op de systeemschijf (`/dev/sda`)                         |
 
 Let op bij "Software": "Debian desktop environment" en "GNOME" staan standaard aangevinkt. Uitvinken met de spatiebalk.
@@ -90,7 +90,7 @@ dpkg -l task-desktop task-gnome-desktop gdm3 gnome-shell 2>/dev/null | grep ^ii
 | `2>/dev/null`                 | foutmeldingen over onbekende pakketten niet tonen                |
 | `\| grep ^ii`                 | alleen regels die beginnen met `ii` = echt geïnstalleerd         |
 
-Verwacht: **geen uitvoer** = geen desktop. `systemctl get-default` geeft wel `graphical.target`; dat is de Debian-standaard en zegt niets over een desktop (zie [03](03-edge01-vm-en-debian.md)).
+Verwacht: geen uitvoer = geen desktop. `systemctl get-default` geeft wel `graphical.target`. Dat is de Debian-standaard en zegt niets over een desktop (zie [03](03-edge01-vm-en-debian.md)).
 
 ### 3. Vast IP (in de Proxmox-console)
 
@@ -114,7 +114,7 @@ iface ens18 inet static
 | `address 10.20.27.133/16` | adres van game01, masker /16                                      |
 | `gateway 10.20.0.1`       | router naar andere netwerken                                      |
 
-Vooraf nakijken dat het adres vrij is: `ping -c 2 10.20.27.133` moet **mislukken**.
+Vooraf nakijken dat het adres vrij is: `ping -c 2 10.20.27.133` moet mislukken.
 
 ```bash
 sudo systemctl restart networking
@@ -126,9 +126,9 @@ pgrep -a dhcpcd
 | ------------------------------ | ------------------------------------------------------------------ |
 | `systemctl restart networking` | nieuwe netwerkconfig toepassen                                     |
 | `ip -br a`                     | moet `10.20.27.133/16` tonen (en niet meer het DHCP-adres)         |
-| `pgrep -a dhcpcd`              | zoekt de DHCP-client; **geen uitvoer** = er draait geen DHCP meer  |
+| `pgrep -a dhcpcd`              | zoekt de DHCP-client; geen uitvoer = er draait geen DHCP meer  |
 
-### 4. DNS (pas **na** stap 3)
+### 4. DNS (pas na stap 3)
 
 ```bash
 echo "nameserver 10.20.0.1" | sudo tee /etc/resolv.conf
@@ -141,7 +141,7 @@ ping -c 2 debian.org
 | `/etc/resolv.conf`      | bestand met de DNS-server die Linux gebruikt    |
 | `ping -c 2 debian.org`  | test netwerk én DNS in één keer                 |
 
-Daarna **rebooten en opnieuw testen** (`cat /etc/resolv.conf`, `ping debian.org`). Waarom de volgorde telt: zie Valkuilen.
+Daarna rebooten en opnieuw testen (`cat /etc/resolv.conf`, `ping debian.org`). Waarom de volgorde telt: zie Valkuilen.
 
 ### 5. Account `Ewoud` en SSH-sleutel
 
@@ -209,7 +209,7 @@ sudo adduser kyell && sudo usermod -aG sudo kyell && sudo chage -d 0 kyell && id
 
 | Onderdeel       | Betekenis                                                             |
 | --------------- | --------------------------------------------------------------------- |
-| `adduser kyell` | account met een **tijdelijk** wachtwoord (apart doorgeven, niet in Git) |
+| `adduser kyell` | account met een tijdelijk wachtwoord (apart doorgeven, niet in Git) |
 | `chage -d 0`    | wachtwoord verlopen: Kyell moet het bij de eerste login wijzigen      |
 
 Kyell zet daarna zelf zijn publieke sleutel erbij (05, stap 3).
@@ -218,11 +218,11 @@ Account `docent`: aangemaakt met sudo en het wachtwoord dat met de docent is afg
 
 ### 9. Docker
 
-Exact dezelfde stappen als [06 - Docker en Compose](06-docker.md). Resultaat: Engine 29.10.1, Compose v5.8.1, `hello-world` OK. Ewoud staat **niet** in de groep `docker`: altijd `sudo docker`.
+Exact dezelfde stappen als [06 - Docker en Compose](06-docker.md). Resultaat: Engine 29.10.1, Compose v5.8.1, `hello-world` OK. Ewoud staat niet in de groep `docker`: altijd `sudo docker`.
 
 ### 10. Repo op game01
 
-Exact dezelfde stappen als [10 - De repo op de VM's](10-repo-op-vm.md), met `-C "deploy game01"` en titel `game01` op GitHub (Allow write access **uit**). Sinds 2026-12-08 staat de repo, zoals op de andere VM's, in de gedeelde map `/opt/pixelpeak-enterprise-group4` met de sleutel in `/etc/pixelpeak/deploy_key` en de groep `pixelpeak` (Ewoud en kyell): zie uitleg 10, stap 7. Compose starten vanuit `/opt/pixelpeak-enterprise-group4/game01`.
+Exact dezelfde stappen als [10 - De repo op de VM's](10-repo-op-vm.md), met `-C "deploy game01"` en titel `game01` op GitHub (Allow write access uit). Sinds 2026-12-08 staat de repo, zoals op de andere VM's, in de gedeelde map `/opt/pixelpeak-enterprise-group4` met de sleutel in `/etc/pixelpeak/deploy_key` en de groep `pixelpeak` (Ewoud en kyell): zie uitleg 10, stap 7. Compose starten vanuit `/opt/pixelpeak-enterprise-group4/game01`.
 
 Negatieve test (de sleutel mag niet kunnen schrijven):
 
@@ -239,12 +239,12 @@ Verwacht: `ERROR: The key you are authenticating with has been marked as read on
 
 ## Waarom
 
-- **2 vCPU en 3,5 GB RAM**: Minecraft (Java) is de zwaarste dienst op game01. De container krijgt later een vaste heap (±2 GB) en een `mem_limit`, met ruimte voor Debian, Docker en de kaart. Het totaal van de drie VM's blijft binnen het budget: zie [`resource-budget.md`](../architecture/resource-budget.md).
-- **12 GB disk + Discard**: een kleine wereld, het Minecraft-image en de gerenderde kaart passen ruim. De pool heeft ±45 GiB vrij, maar de virtuele disks zijn samen groter dan wat er werkelijk vrij is (thin provisioning); met Discard geeft de VM vrijgemaakte blokken terug aan ZFS.
-- **Ballooning uit**: geen geheugenovercommit die de host laat swappen (sectie 4.1 van de opdracht). De host heeft geen swap.
-- **Tijdelijk installeraccount**: de Debian-installer aanvaardt geen hoofdletters, maar het teamaccount heet `Ewoud` (zoals op edge01 en media01). Daarom eerst `admintmp`, daarna `Ewoud` aanmaken en `admintmp` verwijderen. Zo is er geen gedeeld of overbodig account.
-- **Eerst statisch IP, dan `resolv.conf`**: zolang de DHCP-client draait, kan die `resolv.conf` overschrijven (zie Valkuilen).
-- **Read-only deploy key + negatieve test**: bewijst dat een gehackte game01 de repo niet kan aanpassen.
+- 2 vCPU en 3,5 GB RAM: Minecraft (Java) is de zwaarste dienst op game01. De container krijgt later een vaste heap (±2 GB) en een `mem_limit`, met ruimte voor Debian, Docker en de kaart. Het totaal van de drie VM's blijft binnen het budget: zie [`resource-budget.md`](../architecture/resource-budget.md).
+- 12 GB disk + Discard: een kleine wereld, het Minecraft-image en de gerenderde kaart passen ruim. De pool heeft ±45 GiB vrij, maar de virtuele disks zijn samen groter dan wat er werkelijk vrij is (thin provisioning). Met Discard geeft de VM vrijgemaakte blokken terug aan ZFS.
+- Ballooning uit: geen geheugenovercommit die de host laat swappen (sectie 4.1 van de opdracht). De host heeft geen swap.
+- Tijdelijk installeraccount: de Debian-installer aanvaardt geen hoofdletters, maar het teamaccount heet `Ewoud` (zoals op edge01 en media01). Daarom eerst `admintmp`, daarna `Ewoud` aanmaken en `admintmp` verwijderen. Zo is er geen gedeeld of overbodig account.
+- Eerst statisch IP, dan `resolv.conf`: zolang de DHCP-client draait, kan die `resolv.conf` overschrijven (zie Valkuilen).
+- Read-only deploy key + negatieve test: bewijst dat een gehackte game01 de repo niet kan aanpassen.
 
 ## Controle
 
@@ -253,7 +253,7 @@ Verwacht: `ERROR: The key you are authenticating with has been marked as read on
 | `cat /etc/debian_version`                           | 13.x                                            | 13.8                   |
 | `dpkg -l ... \| grep ^ii` (desktoppakketten)        | geen uitvoer                                    | OK                     |
 | `ip -br a`                                          | `ens18` met `10.20.27.133/16`                   | OK                     |
-| `cat /etc/resolv.conf` **na reboot**                | `nameserver 10.20.0.1`                          | OK (na incident)       |
+| `cat /etc/resolv.conf` na reboot                | `nameserver 10.20.0.1`                          | OK (na incident)       |
 | `timedatectl \| grep synchronized`                  | `yes`                                           | OK                     |
 | `ssh game01 "hostname; id"` vanaf beheer-pc         | `game01`, `uid=1001(Ewoud)`, `27(sudo)`         | OK                     |
 | `id admintmp`                                       | `no such user`                                  | OK                     |
@@ -265,8 +265,8 @@ Verwacht: `ERROR: The key you are authenticating with has been marked as read on
 
 ## Valkuilen
 
-- **DNS weg na reboot (incident 2026-12-07)**: `resolv.conf` bevatte alleen `# Generated by dhcpcd`. De nameserver was geschreven terwijl de DHCP-client nog draaide; bij de reboot gaf `dhcpcd` het adres vrij en herschreef het bestand. Oplossing: eerst statisch maken en `pgrep -a dhcpcd` controleren, daarna `resolv.conf`, daarna rebooten en opnieuw testen. Details: [`process-log.md`](../process-log.md).
-- **Desktop standaard aangevinkt** in de netinst-installer: uitvinken, anders installeert hij GNOME (honderden MB, extra luisterpoorten).
-- **`deluser` mislukt** met "currently used by process": `admintmp` had nog een sessie open. Eerst `pkill -u admintmp`.
-- **Hoofdletter in de gebruikersnaam**: overal `Ewoud` (ssh-config, `id`, sudo); `ewoud` is een ander (onbestaand) account.
+- DNS weg na reboot (incident 2026-12-07): `resolv.conf` bevatte alleen `# Generated by dhcpcd`. De nameserver was geschreven terwijl de DHCP-client nog draaide. Bij de reboot gaf `dhcpcd` het adres vrij en herschreef het bestand. Oplossing: eerst statisch maken en `pgrep -a dhcpcd` controleren, daarna `resolv.conf`, daarna rebooten en opnieuw testen. Details: [`process-log.md`](../process-log.md).
+- Desktop standaard aangevinkt in de netinst-installer: uitvinken, anders installeert hij GNOME (honderden MB, extra luisterpoorten).
+- `deluser` mislukt met "currently used by process": `admintmp` had nog een sessie open. Eerst `pkill -u admintmp`.
+- Hoofdletter in de gebruikersnaam: overal `Ewoud` (ssh-config, `id`, sudo). `ewoud` is een ander (onbestaand) account.
 - Op game01 alleen `docker compose` uitvoeren in de map `game01/` (prompt nakijken).

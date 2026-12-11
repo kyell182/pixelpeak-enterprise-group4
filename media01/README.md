@@ -1,8 +1,8 @@
 # media01
 
-VM voor de **mediadiensten en centrale identiteit**: Jellyfin, Authentik, de adminapp en de uitnodigingspagina. Alle diensten draaien als containers via `compose.yml` in deze map.
+VM voor de mediadiensten en centrale identiteit: Jellyfin, Authentik, de adminapp en de uitnodigingspagina. Alle diensten draaien als containers via `compose.yml` in deze map.
 
-> Deze map alleen gebruiken **op media01**. Controleer je prompt: `kyell@media01:/opt/pixelpeak-enterprise-group4/media01$`
+> Deze map alleen gebruiken op media01. Controleer je prompt: `kyell@media01:/opt/pixelpeak-enterprise-group4/media01$`
 
 ## De VM
 
@@ -23,10 +23,10 @@ VM voor de **mediadiensten en centrale identiteit**: Jellyfin, Authentik, de adm
 | Jellyfin | `jellyfin` | 10.20.27.132:8096 | `jellyfin.pixelpeak.test` (OIDC volgt) | klaar in repo |
 | Authentik server | `authentik-server` | 10.20.27.132:9000 | `auth.pixelpeak.test` | klaar in repo |
 | Authentik worker | `authentik-worker` | geen | - | klaar in repo |
-| PostgreSQL | `authentik-db` | **geen** | alleen voor Authentik | klaar in repo |
+| PostgreSQL | `authentik-db` | geen | alleen voor Authentik | klaar in repo |
 | Adminapp | `adminapp` (traefik/whoami) | 10.20.27.132:8082 | `admin.pixelpeak.test` (forward auth + TOTP volgt) | klaar in repo |
 
-Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen altijd via Traefik op edge01 (`10.20.27.131`); de firewall laat alleen edge01 toe op deze poorten.
+Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen altijd via Traefik op edge01 (`10.20.27.131`). De firewall laat alleen edge01 toe op deze poorten.
 
 ## Docker-netwerken
 
@@ -44,7 +44,7 @@ Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen alti
 | `join-page/site/` | HTML/CSS van de uitnodigingspagina |
 | `authentik/custom-templates/` | eigen aanpassingen aan Authentik (leeg) |
 | `adminapp/` | adminapp (volgt) |
-| `.env` | secrets, **alleen op de VM**, nooit in Git |
+| `.env` | secrets, alleen op de VM, nooit in Git |
 | `/srv/media/films/` (op de VM) | testmedia voor Jellyfin, niet in Git |
 
 ## Eerste keer opzetten
@@ -90,7 +90,7 @@ Alle poorten staan alleen op het labadres van media01. Eindgebruikers komen alti
 | `sudo docker compose down` | alles stoppen (volumes blijven bewaard) |
 | `sudo docker stats --no-stream` | CPU- en RAM-gebruik per container |
 
-**Nooit** `docker compose down -v` op media01, tenzij je bewust alle data (Authentik-database, Jellyfin-instellingen) wil wissen.
+Nooit `docker compose down -v` op media01, tenzij je bewust alle data (Authentik-database, Jellyfin-instellingen) wil wissen.
 
 ## Controles
 

@@ -2,7 +2,7 @@
 
 Fase 9 van `docs/plan-blok1.md`. De vraag: welk pad neemt het Tailscale-verkeer echt (direct, peer relay of DERP), en wie ziet wat onderweg? We forceren niets (Ch7): we meten wat Tailscale zelf kiest.
 
-Status: **meting op school en op 4G gedaan (2026-12-11)**.
+Status: meting op school en op 4G gedaan (2026-12-11).
 
 ## Begrippen
 
@@ -83,12 +83,12 @@ tailscale ping -c 5 100.65.197.88
 
 | Controle | Resultaat |
 | -------- | --------- |
-| Pad edge01 ↔ gsm | `pong from iphone-14-pro (100.65.197.88) via <4G-ip>:64755 in 147ms` = **direct**, geen DERP |
+| Pad edge01 ↔ gsm | `pong from iphone-14-pro (100.65.197.88) via <4G-ip>:64755 in 147ms` = direct, geen DERP |
 | Pad beheer-pc ↔ edge01 (op dat moment niet via school-VPN) | `direct 10.10.227.63:41641` |
-| Pad game01 ↔ gsm (na toevoegen aan `group:minecraft`) | `via <4G-ip>:64755 in 196ms` = **direct** |
+| Pad game01 ↔ gsm (na toevoegen aan `group:minecraft`) | `via <4G-ip>:64755 in 196ms` = direct |
 | Minecraft join via `mc.pixelpeak.test` | niet vanaf de gsm (geen Java-client); join via Tailscale wel OK vanaf de beheer-pc (MC-01) |
 
-Verklaring: ook achter de NAT van de mobiele operator lukt hole punching, omdat edge01 achter de easy NAT van de school zit en UDP 41641 binnen mag. De 147 ms is de eerste ping, inclusief het opzetten van het pad; 4G voegt zelf al vertraging toe.
+Verklaring: ook achter de NAT van de mobiele operator lukt hole punching, omdat edge01 achter de easy NAT van de school zit en UDP 41641 binnen mag. De 147 ms is de eerste ping, inclusief het opzetten van het pad. 4G voegt zelf al vertraging toe.
 
 ### Wat de gsm mag (VPN-03, zelfde meting)
 
@@ -102,7 +102,7 @@ Daarna het testaccount in de admin toegevoegd aan `group:minecraft` (rol playtes
 
 | Doel | Resultaat | Verklaring |
 | ---- | --------- | ---------- |
-| game01 `100.83.233.91:25565` | **open** | grant `group:minecraft` -> `tag:game` tcp 25565 |
+| game01 `100.83.233.91:25565` | open | grant `group:minecraft` -> `tag:game` tcp 25565 |
 | game01 `:22`, `:8080` | dicht | geen grant; de kaart loopt alleen via Traefik en forward auth |
 
 ### Offboarding (IAM-06, Tailscale-deel)

@@ -1,10 +1,10 @@
 # Risicoregister
 
-Welke risico's zien we in PixelPeak, hoe groot zijn ze, wat deden we eraan, en wat blijft er over? Eén regel per risico. De grootste openstaande risico's: het **RAM van de host** (R1) en **HTTP zonder TLS in het labnet** (R7).
+In deze tabel staan de risico's die we tijdens het project zagen, met wat we eraan gedaan hebben en wat er nog overblijft. De twee grootste risico's die nog open staan, zijn het RAM van de Proxmox-host (R1) en het feit dat we in het labnet HTTP gebruiken zonder TLS (R7).
 
 Laatst bijgewerkt: 2026-12-11
 
-**Hoe lezen:** *kans* en *impact* zijn telkens laag, midden of hoog, ingeschat **vóór** de maatregel. *Rest* is het risico dat overblijft **na** de maatregel.
+Kans en impact hebben we ingeschat als laag, midden of hoog, voor we iets deden. In de kolom Rest staat hoe groot het risico nog is na onze maatregel.
 
 | # | Risico | Kans | Impact | Maatregel (wat we deden) | Rest | Opvolging | Eigenaar |
 |---|---|---|---|---|---|---|---|
@@ -28,5 +28,5 @@ Laatst bijgewerkt: 2026-12-11
 
 ## Bewust aanvaarde risico's
 
-- **R7 (HTTP)** en **R15 (één ingang)**: voor een schoolproject met beperkte middelen aanvaardbaar; uitgelegd in de ADR's.
-- **R9 (docentwachtwoord)**: op vraag van de docent, beperkt door SSH met sleutels.
+- R7 (HTTP) en R15 (één ingang): voor een schoolproject met beperkte middelen aanvaardbaar. Uitgelegd in de ADR's.
+- R9 (docentwachtwoord): op vraag van de docent, beperkt door SSH met sleutels.

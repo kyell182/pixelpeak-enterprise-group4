@@ -1,6 +1,6 @@
 # Netwerkplan Proxmox
 
-Alle drie de VM's hangen met **één virtuele netwerkkaart** aan de bridge **`vmbr0`** van de Proxmox-host, in het gedeelde labnet `10.20.0.0/16`. Er zijn **geen VLAN's en geen extra bridges**: de scheiding tussen de VM's maken we met de host-firewall op elke VM en met Tailscale-policy, niet met netwerksegmenten. De Proxmox-host zelf is van de docent; daar veranderen we niets aan het netwerk.
+Elke VM heeft één virtuele netwerkkaart op de bridge `vmbr0` van de Proxmox-host. Ze zitten alle drie in het gedeelde labnet `10.20.0.0/16`. We gebruiken geen VLAN's of extra bridges. De VM's zijn van elkaar gescheiden door de firewall op elke VM en door de Tailscale-policy. Aan het netwerk van de Proxmox-host zelf hebben we niets veranderd, want die is van de docent.
 
 Laatst bijgewerkt: 2026-12-11
 
@@ -28,7 +28,7 @@ flowchart TB
 | reserve | - | `10.20.27.130`, `.134-.139` | - | - | testclients |
 
 - Vaste adressen in `/etc/network/interfaces` (`auto ens18`, `iface ens18 inet static`), `nameserver 10.20.0.1` in `/etc/resolv.conf`. Geen DHCP-client meer (zie de incidenten met `dhcpcd`).
-- De VM's gebruiken zelf **niet** onze CoreDNS en ook geen Tailscale-DNS (`--accept-dns=false`): ze blijven op `10.20.0.1`. Alleen Jellyfin kent `auth.pixelpeak.test` via `extra_hosts`.
+- De VM's gebruiken zelf niet onze CoreDNS en ook geen Tailscale-DNS (`--accept-dns=false`): ze blijven op `10.20.0.1`. Alleen Jellyfin kent `auth.pixelpeak.test` via `extra_hosts`.
 - Geen enkele VM is router: `forward` staat op `drop`, geen subnetrouter of exit node in Tailscale.
 
 ## Wat luistert waar
@@ -44,7 +44,7 @@ flowchart TB
 | game01 | TCP 8080 (kaart) | `10.20.27.133` | alleen edge01 |
 | alle | UDP 41641 | alle adressen | Tailscale-peers (directe WireGuard-verbinding) |
 
-**Waarom DNAT voor Tailscale?** Docker draait rootless; het kan een poort niet tegelijk op het lab- en het Tailscale-adres publiceren. De firewall stuurt verkeer dat op `tailscale0` binnenkomt daarom door naar het labadres (ADR-B1-03, uitleg 23).
+Waarom DNAT voor Tailscale? Docker draait rootless. Het kan een poort niet tegelijk op het lab- en het Tailscale-adres publiceren. De firewall stuurt verkeer dat op `tailscale0` binnenkomt daarom door naar het labadres (ADR-B1-03, uitleg 23).
 
 ## Meer details
 

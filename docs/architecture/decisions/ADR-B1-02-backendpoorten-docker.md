@@ -1,7 +1,7 @@
 # ADR-B1-02 - Backendpoorten afschermen ondanks Docker-NAT
 
-**Status:** Vervallen (2026-12-10)
-**Auteur:** Ewoud (blok 1)
+Status: Vervallen (2026-12-10)
+Auteur: Ewoud (blok 1)
 
 ## Context
 
@@ -11,7 +11,7 @@ Met Docker als root lopen gepubliceerde poorten via DNAT in `prerouting` en daar
 
 Oorspronkelijk voorstel: een eigen keten `hook prerouting priority -150` (vóór Docker's DNAT op -100) die backendpoorten dropt als de bron niet `10.20.27.131` is.
 
-**Vervallen:** Docker draait sinds 2026-12-08/09 rootless op de drie VM's (uitleg 18). Gepubliceerde poorten worden dan door `slirp4netns` op de host geopend, met behoud van het bronadres, en lopen gewoon door de `input`-keten. ADR-B1-01 volstaat.
+Vervallen: Docker draait sinds 2026-12-08/09 rootless op de drie VM's (uitleg 18). Gepubliceerde poorten worden dan door `slirp4netns` op de host geopend, met behoud van het bronadres, en lopen gewoon door de `input`-keten. ADR-B1-01 volstaat.
 
 ## Alternatieven
 

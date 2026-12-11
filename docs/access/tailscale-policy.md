@@ -2,9 +2,9 @@
 
 Beheer: Ewoud (beheerder), gratis plan. Beslist 2026-12-10. ADR-B1-07 in [plan-blok1.md](../plan-blok1.md).
 
-**Teamaccount (beslist 2026-12-11):** het tailnet staat op een gedeeld teamaccount (Gmail van het project) dat alleen Ewoud en Kyell kennen. Beide teamleden beheren het tailnet met dit account en verbinden er ook hun eigen toestel mee. Zo kan elk teamlid het tailnet beheren als de ander er niet is, zonder een extra admin te moeten aanmaken. In de policy staat dit account als `<team-login>` in `group:it-admins` en `group:minecraft`. Iedereen buiten het team (docent, playtester, media-only) krijgt een **eigen** account via een uitnodiging, zodat hun rechten apart toegekend, getest en ingetrokken kunnen worden.
+Teamaccount (beslist 2026-12-11): het tailnet staat op een gedeeld teamaccount (Gmail van het project) dat alleen Ewoud en Kyell kennen. Beide teamleden beheren het tailnet met dit account en verbinden er ook hun eigen toestel mee. Zo kan elk teamlid het tailnet beheren als de ander er niet is, zonder een extra admin te moeten aanmaken. In de policy staat dit account als `<team-login>` in `group:it-admins` en `group:minecraft`. Iedereen buiten het team (docent, playtester, media-only) krijgt een eigen account via een uitnodiging, zodat hun rechten apart toegekend, getest en ingetrokken kunnen worden.
 
-**Geen e-mailadressen of loginnamen in Git** (opdracht sectie 10). Hieronder staan placeholders (`<team-login>` ...). De echte policy met de echte loginnamen staat alleen in de Tailscale-admin (Access controls).
+Geen e-mailadressen of loginnamen in Git (opdracht sectie 10). Hieronder staan placeholders (`<team-login>` ...). De echte policy met de echte loginnamen staat alleen in de Tailscale-admin (Access controls).
 
 ## Principe
 
@@ -13,9 +13,9 @@ Beheer: Ewoud (beheerder), gratis plan. Beslist 2026-12-10. ADR-B1-07 in [plan-b
 | elk lid van het tailnet (`autogroup:member`) | edge01 (`tag:edge`) | TCP 80 (Traefik), UDP/TCP 53 (CoreDNS) | Authentik (forward auth / OIDC) |
 | `group:minecraft` | game01 (`tag:game`) | TCP 25565 | whitelist van de server |
 | `group:it-admins` | edge01, media01, game01 | TCP 22 | SSH-sleutel |
-| iedereen | al de rest | - | **geweigerd** (geen `*:*`) |
+| iedereen | al de rest | - | geweigerd (geen `*:*`) |
 
-- De VM's zijn **getagde** nodes: ze horen bij het tailnet, niet bij een persoon. Tags kunnen zelf niets starten naar andere tags (geen grant tussen tags); Traefik bereikt de backends via het labnet, niet via Tailscale.
+- De VM's zijn getagde nodes: ze horen bij het tailnet, niet bij een persoon. Tags kunnen zelf niets starten naar andere tags (geen grant tussen tags). Traefik bereikt de backends via het labnet, niet via Tailscale.
 - Geen subnetrouter (`--advertise-routes`), geen exit node: niemand komt via Tailscale in het labnet.
 - Media-only gebruikers zijn gewoon leden: ze bereiken Traefik, maar niet Minecraft of SSH (VPN-01, VPN-03).
 
@@ -73,7 +73,7 @@ De policy wordt afgedwongen door Tailscale zelf. De firewall op elke VM ([uitleg
 
 ## Auth keys
 
-Per VM één key, met de hand aangemaakt in de admin (Settings -> Keys): **niet herbruikbaar**, **niet ephemeral**, **pre-approved**, met de tag van de VM. De key wordt één keer gebruikt (`tailscale up --auth-key=...`) en nooit bewaard of genoteerd. Getagde nodes hebben geen key-expiry.
+Per VM één key, met de hand aangemaakt in de admin (Settings -> Keys): niet herbruikbaar, niet ephemeral, pre-approved, met de tag van de VM. De key wordt één keer gebruikt (`tailscale up --auth-key=...`) en nooit bewaard of genoteerd. Getagde nodes hebben geen key-expiry.
 
 ## Offboarding
 

@@ -1,6 +1,6 @@
 # Zones- en toegangsmatrix
 
-Welke stromen zijn toegelaten of geweigerd, waarom, en **waar** dat afgedwongen wordt (opdracht 6.3). Elke stroom heeft een test. Uitleg bij de firewall: [`docs/uitleg/21-firewall.md`](../uitleg/21-firewall.md).
+Welke stromen zijn toegelaten of geweigerd, waarom, en waar dat afgedwongen wordt (opdracht 6.3). Elke stroom heeft een test. Uitleg bij de firewall: [`docs/uitleg/21-firewall.md`](../uitleg/21-firewall.md).
 
 Laatst bijgewerkt: 2026-12-11
 
@@ -9,7 +9,7 @@ Laatst bijgewerkt: 2026-12-11
 | Zone | Adressen | Wie |
 | --- | --- | --- |
 | Lab | `10.20.0.0/16` | clients in het labnet, Proxmox-host `10.20.27.5`, labgateway `10.20.0.1` |
-| School-VPN | `10.21.0.0/16`, gezien als `10.21.2.100` (NAT) | beheer-pc's en testers die via de VPN van school binnenkomen; één gedeeld adres, dus **geen identiteit** |
+| School-VPN | `10.21.0.0/16`, gezien als `10.21.2.100` (NAT) | beheer-pc's en testers die via de VPN van school binnenkomen; één gedeeld adres, dus geen identiteit |
 | Tailnet | `100.64.0.0/10` | leden van het project-tailnet (fase 5) |
 | Ingang | edge01 `10.20.27.131` | Traefik (80), CoreDNS (53) |
 | Backend media | media01 `10.20.27.132` | join-page, adminapp, Jellyfin, Authentik (+ PostgreSQL intern) |
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Stromen
 
-Enforcement point: **nft** = host-firewall `table inet pixelpeak` op de doel-VM; **bind** = poort alleen gepubliceerd op het labadres (of niet); **acl** = CoreDNS; **Traefik/Authentik** = forward auth of OIDC; **app** = de dienst zelf (whitelist, login).
+Enforcement point: nft = host-firewall `table inet pixelpeak` op de doel-VM. Bind = poort alleen gepubliceerd op het labadres (of niet). Acl = CoreDNS. Traefik/Authentik = forward auth of OIDC. App = de dienst zelf (whitelist, login).
 
 | # | Bron | Doel | Proto/poort | Actie | Reden | Enforcement point | Test | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -59,6 +59,6 @@ Enforcement point: **nft** = host-firewall `table inet pixelpeak` op de doel-VM;
 
 ## Opmerkingen
 
-- **Binden is geen toegangscontrole.** Een poort op `10.20.27.13x` is bereikbaar voor het hele labnet. Pas de host-firewall beperkt de bron.
-- **Twee lagen waar het kan**: netwerk (nft, Tailscale-policy) én applicatie (Authentik, whitelist, CoreDNS-acl). Valt één laag weg, dan houdt de andere nog tegen.
-- **`10.21.2.100` is gedeeld** door alle gebruikers van de school-VPN. Een regel op dat adres laat dus iedereen op de school-VPN toe; daarom vertrouwen we het nooit als identiteit.
+- Binden is geen toegangscontrole. Een poort op `10.20.27.13x` is bereikbaar voor het hele labnet. Pas de host-firewall beperkt de bron.
+- Twee lagen waar het kan: netwerk (nft, Tailscale-policy) én applicatie (Authentik, whitelist, CoreDNS-acl). Valt één laag weg, dan houdt de andere nog tegen.
+- `10.21.2.100` is gedeeld door alle gebruikers van de school-VPN. Een regel op dat adres laat dus iedereen op de school-VPN toe. Daarom vertrouwen we het nooit als identiteit.
